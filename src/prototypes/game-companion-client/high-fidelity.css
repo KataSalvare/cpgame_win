@@ -1623,6 +1623,7 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .home-page .club-card--gallery { height:360px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-detail-page, .talents-page) .companion-card--hero { height:390px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .global-search-club-list { grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .global-search-club-list .club-card--gallery { height:300px; }
 @container (max-width: 1200px) {
   [data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page .client-card-grid--clubs, .club-detail-page .client-card-grid--companions, .talents-page .client-card-grid--companions) { grid-template-columns:repeat(4, minmax(0, 1fr)); }
 }
