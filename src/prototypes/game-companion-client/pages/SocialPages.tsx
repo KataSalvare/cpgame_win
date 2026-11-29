@@ -1,3 +1,4 @@
+import { FeedbackToast } from '../components/FeedbackToast'
 import { GlassButton } from '@/themes/yellow-black-companion/components'
 import { GenderAgeBadge } from '../components/GenderAgeBadge'
 import { useRemovalConfirmation } from '../components/RemovalConfirmation'
@@ -10,7 +11,7 @@ import {
   PhoneOff, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users, PanelRightClose, PanelRightOpen,
   Volume2, VolumeX, Copy, X,
 } from 'lucide-react'
-import { DialogPanel } from '@/components/WindowsClient'
+import { DialogPanel, NotificationToast } from '@/components/WindowsClient'
 import { ConfirmationDialog } from '@/prototypes/game-companion-client/components/ConfirmationDialog'
 import { currentSocialUser, initialSupportQueue, DEFAULT_VOICE_GROUP_CAPACITY, MAX_VOICE_CHANNEL_MEMBERS, MAX_VOICE_GROUP_MEMBERS, UNASSIGNED_VOICE_ROOM_ID, socialFriends, voiceSubchannelIsFull, voiceSubchannelOpenSeats, type ChatMessageKind, type SocialFriend, type SocialMessage, type VoiceMember, type VoiceRole, type VoiceSubchannel } from '../data/socialMockData'
 import { clubs, companions, gifts } from '../data/mockData'
@@ -168,9 +169,14 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
   const [conversationAction, setConversationAction] = useState<ConversationAction | null>(null)
   const [reportTarget, setReportTarget] = useState<SocialMessage | null>(null)
 
-  if (pageState !== 'normal') return <NonNormalPageState pageState={pageState} onRetry={onRetry} />
-
   const conversation = logic.selectedConversation
+  const chatMessagesRef = useRef<HTMLDivElement>(null)
+  const latestChatMessageId = conversation?.messages.at(-1)?.id
+  useEffect(() => {
+    const list = chatMessagesRef.current
+    if (list) list.scrollTop = list.scrollHeight
+  }, [conversation?.id, latestChatMessageId, logic.activeFixedFeed, logic.activeMessagesTab, pageState])
+  if (pageState !== 'normal') return <NonNormalPageState pageState={pageState} onRetry={onRetry} />
   const directMemberId = conversation?.kind === 'direct' ? conversation.members[0] : undefined
   const directFriend = directMemberId ? socialFriends.find((friend) => friend.id === directMemberId) : undefined
   const directCompanion = (directFriend?.companionId ? companions.find((companion) => companion.id === directFriend.companionId) : undefined)
@@ -308,7 +314,7 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
   const conversationActionConfirmLabel = conversationAction ? ({ clear: '确认清空', delete: '确认删除' } as const)[conversationAction.type] : ''
 
   return <div className="social-page messages-page">
-    {globalNotice && <div className="social-toast social-toast--global" role="status" aria-live="polite">{globalNotice}<button type="button" className="windows-icon-button" onClick={() => setGlobalNotice('')} aria-label="关闭全局通知"><X size={15} /></button></div>}
+    {globalNotice && <NotificationToast message={globalNotice} onDismiss={() => setGlobalNotice('')} />}
     <div className={`messages-layout${!logic.activeFixedFeed && (logic.selectedProfile || (groupSettingsOpen && conversation?.kind === 'group')) ? ' messages-layout--profile-open' : ''}`}>
       <aside className="messages-list-panel" aria-label="会话和好友">
         <div className="social-segmented" role="tablist" aria-label="消息内容">
@@ -365,7 +371,7 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
           </div>
           {!logic.selectedProfile && !(conversation.kind === 'group' && groupSettingsOpen) && <button type="button" className="windows-icon-button" aria-label={conversation.kind === 'group' ? '更多功能：群聊管理' : '更多功能：用户详情'} title="更多功能" onClick={() => conversation.kind === 'group' ? openGroupSettings() : showFriendProfile(conversation.members[0])}><MoreHorizontal size={18} /></button>}
         </header>
-        <div className="chat-message-list" aria-live="polite">
+        <div className="chat-message-list" ref={chatMessagesRef} aria-live="polite">
           {conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id}>
             {shouldShowChatTimestamp(message, conversation.messages[index - 1]) && <time className="social-message__time social-message__time--grouped">{formatChatMessageTime(message.time)}</time>}
             <ChatMessage selfId={conversation.self?.id} identityMode={conversation.kind === 'direct' ? 'direct' : 'group'} showInlineTime={false} onReviewChange={(rating, submitted) => logic.updateSupportReview(message.id, rating, submitted)} message={message} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => message.senderId !== currentSocialUser.id && showFriendProfile(message.senderId)} onOpenVoiceRoom={openVoiceRoomFromMessage} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
@@ -388,7 +394,7 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
             </div>
             <button type="button" className="client-button client-button--primary chat-send-button" onClick={sendText} disabled={!draft.trim()}><Send size={15} />发送</button>
           </div>
-          {feedback && <div className="social-inline-feedback" role="status">{feedback}<button type="button" onClick={() => setFeedback('')} aria-label="关闭提示"><X size={14} /></button></div>}
+          {feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}
         </div>
       </section> : <section className="chat-empty-state"><MessageCircle size={28} /><h2>选择一个会话</h2></section>}
 
@@ -646,11 +652,6 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const [pendingMicRequest, setPendingMicRequest] = useState<{ channelId: string; member: VoiceMember } | null>(null)
   const [feedback, setFeedback] = useState('')
   const [ownerIdCopyFeedback, setOwnerIdCopyFeedback] = useState('')
-  useEffect(() => {
-    if (!ownerIdCopyFeedback) return
-    const timer = window.setTimeout(() => setOwnerIdCopyFeedback(''), 1800)
-    return () => window.clearTimeout(timer)
-  }, [ownerIdCopyFeedback])
   const [leaveDialogOpen, setLeaveDialogOpen] = useState(false)
   const [collapsedRoomIds, setCollapsedRoomIds] = useState<string[]>([])
   const [collapsedChannelIds, setCollapsedChannelIds] = useState<string[]>([])
@@ -1204,7 +1205,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
       <aside className="voice-room-tree" aria-label="语音分组与房间">
         <section className="voice-owner-card" aria-label="房间归属" data-club-id={roomClub?.id}>
           <AvatarMark initials={roomClub?.initials ?? roomOwner?.initials ?? currentSocialUser.initials} size="md" />
-          <div className="voice-owner-card__identity">{roomClub ? <strong>{roomClub.name}</strong> : <strong><UserNameWithLevel name={roomOwner?.name ?? currentSocialUser.name} identityId={roomOwner?.id ?? currentSocialUser.profileId} /></strong>}<span className="voice-owner-card__id-row">ID：<button type="button" className="voice-owner-card__id-copy" onClick={() => void copyRoomOwnerId()} aria-label={`复制 ID ${roomOwnerId}`} title="点击复制 ID">{roomOwnerId}<Copy size={11} /></button>{ownerIdCopyFeedback && <span className="voice-owner-card__copy-feedback" role="status">{ownerIdCopyFeedback === '复制成功' && <Check size={11} />}{ownerIdCopyFeedback}</span>}</span></div>
+          <div className="voice-owner-card__identity">{roomClub ? <strong>{roomClub.name}</strong> : <strong><UserNameWithLevel name={roomOwner?.name ?? currentSocialUser.name} identityId={roomOwner?.id ?? currentSocialUser.profileId} /></strong>}<span className="voice-owner-card__id-row">ID：<button type="button" className="voice-owner-card__id-copy" onClick={() => void copyRoomOwnerId()} aria-label={`复制 ID ${roomOwnerId}`} title="点击复制 ID">{roomOwnerId}<Copy size={11} /></button>{ownerIdCopyFeedback && <FeedbackToast message={ownerIdCopyFeedback} variant={ownerIdCopyFeedback === '复制成功' ? 'success' : 'error'} onDismiss={() => setOwnerIdCopyFeedback('')} />}</span></div>
           {roomClub && <button type="button" className="voice-owner-card__support" aria-label="联系俱乐部客服" onClick={() => setClubSupportSelectionOpen(true)}><Headphones size={14} />客服</button>}
         </section>
         <label className="voice-room-search"><Search size={15} /><input type="search" value={roomSearch} onChange={(event) => setRoomSearch(event.target.value)} placeholder="搜索房间" aria-label="搜索房间" /></label>
@@ -1329,7 +1330,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         /> : selectedProfileCard ? <div className="client-content companion-detail-page companion-detail-page--panel"><CompanionProfileCard profile={selectedProfileCard} immersive onClose={() => setVoiceProfileId(null)} /></div> : null}
       </aside>}
     </div>
-    {feedback && <div className="social-toast" role="status">{feedback}<button type="button" className="windows-icon-button" onClick={() => setFeedback('')} aria-label="关闭通知"><X size={15} /></button></div>}
+    {feedback && <NotificationToast message={feedback} onDismiss={() => setFeedback('')} />}
 
     {channelContextMenu && contextRoom && contextChannel && <div ref={channelMenuRef} className="voice-channel-context-menu" role="menu" aria-label={`${contextChannel.name}房间操作`} style={{ left: channelContextMenu.x, top: channelContextMenu.y }} onContextMenu={(event) => event.preventDefault()}>
       {userPerspective ? <>
@@ -1544,7 +1545,7 @@ export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, 
       {emojiOpen && <div className="emoji-picker" role="group" aria-label="选择表情">{['😀', '😊', '😂', '👍', '🎮', '🎉', '❤️', '🙌'].map((emoji) => <button type="button" key={emoji} onClick={() => { onSend('emoji', emoji); setEmojiOpen(false) }} aria-label={`发送${emoji}`}>{emoji}</button>)}</div>}
       <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleEnter} placeholder={`发送消息给 ${conversation.title}…`} aria-label={`发送给${conversation.title}的消息内容`} />
       <div className="chat-composer__toolbar"><div className="chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setQuickRepliesOpen(false); setEmojiOpen((value) => !value) }}><span className="chat-tool-icon--grayscale"><Smile size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => onSend('image', '战绩截图 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="录制语音" title="录制语音" aria-expanded={voiceRecordingOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen(false); setVoiceRecordingOpen(true) }}><span className="chat-tool-icon--grayscale"><Mic size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatVoiceIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift({ id: memberId ?? conversation.id, name: conversation.title, initials: conversation.initials, profileId: friend?.profileId ?? companion?.id }, event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={17} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="快捷回复" title="快捷回复" aria-expanded={quickRepliesOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen((open) => !open) }}><span className="chat-tool-icon--grayscale"><MessageSquareText size={17} /></span><img className="chat-tool-icon--high-fidelity" src={chatQuickReplyIcon} alt="" /></button></div><button type="button" className="client-button client-button--primary chat-send-button" onClick={submit} disabled={!draft.trim()}><Send size={15} />发送</button></div>
-      {feedback && <div className="social-inline-feedback" role="status">{feedback}<button type="button" onClick={() => setFeedback('')} aria-label="关闭提示"><X size={14} /></button></div>}
+      {feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}
     </div>
     {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === (conversation.self?.id ?? currentSocialUser.id)} canReport={contextMessage.senderId !== (conversation.self?.id ?? currentSocialUser.id)} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { if (onRecall(contextMessage.id)) setFeedback('消息已撤回'); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
     {reportTarget && <UserReportDialog overlayId="report-floating-chat-message" onClose={() => setReportTarget(null)} onSubmit={() => { setFeedback('举报已提交（仅演示）'); setReportTarget(null) }} />}
@@ -1554,6 +1555,12 @@ export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, 
 
 function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, onToggleCollapsed, onOpenProfile, onAvatarContextMenu, onOpenGift, members = [], userPerspective = false }: { messages: SocialMessage[]; onRecallMessage: (messageId: string) => boolean; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => boolean; collapsed?: boolean; onToggleCollapsed?: () => void; onOpenProfile?: (memberId: string) => void; onAvatarContextMenu?: (event: ReactMouseEvent, member: VoiceMember) => void; onOpenGift: (anchor: HTMLButtonElement) => void; members?: VoiceMember[]; userPerspective?: boolean }) {
   const [draft, setDraft] = useState('')
+  const messagesRef = useRef<HTMLDivElement>(null)
+  const latestMessageId = messages.at(-1)?.id
+  useEffect(() => {
+    const list = messagesRef.current
+    if (list && !collapsed) list.scrollTop = list.scrollHeight
+  }, [latestMessageId, collapsed])
   const [playingMessage, setPlayingMessage] = useState<string | null>(null)
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [quickRepliesOpen, setQuickRepliesOpen] = useState(false)
@@ -1573,7 +1580,7 @@ function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, o
   return <section className={`room-chat-panel${collapsed ? ' is-collapsed' : ''}`} aria-label="房间聊天">
     <header><div><h2><MessageCircle size={16} />房间聊天</h2></div><button type="button" className="windows-icon-button" onClick={onToggleCollapsed} aria-label={collapsed ? "展开聊天面板" : "折叠聊天面板"} title={collapsed ? "展开聊天面板" : "折叠聊天面板"}>{collapsed ? <PanelRightOpen size={17} /> : <PanelRightClose size={17} />}</button></header>
     <div className="room-chat-panel__announcement" role="note">官方倡导绿色互动，请勿发布违法、低俗、暴力、广告等内容，禁止违规交易，违规者将被封禁帐号。</div>
-    <div className="room-chat-panel__messages">{messages.map((message) => {
+    <div className="room-chat-panel__messages" ref={messagesRef}>{messages.map((message) => {
       if (message.systemNotice) {
         const selfPosition = message.content.startsWith('你 给 ') ? 0 : message.content.indexOf(' 给 你 赠送了 ') + 3
         const highlightSelf = selfPosition > 2 || message.content.startsWith('你 给 ')
@@ -1582,8 +1589,8 @@ function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, o
       const member = members.find((item) => item.id === message.senderId) ?? (message.senderId === currentSocialUser.id ? { ...currentSocialUser, role: 'member' as const, micOn: false, muted: false } : socialFriends.find((friend) => friend.id === message.senderId) ? { ...socialFriends.find((friend) => friend.id === message.senderId)!, role: 'member' as const, micOn: false, muted: false } : undefined)
       return <ChatMessage key={message.id} message={message} selfId={currentSocialUser.id} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => onOpenProfile?.(message.senderId)} onAvatarContextMenu={member && member.id !== currentSocialUser.id ? (event) => onAvatarContextMenu?.(event, member) : undefined} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
     })}</div>
-    <div className="room-chat-composer">{replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}{feedback && <div className="social-inline-feedback" role="status">{feedback}<button type="button" onClick={() => setFeedback('')} aria-label="关闭提示"><X size={14} /></button></div>}{!userPerspective && quickRepliesOpen && <QuickReplyMenu className="room-quick-replies" onSelect={sendQuickReply} />}{emojiOpen && <div className="emoji-picker room-emoji-picker" role="group" aria-label="选择房间表情">{['😀', '😊', '😂', '👍', '🎮', '🎉', '❤️', '🙌'].map((emoji) => <button type="button" key={emoji} onClick={() => { if (submitMessage('emoji', emoji)) setEmojiOpen(false) }} aria-label={`发送${emoji}`}>{emoji}</button>)}</div>}<textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={enter} placeholder="发送房间消息…" aria-label="房间消息内容" /><div className="room-chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setQuickRepliesOpen(false); setEmojiOpen((value) => !value) }}><Smile size={16} /></button>{!userPerspective && <><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => submitMessage('image', '房间图片 · 示例图片')}><ImagePlus size={16} /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift(event.currentTarget)}><Gift size={16} /></button><button type="button" className="windows-icon-button" aria-label="快捷回复" title="快捷回复" aria-expanded={quickRepliesOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen((open) => !open) }}><MessageSquareText size={15} /></button></>}<button type="button" className="room-chat-send" aria-label="发送消息" onClick={send} disabled={!draft.trim()}><Send size={16} /></button></div></div>
-    {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === currentSocialUser.id && !contextMessage.recalled} canReport={contextMessage.senderId !== currentSocialUser.id} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { onRecallMessage(contextMessage.id); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
+    <div className="room-chat-composer">{replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}{feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}{!userPerspective && quickRepliesOpen && <QuickReplyMenu className="room-quick-replies" onSelect={sendQuickReply} />}{emojiOpen && <div className="emoji-picker room-emoji-picker" role="group" aria-label="选择房间表情">{['😀', '😊', '😂', '👍', '🎮', '🎉', '❤️', '🙌'].map((emoji) => <button type="button" key={emoji} onClick={() => { if (submitMessage('emoji', emoji)) setEmojiOpen(false) }} aria-label={`发送${emoji}`}>{emoji}</button>)}</div>}<textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={enter} placeholder="发送房间消息…" aria-label="房间消息内容" /><div className="room-chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setQuickRepliesOpen(false); setEmojiOpen((value) => !value) }}><Smile size={16} /></button>{!userPerspective && <><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => submitMessage('image', '房间图片 · 示例图片')}><ImagePlus size={16} /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift(event.currentTarget)}><Gift size={16} /></button><button type="button" className="windows-icon-button" aria-label="快捷回复" title="快捷回复" aria-expanded={quickRepliesOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen((open) => !open) }}><MessageSquareText size={15} /></button></>}<button type="button" className="room-chat-send" aria-label="发送消息" onClick={send} disabled={!draft.trim()}><Send size={16} /></button></div></div>
+    {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === currentSocialUser.id && !contextMessage.recalled} canReport={contextMessage.senderId !== currentSocialUser.id} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { onRecallMessage(contextMessage.id); setFeedback('消息已撤回'); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
     {reportTarget && <UserReportDialog overlayId="report-room-message" onClose={() => setReportTarget(null)} onSubmit={() => { setFeedback('举报已提交（仅演示）'); setReportTarget(null) }} />}
   </section>
 }

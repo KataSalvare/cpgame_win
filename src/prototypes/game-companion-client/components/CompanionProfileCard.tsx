@@ -1,3 +1,4 @@
+import { FeedbackToast } from './FeedbackToast'
 import { GenderAgeBadge } from './GenderAgeBadge'
 import { demoImageKind } from './demoImage'
 import { useRemovalConfirmation } from './RemovalConfirmation'
@@ -137,7 +138,7 @@ export function CompanionProfileCard({ profile, className = '', followed = false
         {lifePhotos.map((photo, index) => <button type="button" key={`${index}-${photo.slice(-24)}`} className={index === visibleLifePhotoIndex ? 'is-selected' : ''} aria-label={`查看生活照 ${index + 1}`} onClick={() => { setLifePhotoIndex(index); openImage(index) }}><img data-demo-image={demoImageKind(photo)} src={photo} alt="" /></button>)}
       </div><button type="button" className="companion-life-photos__gallery-arrow is-next" aria-label="下一张生活照" onClick={() => { const next = (visibleLifePhotoIndex + 1) % lifePhotos.length; setLifePhotoIndex(next); photoStripRef.current?.children[next]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }) }}><ChevronRight size={18} /></button></div>
     </div>}</ImageLightbox>}
-    {feedback && <p className="companion-profile-card__feedback" role="status">{feedback}</p>}
+    {feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}
     {removalDialog}
     {blockConfirmationOpen && <ConfirmationDialog overlayId={`companion-block-${profile.userId}`} title="拉黑用户" message={`确定拉黑「${profile.name}」吗？`} confirmLabel="确认拉黑" onCancel={() => setBlockConfirmationOpen(false)} onConfirm={confirmBlock} />}
     {shareOpen && onShare && <CompanionShareDialog profile={profile} onShare={onShare} onClose={() => setShareOpen(false)} />}

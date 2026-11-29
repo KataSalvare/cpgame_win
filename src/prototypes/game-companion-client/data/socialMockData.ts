@@ -129,8 +129,8 @@ export const socialFriends: SocialFriend[] = [
 export const initialBlockedProfileIds = ['companion-003', 'companion-006']
 
 const seedMessages: SocialMessage[] = [
-  { id: 'msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '11月10日 11:50', kind: 'text', content: '今晚要不要一起打排位？' },
-  { id: 'msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '11月10日 11:50', kind: 'text', content: '好呀，我刚好有空。' },
+  { id: 'msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '11月10日 11:50', kind: 'text', content: '今晚要不要一起打排位？我们可以先熟悉一下地图和队友的配合，再慢慢调整节奏。' },
+  { id: 'msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '11月10日 11:50', kind: 'text', content: '好呀，我刚好有空。我们先约好时间，再一起练习地图点位和团队配合，晚上见！' },
   { id: 'msg-3', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '11月10日 11:50', kind: 'image', content: '图片示例' },
   { id: 'msg-4', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '11月10日 11:50', kind: 'voice', content: '语音消息', duration: 8 },
   { id: 'msg-5-shared-friend', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 19:25', kind: 'companion-share', content: '[陪玩名片] 北纬三十度', companionShare: { id: 'companion-002', clubId: 'club-001', name: '北纬三十度', initials: '北纬', gender: '男', age: 27, intro: '熟悉多种地图点位，重视沟通和复盘。' } },
@@ -235,8 +235,8 @@ export const initialVoiceRooms: VoiceRoom[] = [
 ]
 
 export const initialRoomMessages: SocialMessage[] = [
-  { id: 'room-msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:06', kind: 'text', content: '我先去房间B调一下灵敏度。' },
-  { id: 'room-msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '20:07', kind: 'text', content: '好，等大家齐了就开。' },
+  { id: 'room-msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:06', kind: 'text', content: '我先去房间B调一下灵敏度，等大家准备好了再一起组队开黑。' },
+  { id: 'room-msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '20:07', kind: 'text', content: '好，等大家都准备好了，我们就一起进房间开始吧。' },
   { id: 'room-msg-3', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '20:08', kind: 'text', content: '收到，等我整理一下装备。' },
   { id: 'room-msg-gift-others', senderId: 'system', senderName: '系统', initials: '', time: '20:09', kind: 'text', content: '北岸 给 晚风 赠送了 能量补给 ×3', systemNotice: true },
   { id: 'room-msg-gift-received', senderId: 'system', senderName: '系统', initials: '', time: '20:09', kind: 'text', content: '晚风 给 你 赠送了 星光徽章 ×1', systemNotice: true },

@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { FeedbackToast } from './FeedbackToast'
+import { useState } from 'react'
+import { Copy } from 'lucide-react'
 
 export function CopyableProfileId({ value, entityLabel, showLabel = true }: { value: string; entityLabel: string; showLabel?: boolean }) {
   const [feedback, setFeedback] = useState('')
 
-  useEffect(() => {
-    if (!feedback) return
-    const timer = window.setTimeout(() => setFeedback(''), 1800)
-    return () => window.clearTimeout(timer)
-  }, [feedback])
 
   const copyId = async () => {
     try {
@@ -24,6 +20,6 @@ export function CopyableProfileId({ value, entityLabel, showLabel = true }: { va
     <button type="button" className="client-profile-popover__user-id" onClick={() => void copyId()} aria-label={`复制${entityLabel} ID ${value}`} title="点击复制 ID">
       {showLabel ? `ID：${value}` : value}<Copy size={12} aria-hidden="true" />
     </button>
-    {feedback && <span className="client-profile-popover__copy-feedback" role="status">{feedback === '复制成功' && <Check size={12} aria-hidden="true" />}{feedback}</span>}
+    {feedback && <FeedbackToast message={feedback} variant={feedback === '复制成功' ? 'success' : 'error'} onDismiss={() => setFeedback('')} />}
   </span>
 }

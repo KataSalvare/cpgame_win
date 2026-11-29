@@ -1,3 +1,4 @@
+import { FeedbackToast } from '../components/FeedbackToast'
 import { TableActionLabel } from '../components/TableActionLabel'
 import alipayIcon from '../assets/payment/alipay.svg'
 import { DialogIllustration } from '../components/DialogIllustration'
@@ -183,7 +184,7 @@ export function BeanWithdrawPanel({ balance, onWithdraw, onClose }: { balance: n
         <button type="button" className="client-button client-button--primary bean-withdraw-submit" disabled={!agreementAccepted || !selectedAccount || !Number.isInteger(withdrawBeans) || withdrawBeans <= 0 || withdrawBeans > balance} onClick={() => { if (agreementAccepted && selectedAccount && onWithdraw(withdrawBeans)) { setResult({ amount: withdrawBeans, account: selectedAccount, applicationNo: `WD${Date.now().toString().slice(-10)}` }); setAmount(''); setView('result') } else setFeedback('请检查提现金额后重试。') }}>提交提现申请</button>
       </section>
     </>}
-    {feedback && <p className="account-inline-feedback" role="status">{feedback}</p>}
+    {feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}
   </section>{accountToDelete && <ConfirmationDialog overlayId="bean-withdraw-delete-account" title="删除账户" message="确认删除该账户吗？" confirmLabel="确认删除" onCancel={() => setAccountToDelete(null)} onConfirm={() => { deleteAccount(accountToDelete); setAccountToDelete(null) }} />}</div>
 }
 

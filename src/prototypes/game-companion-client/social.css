@@ -78,7 +78,7 @@
 .chat-message-group{display:contents}
 .social-message__time--grouped{width:100%;margin:0 0 -10px;text-align:center}
 .social-message__meta time{color:var(--prototype-text-subtle, #9ca3af);font-size:12px}
-.social-message__text{max-width:540px;margin:0;border:1px solid var(--prototype-border, #e5e7eb);border-radius:2px 9px 9px 9px;padding:9px 12px;background:var(--prototype-surface-muted, #f9fafb);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.social-message__text{box-sizing:border-box;max-width:min(30em,100%);margin:0;border:1px solid var(--prototype-border, #e5e7eb);border-radius:2px 9px 9px 9px;padding:9px 12px;background:var(--prototype-surface-muted, #f9fafb);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .social-message.is-self .social-message__text{border-radius:9px 2px 9px 9px;background:#eef0f2}
 .social-message__text--recalled,.social-message.is-self .social-message__text--recalled{border-color:transparent;padding:2px 0;background:transparent;color:var(--prototype-text-subtle, #9ca3af);font-size:12px}
 .social-message__emoji{margin:0;font-size:30px;line-height:1.1}
@@ -568,8 +568,6 @@
 .room-chat-composer__tools .windows-icon-button{width:28px;height:26px}
 .room-emoji-picker{right:8px;bottom:74px;left:auto}
 .room-chat-send{display:grid;width:30px;height:28px;margin-left:auto;place-items:center;border:0;border-radius:5px;background:var(--prototype-primary, #374151);color:var(--prototype-on-primary, var(--prototype-surface, #fff));cursor:pointer}
-.social-toast{position:absolute;z-index:20;top:64px;right:32px;display:flex;max-width:420px;align-items:center;gap:12px;border:1px solid var(--client-border);border-radius:7px;padding:8px 10px 8px 14px;background:var(--prototype-surface, #fff);box-shadow:0 5px 16px rgba(17,24,39,.12);color:var(--client-text);font-size:12px}
-.social-toast--global{top:16px;right:16px;z-index:30}
 .social-form-field{display:grid;gap:7px;font-size:12px;font-weight:600}
 .social-form-field input{min-height:38px;border:1px solid var(--client-border);border-radius:6px;padding:0 10px;background:var(--prototype-surface, #fff);color:var(--client-text);font:inherit;font-size:12px}
 .social-form-field input:focus-visible{outline:2px solid var(--prototype-text-subtle, #9ca3af);outline-offset:1px}

@@ -1,8 +1,10 @@
+import { FeedbackToast } from '../components/FeedbackToast'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarDays, Camera, Check, CircleAlert, LoaderCircle, QrCode, RefreshCw, ShieldCheck, UserRound } from 'lucide-react'
+import { Camera, Check, CircleAlert, LoaderCircle, Mars, QrCode, RefreshCw, ShieldCheck, UserRound, Venus } from 'lucide-react'
 import { DialogPanel } from '@/components/WindowsClient'
 import { usePrototypeState, type PrototypePreviewProps } from '@/prototypes/previewState'
+import { DatePicker } from '../components/DatePicker'
 
 type LoginPageState = 'normal' | 'loading' | 'empty' | 'error'
 type Agreement = '用户协议' | '隐私协议'
@@ -75,7 +77,6 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
   const [birthday, setBirthday] = useState('2000-01-01')
   const [gender, setGender] = useState<'女' | '男'>('女')
   const [avatarDataUrl, setAvatarDataUrl] = useState('')
-  const birthdayInputRef = useRef<HTMLInputElement>(null)
   const avatarInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -144,11 +145,12 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
 
   const refreshQr = () => {
     setQrRevision((revision) => revision + 1)
-    setNotice('二维码已刷新（演示）')
+    setNotice('二维码已刷新')
   }
 
   return (
     <main className="gc-login-layout">
+      {notice && <FeedbackToast variant="success" message={notice} onDismiss={() => setNotice('')} />}
       <section className="gc-login-brand" aria-labelledby="gc-login-brand-title">
         <div className="gc-login-brand-mark" aria-hidden="true"><QrCode size={30} strokeWidth={1.5} /></div>
         <div className="gc-login-brand-copy">
@@ -167,7 +169,7 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
 
         {completingProfile ? (
           <form className="gc-onboarding-form" onSubmit={submitProfile}>
-            <div className="gc-onboarding-heading"><strong>欢迎来到超速电竞</strong><span>完善信息，为您推荐个性化内容~</span></div>
+            <div className="gc-onboarding-heading"><h2>欢迎来到超速电竞</h2></div>
             <div className="gc-onboarding-avatar-wrap">
               <button type="button" className="gc-onboarding-avatar" aria-label="更换默认头像" onClick={() => avatarInputRef.current?.click()}>
                 {avatarDataUrl ? <img src={avatarDataUrl} alt="当前头像" /> : <span><UserRound size={48} /></span>}
@@ -176,8 +178,8 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
               <input ref={avatarInputRef} className="gc-visually-hidden" type="file" accept="image/*" aria-label="选择头像图片" onChange={(event) => { chooseAvatar(event.currentTarget.files?.[0]); event.currentTarget.value = '' }} />
             </div>
             <label className="gc-onboarding-field"><span>昵称<em>*</em></span><input required maxLength={20} value={nickname} onChange={(event) => setNickname(event.target.value)} placeholder="请输入昵称" /></label>
-            <label className="gc-onboarding-field"><span>生日</span><span className="gc-onboarding-date"><input ref={birthdayInputRef} type="date" value={birthday} onChange={(event) => setBirthday(event.target.value)} aria-label="生日" /><button type="button" aria-label="选择生日" onClick={() => birthdayInputRef.current?.showPicker?.()}><CalendarDays size={16} /></button></span></label>
-            <fieldset className="gc-onboarding-gender"><legend>性别</legend><div>{(['女', '男'] as const).map((value) => <button type="button" key={value} aria-pressed={gender === value} className={gender === value ? 'is-selected' : ''} onClick={() => setGender(value)}>{value}</button>)}</div></fieldset>
+            <label className="gc-onboarding-field"><span>生日</span><DatePicker className="gc-onboarding-date" label="生日" value={birthday} onChange={setBirthday} /></label>
+            <fieldset className="gc-onboarding-gender"><legend>性别</legend><div>{(['女', '男'] as const).map((value) => { const GenderIcon = value === '女' ? Venus : Mars; return <button type="button" key={value} aria-pressed={gender === value} className={gender === value ? 'is-selected' : ''} onClick={() => setGender(value)}><GenderIcon size={15} aria-hidden="true" /><span>{value}</span></button> })}</div></fieldset>
             {error && <p className="gc-login-error" role="alert"><CircleAlert size={14} />{error}</p>}
             <button type="submit" className="gc-onboarding-submit">进入超速，让游戏改变生活</button>
           </form>
@@ -194,7 +196,6 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
                 <button type="button" className="gc-login-code-button" onClick={sendCode} disabled={codeCountdown > 0}>{codeCountdown > 0 ? `${codeCountdown}秒后重新获取` : codeSent ? '重新获取' : '获取验证码'}</button>
               </span>
             </label>
-            {notice && <p className="gc-login-notice" role="status"><Check size={14} />{notice}</p>}
             {error && <p className="gc-login-error" role="alert"><CircleAlert size={14} />{error}</p>}
             <button type="submit" className="gc-login-submit">登录并继续</button>
           </form>
@@ -207,7 +208,6 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
             </div>
             <p className="gc-login-qr-title">使用超速电竞 App 扫码</p>
             <button type="button" className="gc-login-refresh" onClick={refreshQr} disabled={!accepted}><RefreshCw size={15} />刷新二维码</button>
-            {notice && <p className="gc-login-notice gc-login-qr-notice" role="status"><Check size={14} />{notice}</p>}
             {error && <p className="gc-login-error" role="alert"><CircleAlert size={14} />{error}</p>}
           </div>
         )}

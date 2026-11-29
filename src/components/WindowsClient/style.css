@@ -73,16 +73,19 @@
 .windows-right-drawer__panel.is-inline { height: 100%; border: 0; box-shadow: none; }
 .windows-right-drawer__header { position: sticky; top: 0; z-index: 2; flex: 0 0 auto; background: var(--wc-surface); }
 .windows-right-drawer__content { min-height: 0; flex: 1; overflow: auto; padding: 20px 24px; }
-.windows-notification-toast { position: absolute; z-index: 50; top: 56px; right: 24px; display: flex; width: 360px; max-width: calc(100% - 48px); align-items: flex-start; gap: 12px; border: 1px solid var(--wc-border); border-radius: 8px; padding: 14px 12px 14px 16px; background: var(--wc-surface); box-shadow: 0 8px 24px rgba(17, 24, 39, .12); }
-.windows-notification-toast__marker { width: 3px; min-height: 32px; flex: 0 0 auto; border-radius: 2px; background: var(--prototype-text-subtle, #9ca3af); }
-.windows-notification-toast--success .windows-notification-toast__marker { background: var(--prototype-success, var(--prototype-text-muted, #6b7280)); }
-.windows-notification-toast--warning .windows-notification-toast__marker { background: var(--prototype-orange, var(--prototype-text-secondary, #4b5563)); }
-.windows-notification-toast--error .windows-notification-toast__marker { background: var(--prototype-danger, var(--prototype-text, #1f2937)); }
-.windows-notification-toast__body { min-width: 0; flex: 1; }
-.windows-notification-toast__label { font-size: 14px; font-weight: 600; }
-.windows-notification-toast__body p { margin: 3px 0 0; color: var(--wc-muted); font-size: 12px; }
-.windows-icon-button { display: inline-grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--wc-muted); cursor: pointer; }
-.windows-icon-button:hover { background: var(--prototype-canvas, #f3f4f6); color: var(--wc-text); }
+.windows-notification-toast { position:absolute; z-index:200; top:56px; left:50%; transform:translateX(-50%); display:flex; width:max-content; max-width:min(480px, calc(100% - 48px)); min-height:44px; align-items:center; gap:10px; border:1px solid #292b33; border-radius:8px; padding:10px 14px; background:#292b33; color:#fff; box-shadow:0 6px 20px rgb(17 24 39 / 12%); font-size:14px; }
+.windows-notification-toast__icon { flex:0 0 auto; color:#f3f4f6; }
+.windows-notification-toast__body { min-width:0; overflow-wrap:anywhere; }
+.windows-notification-toast__label { display:block; font-weight:600; }
+.windows-notification-toast__body p { margin:0; line-height:1.5; }
+.windows-notification-toast__label + p { margin-top:3px; }
+.windows-notification-toast .windows-icon-button { flex:0 0 auto; color:#fff; background:transparent; }
+.windows-notification-toast .windows-icon-button:hover { background:rgb(255 255 255 / 12%); }
+[data-prototype-palette="high-fidelity"] .windows-notification-toast { border-color:#292b33; border-radius:12px; box-shadow:0 8px 24px rgb(44 48 67 / 22%); color:#fff; }
+[data-prototype-palette="high-fidelity"] .windows-notification-toast--success .windows-notification-toast__icon { color:#67d99a; }
+[data-prototype-palette="high-fidelity"] .windows-notification-toast--warning .windows-notification-toast__icon { color:#ffd60a; }
+[data-prototype-palette="high-fidelity"] .windows-notification-toast--error .windows-notification-toast__icon { color:#ff7770; }
+
 .windows-client-frame button:focus-visible { outline: 2px solid var(--prototype-text-muted, #6b7280); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .windows-client-frame button { transition: background-color 140ms ease, color 140ms ease; } }
 

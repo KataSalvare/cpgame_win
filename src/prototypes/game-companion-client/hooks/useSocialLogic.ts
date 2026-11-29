@@ -366,7 +366,7 @@ export function useSocialLogic(initialConversationId?: string) {
     if (!target || !target.messages.some((message) => message.id === messageId && message.senderId === (target.self?.id ?? currentSocialUser.id))) return false
     setConversations((items) => items.map((conversation) => conversation.id !== conversationId ? conversation : {
       ...conversation,
-      messages: conversation.messages.map((message) => message.id !== messageId ? message : { ...message, kind: 'text', content: '消息已撤回', recalled: true, order: undefined, review: undefined, duration: undefined, replyTo: undefined }),
+      messages: conversation.messages.filter((message) => message.id !== messageId),
     }))
     return true
   }
@@ -424,7 +424,7 @@ export function useSocialLogic(initialConversationId?: string) {
     if (!messages.some((message) => message.id === messageId && message.senderId === currentSocialUser.id && !message.recalled)) return false
     setRoomMessagesByRoom((items) => ({
       ...items,
-      [activeVoiceRoomId]: (items[activeVoiceRoomId] ?? []).map((message) => message.id !== messageId ? message : { ...message, kind: 'text', content: '消息已撤回', recalled: true, order: undefined, review: undefined, duration: undefined, replyTo: undefined }),
+      [activeVoiceRoomId]: (items[activeVoiceRoomId] ?? []).filter((message) => message.id !== messageId),
     }))
     return true
   }

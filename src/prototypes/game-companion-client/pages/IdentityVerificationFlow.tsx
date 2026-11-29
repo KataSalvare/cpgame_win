@@ -1,3 +1,4 @@
+import { FeedbackToast } from '../components/FeedbackToast'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, QrCode, ShieldCheck } from 'lucide-react'
 import { DialogPanel } from '@/components/WindowsClient'
@@ -13,6 +14,7 @@ export function IdentityVerificationFlow({ onClose }: { onClose?: () => void } =
   const [name, setName] = useState('')
   const [idNumber, setIdNumber] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     if (step !== 'phone' || codeCountdown <= 0) return
@@ -28,6 +30,7 @@ export function IdentityVerificationFlow({ onClose }: { onClose?: () => void } =
     setError('')
     setCodeSent(true)
     setCodeCountdown(60)
+    setNotice('验证码已发送')
   }
 
   const bindPhone = () => {
@@ -65,7 +68,8 @@ export function IdentityVerificationFlow({ onClose }: { onClose?: () => void } =
   const closeFlow = () => { setStep('closed'); onClose?.() }
 
   return <>
-    {step === 'notice' && <DialogPanel overlayId="identity-verification-notice" title="需要完成实名认证" width={480} className="identity-flow-dialog" onClose={closeFlow}>
+    {notice && <FeedbackToast variant="success" message={notice} onDismiss={() => setNotice('')} />}
+    {step === 'notice' && <DialogPanel overlayId="identity-verification-notice" title="请先完成实名认证" width={480} className="identity-flow-dialog" onClose={closeFlow}>
       <div className="identity-flow__body">
         <span className="identity-flow__icon"><ShieldCheck size={23} /></span>
         <p>按照国家法律法规规定，请先完成实名认证。</p>

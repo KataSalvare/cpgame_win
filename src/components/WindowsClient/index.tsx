@@ -1,5 +1,6 @@
-import { Component, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { X, Minus, Square, ArrowLeft } from 'lucide-react'
+import { Component, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { X, Minus, Square, ArrowLeft, CircleCheck, CircleAlert, CircleX, Info } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import './style.css'
 
 export interface WindowsClientFrameProps {
@@ -250,10 +251,14 @@ export interface NotificationToastProps {
 }
 
 export function NotificationToast({ variant = 'neutral', title, message, onDismiss, className = '' }: NotificationToastProps) {
-  const labels: Record<NotificationVariant, string> = { neutral: '通知', success: '成功', warning: '注意', error: '错误' }
-  return <div className={`windows-notification-toast windows-notification-toast--${variant} ${className}`.trim()} role="status">
-    <span className="windows-notification-toast__marker" aria-hidden="true" />
-    <div className="windows-notification-toast__body"><span className="windows-notification-toast__label">{title ?? labels[variant]}</span><p>{message}</p></div>
+  const anchorRef = useRef<HTMLSpanElement>(null)
+  const [frame, setFrame] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => { setFrame(anchorRef.current?.closest<HTMLElement>('.windows-client-frame, .gc-login-page') ?? null) }, [])
+  const Icon = { neutral: Info, success: CircleCheck, warning: CircleAlert, error: CircleX }[variant]
+  const toast = <div className={`windows-notification-toast windows-notification-toast--${variant} ${className}`.trim()} role="status">
+    <Icon className="windows-notification-toast__icon" size={18} aria-hidden="true" />
+    <div className="windows-notification-toast__body">{title && <span className="windows-notification-toast__label">{title}</span>}<p>{message}</p></div>
     {onDismiss && <button type="button" className="windows-icon-button" aria-label="关闭通知" onClick={onDismiss}><X size={15} /></button>}
   </div>
+  return <><span ref={anchorRef} hidden />{frame ? createPortal(toast, frame) : toast}</>
 }

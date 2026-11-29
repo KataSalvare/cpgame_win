@@ -30,7 +30,7 @@ import {
 | `FloatingPanel` | `children`、`placement`、`width`、`className`、`style` | 默认宽 320px；绝对定位在调用方提供的相对定位锚点内；显示状态由调用方控制，可由按钮 hover / focus 或点击触发 |
 | `DialogPanel` | `overlayId`、`children`、`title`、`description`、`footer`、`onClose`、`width` | 默认宽 560px；overlayId 必填；调用方条件渲染以控制显隐 |
 | `RightDrawer` | `mode`、`overlayId`、`children`、`title`、`description`、`onClose`、`width` | 默认宽 360px；overlay 模式必须提供 overlayId；inline 模式作为内容区第三栏；标题和关闭操作固定，内容区独立滚动 |
-| `NotificationToast` | `variant`、`title`、`message`、`onDismiss` | 默认宽 360px、应用画布右上角；状态为 neutral/success/warning/error；不自动消失 |
+| `NotificationToast` | `variant`、`title`、`message`、`onDismiss` | 画布顶部居中、距顶 56px，内容自适应宽度（最大 480px）；状态为 neutral/success/warning/error；不自动消失 |
 
 `DialogPanel` 和 overlay 模式的 `RightDrawer` 需要调用方传入唯一 `overlayId`，分别输出到 `data-overlay` 属性，供页面批注定位。所有弹层保留在当前 React DOM 树中，不使用 Portal。抽屉遮罩只负责视觉呈现，不自行关闭。
 

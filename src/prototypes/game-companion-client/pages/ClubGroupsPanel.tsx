@@ -1,3 +1,4 @@
+import { FeedbackToast } from '../components/FeedbackToast'
 import { useState } from 'react'
 import { Check, ChevronRight, MessageCircle, UsersRound } from 'lucide-react'
 import { DialogPanel } from '@/components/WindowsClient'
@@ -19,15 +20,18 @@ const membershipLabel: Record<ClubGroupMembership, string> = {
 export function ClubGroupsPanel({ groups, onApply, onOpenChat }: Props) {
   const [applyingGroup, setApplyingGroup] = useState<ClubGroup | null>(null)
   const [reason, setReason] = useState('')
+  const [notice, setNotice] = useState('')
 
   const submitApplication = () => {
     if (!applyingGroup || !reason.trim()) return
     onApply(applyingGroup.id, reason.trim())
+    setNotice(`已提交加入「${applyingGroup.name}」的申请`)
     setApplyingGroup(null)
     setReason('')
   }
 
   return <div className="club-groups-panel">
+    {notice && <FeedbackToast message={notice} variant="success" onDismiss={() => setNotice('')} />}
     <div className="club-group-list">
       {groups.map((group) => <article className="club-group-card" key={group.id}>
         <div className="club-group-card__identity">

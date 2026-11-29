@@ -1,6 +1,7 @@
+import { FeedbackToast } from '../components/FeedbackToast'
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 import { useEffect, useState } from 'react'
-import { X, ArrowLeftRight, ArrowUpFromLine } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpFromLine } from 'lucide-react'
 import type { WorkbenchLogic, WorkOrder } from '../hooks/useWorkbenchLogic'
 import { AvatarMark } from '../components/AvatarMark'
 import { GenderAgeBadge } from '../components/GenderAgeBadge'
@@ -46,7 +47,7 @@ export function WorkbenchPage({ logic: w, pageState, onRetry, balance, available
     <div className="workbench-tab-row">
       <CategoryTabs label="工作台模块" items={(['总览', '匹配请求', '订单', '服务管理', '糖豆钱包'] as const).map(label => ({ id: label, label }))} value={tab} onChange={(label) => { setTab(label); setSelected(null); onTabChange?.(label) }} />
     </div>
-    {w.feedback && <div className="workbench-feedback" role="status">{w.feedback}<button aria-label="关闭反馈" onClick={() => w.setFeedback('')}><X size={16} /></button></div>}
+    {w.feedback && <FeedbackToast message={w.feedback} onDismiss={() => w.setFeedback('')} />}
     {pageState !== 'normal' ? <PageStatePanel state={pageState} title={pageState === 'empty' ? '暂无工作台数据' : '工作台暂不可用'} description={pageState === 'empty' ? '收到匹配请求或订单后会在这里展示。' : '请稍后重试。'} actionLabel="重新加载" onAction={onRetry} /> : <>
       {tab === '总览' && <><div className="client-card workbench-stats">{[['待响应匹配', w.requests.filter(r => r.status === '待响应').length], ['待接单', w.orders.filter(o => o.status === '待接单').length], ['服务中', serviceOrderCount], ['糖豆余额', balance.toLocaleString()]].map(([label, value]) => <section className="account-balance-mini" key={label}><span>{label}</span><strong>{value}</strong></section>)}</div><div className="workbench-overview-columns"><section className="client-card workbench-section"><div className="workbench-overview-header"><h2>匹配请求</h2><button type="button" className="workbench-auto-grab" role="switch" aria-checked={w.automatic} onClick={() => setConfirm({ id: 'auto-grab', status: w.automatic ? '关闭自动抢单' : '开启自动抢单' })}><span>{w.automatic ? '已开启自动抢单' : '未开启自动抢单'}</span><span className="workbench-auto-grab__track" aria-hidden="true"><span /></span></button></div>{w.requests.map(r => <div className="workbench-request" key={r.id}>
         <div className="workbench-request__user"><AvatarMark initials={r.playerInitials} size="sm" /><div className="workbench-request__user-copy"><strong>{r.player}</strong><GenderAgeBadge gender={r.playerGender} age={r.playerAge} /><span className="client-user-level-badge" aria-label={`财富等级 V${getMockWealthLevel(r.player)}`}>V{getMockWealthLevel(r.player)}</span></div></div>

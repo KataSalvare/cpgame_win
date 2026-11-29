@@ -1,5 +1,6 @@
+import { FeedbackToast } from './FeedbackToast'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Check, Coins, Copy, Gem, WalletCards } from 'lucide-react'
+import { Coins, Copy, Gem, WalletCards } from 'lucide-react'
 import type { PlayerProfile } from '../data/accountMockData'
 import { currentWealthLevel, currentWealthValue, wealthLevels } from '../data/personalWealthLevelMockData'
 import { AvatarMark } from './AvatarMark'
@@ -49,11 +50,6 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
     }
   }
 
-  useEffect(() => {
-    if (!copyFeedback) return
-    const timer = window.setTimeout(() => setCopyFeedback(''), 1800)
-    return () => window.clearTimeout(timer)
-  }, [copyFeedback])
 
   useEffect(() => {
     if (!open) return
@@ -73,7 +69,7 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
         <button type="button" className="client-profile-popover__avatar-button" aria-label="进入个人中心" title="进入个人中心" onClick={() => navigate('profile')}>
           {profile.avatarDataUrl ? <img className="client-profile-popover__avatar" src={profile.avatarDataUrl} alt="" /> : <AvatarMark initials={profile.initials} size="md" isDemoUser />}
         </button>
-        <div><strong><UserNameWithLevel name={profile.nickname} identityId={profile.userId} /></strong><span className="client-profile-popover__meta"><button type="button" className="client-profile-popover__user-id" onClick={() => void copyUserId()} aria-label={`复制用户 ID ${profile.userId}`} title="点击复制 ID">{profile.userId}<Copy size={12} /></button>{copyFeedback && <span className="client-profile-popover__copy-feedback" role="status">{copyFeedback === '复制成功' && <Check size={12} />}{copyFeedback}</span>}</span></div>
+        <div><strong><UserNameWithLevel name={profile.nickname} identityId={profile.userId} /></strong><span className="client-profile-popover__meta"><button type="button" className="client-profile-popover__user-id" onClick={() => void copyUserId()} aria-label={`复制用户 ID ${profile.userId}`} title="点击复制 ID">{profile.userId}<Copy size={12} /></button>{copyFeedback && <FeedbackToast message={copyFeedback} variant={copyFeedback === '复制成功' ? 'success' : 'error'} onDismiss={() => setCopyFeedback('')} />}</span></div>
       </div>
       <div className="client-profile-popover__stats"><Metric label="朋友" value={profile.friends} onClick={() => navigate('friends')} /><Metric label="关注" value={profile.following} onClick={() => navigate('following')} /><Metric label="粉丝" value={profile.followers} onClick={() => navigate('fans')} /></div>
       <button type="button" className="client-profile-popover__wealth" onClick={() => navigate('wealth')} aria-label={`当前财富等级 V${currentWealthLevel}，财富值 ${currentWealthValue.toLocaleString()}，${nextLevel ? `再获得 ${(nextLevel.requiredWealth - currentWealthValue).toLocaleString()} 财富值升至 V${nextLevel.level}` : '已达到最高等级'}，查看财富等级`}>
