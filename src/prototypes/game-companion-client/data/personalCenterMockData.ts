@@ -22,6 +22,10 @@ export const profileFootprints: PersonalVisitRecord[] = [
   { id: 'footprint-02', name: '莓莓汽水', initials: '莓莓', detail: '陪玩主页 · 英雄联盟', time: '今天 18:42' },
   { id: 'footprint-03', name: '松果同学', initials: '松果', detail: '玩家主页', time: '昨天 22:08' },
   { id: 'footprint-04', name: '折光', initials: '折光', detail: '陪玩主页 · 无畏契约', time: '昨天 19:35' },
+  { id: 'footprint-05', name: '北纬三十度', initials: '北纬', detail: '陪玩主页 · 和平精英', time: '昨天 17:42' },
+  { id: 'footprint-06', name: '云端指挥官', initials: '云端', detail: '陪玩主页 · 绝地求生', time: '10月27日 21:16' },
+  { id: 'footprint-07', name: '晚睡选手', initials: '晚睡', detail: '陪玩主页 · 英雄联盟', time: '10月27日 19:08' },
+  { id: 'footprint-08', name: '汽水不加冰', initials: '汽水', detail: '陪玩主页 · 和平精英', time: '10月26日 16:34' },
 ]
 
 export const profileVisitors: PersonalVisitRecord[] = [

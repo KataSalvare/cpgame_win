@@ -22,6 +22,13 @@ type Props = {
   onBack?: () => void
 }
 
+function announcementCategoryTone(category: AnnouncementCategory) {
+  if (category === '平台活动' || category === '俱乐部活动') return 'event'
+  if (category === '规则更新') return 'rules'
+  if (category === '紧急通知') return 'urgent'
+  return 'penalty'
+}
+
 export function AnnouncementsPage({ kind, clubName, announcements, categories, pageState, readIds, onRead, onReadAll, onRetry, onBack, presentation = 'page' }: Props) {
   const [activeCategory, setActiveCategory] = useState<AnnouncementCategory | '全部'>('全部')
   const [selected, setSelected] = useState<Announcement | null>(null)
@@ -45,7 +52,7 @@ export function AnnouncementsPage({ kind, clubName, announcements, categories, p
           return <li key={announcement.id}>
             <button type="button" className={`announcement-row${isRead ? '' : ' is-unread'} has-cover`} onClick={() => { onRead(announcement.id); setSelected(announcement) }}>
               <img className="announcement-row__cover" src={kind === 'club' ? clubMockCover : platformMockCover} alt="" />
-              <span className="announcement-row__main"><span className="announcement-row__copy"><span className="announcement-row__title-line">{!isRead && <span className="announcement-row__status" role="img" aria-label="未读" />}<span className={`announcement-category announcement-category--${announcement.category === '紧急通知' || announcement.category === '处罚通知' ? 'important' : 'default'}`}>{announcement.category}</span><strong>{announcement.title}</strong></span><span className="announcement-row__summary">{announcement.summary}</span></span></span>
+              <span className="announcement-row__main"><span className="announcement-row__copy"><span className="announcement-row__title-line">{!isRead && <span className="announcement-row__status" role="img" aria-label="未读" />}<span className={`announcement-category announcement-category--${announcementCategoryTone(announcement.category)}`}>{announcement.category}</span><strong>{announcement.title}</strong></span><span className="announcement-row__summary">{announcement.summary}</span></span></span>
               <time className="announcement-row__time" dateTime={announcement.publishedAt.replace(' ', 'T')}><CalendarDays size={14} />{announcement.publishedAt}</time>
             </button>
           </li>

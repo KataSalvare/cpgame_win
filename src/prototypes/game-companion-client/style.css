@@ -154,7 +154,7 @@
 .home-games, .home-clubs, .club-members-section, .companion-detail-content { display: flex; flex-direction: column; gap: 16px; }
 .home-clubs .client-card-grid--clubs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .home-game-browser { position: relative; display: flex; min-width: 0; align-items: stretch; gap: 10px; }
-.home-game-list { display: flex; min-width: 0; flex: 1; gap: 12px; overflow-x: auto; padding: 1px 0 4px; scrollbar-width: none; scroll-behavior: smooth; scroll-snap-type: x mandatory; }
+.home-game-list { display: flex; min-width: 0; flex: 1; gap: 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x; padding: 1px 0 4px; scrollbar-width: none; scroll-behavior: smooth; scroll-snap-type: x mandatory; }
 .home-game-list::-webkit-scrollbar { display: none; }
 .home-game-list:focus-visible { border-radius: 6px; outline: 2px solid var(--prototype-text-subtle, #9ca3af); outline-offset: 2px; }
 .home-game-list .game-choice { flex: 0 0 calc((100% - 60px) / 5.5); scroll-snap-align: center; }
@@ -767,6 +767,9 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .personal-favorite-card__body > strong { overflow: hidden; color: var(--client-text); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .personal-favorite-card__body > span { overflow: hidden; color: var(--client-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .personal-favorite-card__body > small { display: flex; align-items: center; gap: 5px; color: var(--client-muted); font-size: 12px; }
+.personal-favorite-user-meta { display: flex; min-width: 0; align-items: center; gap: 7px; color: var(--client-muted); font-size: 12px; }
+.personal-favorite-user-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.personal-favorite-user-meta .gender-age-badge { padding: 3px 6px; font-size: 11px; }
 .personal-favorite-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .personal-favorite-tags > span { border: 1px solid var(--client-border); border-radius: 4px; padding: 2px 5px; color: var(--client-muted); font-size: 12px; }
 .personal-favorite-status { width: 6px; height: 6px; border-radius: 50%; background: var(--prototype-text-subtle, #9ca3af); }
@@ -2296,8 +2299,8 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .woodpecker-page { gap: 18px; }
 .woodpecker-page__heading { align-items: center; }
 .woodpecker-tabs-row { display: flex; align-items: center; gap: 16px; }
-.woodpecker-tabs { flex: 1; min-width: 0; }
-.woodpecker-submit-button { flex: 0 0 auto; margin-bottom: 8px; }
+.woodpecker-tabs { flex: 0 0 auto; min-width: 0; }
+.woodpecker-submit-button { flex: 0 0 auto; margin: 0 0 8px auto; }
 .woodpecker-info { position: relative; flex: 0 0 auto; margin-bottom: 8px; }
 .woodpecker-info__button { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--client-muted); cursor: help; }
 .woodpecker-info__button:hover, .woodpecker-info__button:focus-visible { color: var(--client-text); }
@@ -2624,6 +2627,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .game-companion-client .windows-client-frame__main { background: #fff; }
 .game-companion-client .windows-sidebar { padding-top: 8px; }
 .game-companion-client .windows-sidebar__group + .windows-sidebar__group { border-top: 0; }
+.game-companion-client .windows-sidebar__group:nth-child(n+3) { border-top: 1px solid #fff; }
 .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) { border-radius: 12px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__titlebar,
 [data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__sidebar { border: 0; background: transparent; }

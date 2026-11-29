@@ -37,7 +37,16 @@ export function GameFilter({ gameId, onSelect, label = '游戏筛选', includeAl
   }
 
   return <div ref={browserRef} className="home-game-browser" onKeyDown={(event) => { if (event.key === 'Escape') setAllGamesOpen(false) }}>
-    <div ref={listRef} className="home-game-list" role="group" aria-label={label} tabIndex={0}>
+    <div
+      ref={listRef}
+      className="home-game-list"
+      role="group"
+      aria-label={label}
+      tabIndex={0}
+      onWheel={(event) => {
+        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) event.preventDefault()
+      }}
+    >
       {choices.map((game) => <button key={game.id} data-game-id={game.id} type="button" className={`game-choice${gameId === game.id ? ' is-active' : ''}`} aria-pressed={gameId === game.id} onClick={() => selectGame(game.id)}>
         <span className="game-choice__mark home-game-choice__mark">{game.icon ? <img className={`game-icon${game.id === 'all' ? ' game-icon--all' : ''}`} src={game.icon} alt="" /> : <><LayoutGrid size={17} aria-hidden="true" /><small>{game.shortName}</small></>}</span><span>{game.name}</span>
       </button>)}

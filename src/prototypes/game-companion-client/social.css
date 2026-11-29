@@ -29,6 +29,7 @@
 .conversation-row__title{display:flex;min-width:0;align-items:center;gap:5px}
 .conversation-row__title>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conversation-row__title>svg{flex:0 0 auto;color:var(--client-muted)}
+.conversation-group-tag--support{border-color:#efbd24;background:#fff4c2;color:#765300;font-weight:600}
 .conversation-row__copy strong{overflow:hidden;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
 .conversation-row__copy small{overflow:hidden;color:var(--client-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
 .conversation-row__meta{display:grid;flex:0 0 auto;justify-items:end;gap:7px;align-self:stretch;padding-top:4px}

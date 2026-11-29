@@ -105,7 +105,7 @@ export function WoodpeckerPage({ pageState, onRetry, profile }: Props) {
     <div className="woodpecker-tabs-row"><CategoryTabs className="woodpecker-tabs" label="啄木鸟分类" items={[{ id: 'mine', label: '我的啄木鸟' }, { id: 'public', label: '啄木鸟公示' }]} value={activeTab} onChange={setActiveTab} /><div className="woodpecker-info">
       <button type="button" className="woodpecker-info__button" aria-label="啄木鸟平台说明" aria-describedby="woodpecker-info-tooltip"><Info size={16} aria-hidden="true" /></button>
       <div id="woodpecker-info-tooltip" className="woodpecker-info__tooltip" role="tooltip">这里是啄木鸟举报平台。像森林医生啄木鸟一样，发现超速电竞的问题，即刻提交，进度随时可查。您的每一次发声都会被认真对待，让我们一起守护超速电竞的清朗环境。</div>
-    </div>{activeTab === 'mine' && <GlassButton variant="primary" className="woodpecker-submit-button" onClick={() => setFormOpen(true)}>我要建议/举报</GlassButton>}</div>
+    </div><GlassButton variant="primary" className="woodpecker-submit-button" onClick={() => setFormOpen(true)}>我要建议/举报</GlassButton></div>
 
     {activeTab === 'mine' ? <section className="woodpecker-panel" role="tabpanel" aria-label="我的啄木鸟">
       <div className="woodpecker-filter-row" role="group" aria-label="工单类型">
