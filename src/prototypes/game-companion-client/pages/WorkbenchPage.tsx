@@ -45,7 +45,6 @@ export function WorkbenchPage({ logic: w, pageState, onRetry, balance, available
   return <div className="client-content account-page personal-center-page workbench-page">
     <div className="workbench-tab-row">
       <CategoryTabs label="工作台模块" items={(['总览', '匹配请求', '订单', '服务管理', '糖豆钱包'] as const).map(label => ({ id: label, label }))} value={tab} onChange={(label) => { setTab(label); setSelected(null); onTabChange?.(label) }} />
-      {tab !== '总览' && <button type="button" className="workbench-auto-grab" role="switch" aria-checked={w.automatic} onClick={() => setConfirm({ id: 'auto-grab', status: w.automatic ? '关闭自动抢单' : '开启自动抢单' })}><span>{w.automatic ? '已开启自动抢单' : '未开启自动抢单'}</span><span className="workbench-auto-grab__track" aria-hidden="true"><span /></span></button>}
     </div>
     {w.feedback && <div className="workbench-feedback" role="status">{w.feedback}<button aria-label="关闭反馈" onClick={() => w.setFeedback('')}><X size={16} /></button></div>}
     {pageState !== 'normal' ? <PageStatePanel state={pageState} title={pageState === 'empty' ? '暂无工作台数据' : '工作台暂不可用'} description={pageState === 'empty' ? '收到匹配请求或订单后会在这里展示。' : '请稍后重试。'} actionLabel="重新加载" onAction={onRetry} /> : <>

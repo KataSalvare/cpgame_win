@@ -5,7 +5,7 @@ import { CompanionCard } from './CompanionCard'
 import { PageStatePanel } from './PageStatePanel'
 import { GameFilter } from './GameFilter'
 import { ChevronDown, Flame, RotateCcw, Search, Sparkles, Star, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 type PageState = 'normal' | 'loading' | 'empty' | 'error'
 
@@ -18,6 +18,7 @@ type Props = {
   searchable?: boolean
   showTalentCategoryFilter?: boolean
   companionSource?: Companion[]
+  stickyHeader?: ReactNode
 }
 
 const ages = ['全部年龄', '18-25岁', '26-30岁', '31-35岁', '36-40岁', '40岁以上']
@@ -37,7 +38,7 @@ const talentCategories = [
   { id: 'star', label: '明星大神', tabIcon: <Star size={16} aria-hidden="true" /> },
 ] as const
 
-export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion, onChatWithCompanion, searchable = false, showTalentCategoryFilter = false, companionSource = companions }: Props) {
+export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion, onChatWithCompanion, searchable = false, showTalentCategoryFilter = false, companionSource = companions, stickyHeader }: Props) {
   const logic = useCompanionDirectoryLogic(clubId, companionSource)
   const [talentCategory, setTalentCategory] = useState<(typeof talentCategories)[number]['id']>('all')
   const visibleCompanions = showTalentCategoryFilter && talentCategory !== 'all'
@@ -56,6 +57,8 @@ export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion
   }
 
   return <section className="club-members-section" aria-label="陪玩列表">
+    <div className={stickyHeader || showTalentCategoryFilter ? 'companion-directory-sticky' : undefined}>
+    {stickyHeader}
     <div className={`companion-directory-filters${showTalentCategoryFilter ? ' companion-directory-filters--talents' : ''}`}>
     {showTalentCategoryFilter && <CategoryTabs variant="filter" label="陪玩分类筛选" items={talentCategories} value={talentCategory} onChange={setTalentCategory} className="talent-category-filter" />}
     <div className="club-game-filter"><GameFilter gameId={logic.gameId} onSelect={logic.setGameId} /></div>
@@ -68,6 +71,7 @@ export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion
       <FilterSelect label="年龄" value={logic.age} onChange={logic.setAge} options={ages.map((value) => ({ value, label: value }))} />
       <FilterSelect label="地区" value={logic.region} onChange={logic.setRegion} options={['全部地区', ...regions].map((value) => ({ value, label: value }))} />
       <button type="button" className="client-button client-button--secondary companion-directory-reset" onClick={resetFilters} aria-label="重置陪玩搜索和筛选"><RotateCcw size={14} />重置</button>
+    </div>
     </div>
     </div>
 

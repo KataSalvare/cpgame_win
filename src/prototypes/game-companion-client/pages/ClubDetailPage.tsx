@@ -50,7 +50,7 @@ export function ClubDetailPage({ club, pageState, onBack, onOpenCompanion, onCha
   return <div className="client-content club-detail-page">
     <div className="club-detail-page__heading"><button type="button" className="client-back-link" onClick={onBack} aria-label="返回首页"><ArrowLeft size={16} /></button><h1>俱乐部</h1></div>
     <PromotionBanner />
-    <section className="client-card club-profile-card" data-club-id={club.id}>
+    <CompanionDirectory clubId={club.id} companionSource={[...companions, ...northernClubCompanionMockData]} pageState="normal" searchable onRetry={onRetry} onOpenCompanion={onOpenCompanion} onChatWithCompanion={onChatWithCompanion} stickyHeader={<section className="client-card club-profile-card" data-club-id={club.id}>
       <div className="club-profile-card__main">
         <AvatarMark initials={club.initials} size="lg" />
         <div className="club-profile-card__body">
@@ -75,9 +75,7 @@ export function ClubDetailPage({ club, pageState, onBack, onOpenCompanion, onCha
         <DisplayAction icon={<MessageCircle size={15} />} label="群聊" onClick={onOpenClubGroups} />
         </div>
       </div>
-    </section>
-
-    <CompanionDirectory clubId={club.id} companionSource={[...companions, ...northernClubCompanionMockData]} pageState="normal" searchable onRetry={onRetry} onOpenCompanion={onOpenCompanion} onChatWithCompanion={onChatWithCompanion} />
+    </section>} />
     <BackToTopButton />
     {removalDialog}
     {clubInfoTab && <ClubInfoDialog key={`${club.id}-${clubInfoTab}`} club={club} initialTab={clubInfoTab} onClose={() => setClubInfoTab(null)} />}

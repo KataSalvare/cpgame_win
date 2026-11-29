@@ -36,10 +36,11 @@ export function HomePage({ pageState, followedClubIds, onOpenClub, onBrowseClub,
 
     <section className="home-games" aria-labelledby="home-games-title">
       <div className="client-section-heading"><h2 id="home-games-title">热门游戏推荐</h2></div>
-      <GameFilter gameId={logic.gameId} onSelect={logic.setGameId} />
     </section>
 
     <section className="home-clubs" aria-label="俱乐部">
+      <div className="home-filters-sticky">
+      <GameFilter gameId={logic.gameId} onSelect={logic.setGameId} />
       <div className="club-scope-row">
         <div className="club-filter-group" role="group" aria-label="俱乐部范围筛选">
           <button type="button" className={`client-filter-pill${logic.scope === 'featured' ? ' is-active' : ''}`} aria-pressed={logic.scope === 'featured'} onClick={() => logic.setScope('featured')}>推荐俱乐部</button>
@@ -50,6 +51,7 @@ export function HomePage({ pageState, followedClubIds, onOpenClub, onBrowseClub,
           <button type="button" className={`client-filter-pill${logic.tag === null ? ' is-active' : ''}`} aria-pressed={logic.tag === null} onClick={() => logic.setTagScope(null)}>全部标签</button>
           {clubTags.map((tag) => <button key={tag} type="button" className={`client-filter-pill${logic.tag === tag ? ' is-active' : ''}`} aria-pressed={logic.tag === tag} onClick={() => logic.setTagScope(tag)}>{tag}</button>)}
         </div>
+      </div>
       </div>
 
       {logic.visibleClubs.length > 0 ? <div className="client-card-grid client-card-grid--clubs">

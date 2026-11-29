@@ -291,3 +291,7 @@
 .workbench-overview-columns .workbench-order__actions{grid-column:3;grid-row:2 / 4;align-self:center;justify-self:end}
 
 .workbench-overview-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.workbench-overview-header h2{margin:0}.workbench-overview-header .workbench-auto-grab{min-height:36px;gap:8px;padding:4px 10px;border:1px solid #ecd78a;border-radius:999px;background:#fff7da;color:#755400;font-size:13px;white-space:nowrap}.workbench-overview-header .workbench-auto-grab[aria-checked="true"]{background:#ffed9b;border-color:#f0c532;color:#6c4c00}
+.workbench-level-title { display:none; }
+.workbench-service-options--high-fidelity { display:none; }
+.workbench-service-game-icon { display:none; }
+.workbench-level-voice__bubble { display:none; }
