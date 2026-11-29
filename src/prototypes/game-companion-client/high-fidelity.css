@@ -1706,6 +1706,21 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .companion-share-dialog .companion-share-presence.is-online { color:#4b5563; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .companion-share-dialog > .windows-dialog-panel__footer { padding:0 24px 24px; }
 
+/* 订单选择与分享好友使用一致的搜索和选择样式。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-picker { gap: 12px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-search { box-sizing: border-box; width: 100%; min-height: 44px; border: 0; border-radius: 10px; padding: 0 14px; background: #f2f3f9; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-search input { background: transparent; font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-options { align-content: start; gap: 8px; padding: 2px 3px 4px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option { min-height: 104px; gap: 8px; border: 0; border-radius: 12px; padding: 12px; background: transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option > span:first-of-type { min-width: 0; line-height: 1.5; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option__identity .client-avatar { width: 20px; height: 20px; flex: 0 0 20px; font-size: 9px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option > .order-item__status { flex: 0 0 auto; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option.is-selected { background: #fff4bd; box-shadow: 0 3px 12px rgb(30 38 55 / 8%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option input { appearance: none; display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-content: center; margin: 0; border: 0; border-radius: 50%; background: #e0e3eb; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option input:checked { background: #ffd60a; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option input:checked::after { width: 9px; height: 5px; transform: translateY(-1px) rotate(-45deg); border-bottom: 2px solid #292200; border-left: 2px solid #292200; content: ''; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .chat-order-dialog .chat-order-option input:focus-visible { outline: 2px solid #4e5969; outline-offset: 2px; }
+
 /* 俱乐部群聊列表。 */
 [data-prototype-palette="high-fidelity"] .game-companion-client .club-groups-panel { padding:8px 4px 20px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .club-group-list { gap:12px; }
@@ -1801,3 +1816,25 @@
 /* 用户主页评价筛选两行展示，避免横向滚动。 */
 [data-prototype-palette="high-fidelity"] .game-companion-client :is(.companion-detail-page--panel, .club-reviews-panel) .review-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; overflow:visible; padding:0; }
 [data-prototype-palette="high-fidelity"] .game-companion-client :is(.companion-detail-page--panel, .club-reviews-panel) .review-filters button { min-width:0; padding:0 4px; white-space:nowrap; }
+
+/* 动效只作用于高保真预览；关闭时保持面板可见直至过渡结束。 */
+.motion-filter[data-open="false"] { visibility: hidden; pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .motion-filter {
+  transform-origin: top right;
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+}
+[data-prototype-palette="high-fidelity"] .motion-filter[data-open="false"] { opacity: 0; transform: translateY(-8px) scale(.98); }
+[data-prototype-palette="high-fidelity"] .motion-filter[data-open="true"] { opacity: 1; transform: translateY(0) scale(1); visibility: visible; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__right-panel {
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(.2,.7,.2,1), visibility 220ms;
+  transform: translateX(0); opacity: 1;
+  @starting-style { transform: translateX(24px); opacity: 0; }
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__right-panel[data-motion-open="false"] { transform: translateX(24px); opacity: 0; visibility: hidden; pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-game-expand, .match-club-expand) svg { transition: transform 180ms ease; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-game-expand, .match-club-expand).is-open svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  [data-prototype-palette="high-fidelity"] .game-companion-client :is(.motion-filter, .windows-client-frame__right-panel, .home-game-expand svg, .match-club-expand svg) { transition: none; }
+}
+.game-companion-client .windows-client-frame__right-panel[data-motion-open="false"] { pointer-events: none; }
+[data-prototype-palette="grayscale"] .game-companion-client .windows-client-frame__right-panel[data-motion-open="false"] { visibility: hidden; }

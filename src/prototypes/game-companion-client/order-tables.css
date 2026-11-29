@@ -25,19 +25,19 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .order-header-high-fidelity { display: block; }
 
 /* 状态颜色只用于高保真表格，文字和圆点共同表达状态。 */
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status { gap: 6px; background: transparent; padding: 4px 0; color: #667085; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status:is([data-status="待支付"], [data-status="待接单"], [data-status="待服务"], [data-status="待响应"], [data-status="待考核"], [data-status="待确认"], [data-status="待玩家确认"], [data-status="待陪玩确认"], [data-status="审核中"]) { color: #ad650c; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status:is([data-status="服务中"], [data-status="已加入候选名单"]) { color: #2f66c5; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status:is([data-status="已完成"], [data-status="已通过"]) { color: #287a4b; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status:is([data-status="退款"], [data-status="未通过"]) { color: #c9362b; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status { gap: 6px; background: transparent; padding: 4px 0; color: #667085; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status:is([data-status="待支付"], [data-status="待接单"], [data-status="待服务"], [data-status="待响应"], [data-status="待考核"], [data-status="待确认"], [data-status="待玩家确认"], [data-status="待陪玩确认"], [data-status="审核中"]) { color: #ad650c; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status:is([data-status="服务中"], [data-status="已加入候选名单"]) { color: #2f66c5; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status:is([data-status="已完成"], [data-status="已通过"]) { color: #287a4b; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status:is([data-status="退款"], [data-status="未通过"]) { color: #c9362b; }
 
 /* 高保真状态标签：语义色文字、圆点、浅底与细边框。 */
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status { padding: 3px 7px; border: 1px solid #d9dfe7; border-radius: 4px; background: #f4f5f7; line-height: 1.4; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status:is([data-status="待支付"], [data-status="待接单"], [data-status="待服务"], [data-status="待响应"], [data-status="待考核"], [data-status="待确认"], [data-status="待玩家确认"], [data-status="待陪玩确认"], [data-status="审核中"]) { background: #fff8ed; border-color: #f1d8b4; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status:is([data-status="服务中"], [data-status="已加入候选名单"]) { background: #eff6ff; border-color: #c8ddf6; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status:is([data-status="已完成"], [data-status="已通过"]) { background: #eff9f2; border-color: #c8e7d1; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .orders-list .order-item__status:is([data-status="退款"], [data-status="未通过"]) { background: #fff2f1; border-color: #f2cfca; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status { padding: 3px 7px; border: 1px solid #d9dfe7; border-radius: 4px; background: #f4f5f7; line-height: 1.4; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status:is([data-status="待支付"], [data-status="待接单"], [data-status="待服务"], [data-status="待响应"], [data-status="待考核"], [data-status="待确认"], [data-status="待玩家确认"], [data-status="待陪玩确认"], [data-status="审核中"]) { background: #fff8ed; border-color: #f1d8b4; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status:is([data-status="服务中"], [data-status="已加入候选名单"]) { background: #eff6ff; border-color: #c8ddf6; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status:is([data-status="已完成"], [data-status="已通过"]) { background: #eff9f2; border-color: #c8e7d1; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-list, .chat-order-dialog) .order-item__status:is([data-status="退款"], [data-status="未通过"]) { background: #fff2f1; border-color: #f2cfca; }
 
 /* 高保真表格为三个行内操作预留固定宽度，其余字段按内容分配。 */
 [data-prototype-palette="high-fidelity"] .game-companion-client .orders-list:not(.exam-orders-list) :is(.order-list-header:not(.workbench-match-grid), .order-item:not(.workbench-match-grid)) { grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(155px, 1.3fr) minmax(55px, .45fr) minmax(150px, 1.1fr) minmax(100px, .8fr) 276px; gap: 10px; }

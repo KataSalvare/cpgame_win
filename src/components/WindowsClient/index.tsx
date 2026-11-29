@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { Component, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { X, Minus, Square, ArrowLeft } from 'lucide-react'
 import './style.css'
 
@@ -13,6 +13,27 @@ export interface WindowsClientFrameProps {
   contentMaxWidth?: CSSProperties['maxWidth']
   overlayLayer?: ReactNode
   className?: string
+}
+
+class AnimatedRightPanel extends Component<{ panel: ReactNode; width: CSSProperties['width'] }, { previous: ReactNode }> {
+  state: { previous: ReactNode } = { previous: this.props.panel }
+  private timer: ReturnType<typeof setTimeout> | undefined
+
+  componentDidUpdate(previousProps: Readonly<{ panel: ReactNode; width: CSSProperties['width'] }>) {
+    if (this.props.panel !== previousProps.panel) {
+      clearTimeout(this.timer)
+      if (this.props.panel) this.setState({ previous: this.props.panel })
+      else this.timer = setTimeout(() => this.setState({ previous: null }), 240)
+    }
+  }
+
+  componentWillUnmount() { clearTimeout(this.timer) }
+
+  render() {
+    const { panel, width } = this.props
+    if (!panel && !this.state.previous) return null
+    return <aside className="windows-client-frame__right-panel" data-motion-open={Boolean(panel)} inert={!panel} style={{ width, flexBasis: width }}>{panel || this.state.previous}</aside>
+  }
 }
 
 export function WindowsClientFrame({
@@ -38,7 +59,7 @@ export function WindowsClientFrame({
             ? <div className="windows-client-frame__content" style={{ maxWidth: contentMaxWidth }}>{children}</div>
             : children}
         </main>
-        {rightPanel && <aside className="windows-client-frame__right-panel" style={{ width: rightPanelWidth, flexBasis: rightPanelWidth }}>{rightPanel}</aside>}
+        <AnimatedRightPanel panel={rightPanel} width={rightPanelWidth} />
       </div>
     </div>
     {overlayLayer}

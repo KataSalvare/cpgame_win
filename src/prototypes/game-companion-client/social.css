@@ -23,6 +23,10 @@
 [data-prototype-palette="high-fidelity"] .conversation-create-group:hover{background:#ffca00}
 .social-unread-count{display:inline-grid;min-width:18px;height:18px;place-items:center;border-radius:9px;padding:0 5px;background:var(--prototype-primary, #374151);color:var(--prototype-on-primary, var(--prototype-surface, #fff));font-size:12px;font-weight:600}
 .conversation-list,.social-friend-list{min-height:0;flex:1 1 auto;overflow:auto;padding:0 8px 12px}
+.conversation-fixed-feeds{position:sticky;top:0;z-index:2;background:var(--prototype-canvas,#f3f4f6)}
+.conversation-fixed-feeds:empty{display:none}
+.conversation-row--fixed,.conversation-row.is-pinned{background:#e9ebef}
+.conversation-row.conversation-row--fixed,.conversation-row.is-pinned{border-radius:0}
 .conversation-row{display:flex;width:100%;min-height:68px;align-items:center;gap:10px;border:0;border-radius:7px;padding:8px;background:transparent;color:var(--client-text);text-align:left;cursor:pointer}
 .conversation-row:hover,.conversation-row.is-active{background:#eef0f2}
 .conversation-row__copy{display:grid;min-width:0;flex:1;gap:5px}
@@ -657,6 +661,11 @@
 .chat-order-option{display:flex;align-items:center;gap:8px;border:1px solid var(--prototype-border,#e5e7eb);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:14px}
 .chat-order-option.is-selected{border-color:var(--prototype-text,#1f2937)}
 .chat-order-option>span:first-of-type{display:grid;flex:1;gap:4px}
+.chat-order-option__identity{display:flex;min-width:0;align-items:center;gap:8px}
+.chat-order-option__identity .client-avatar--sm{width:20px;height:20px;flex:0 0 20px;font-size:9px}
+.chat-order-option__identity .order-item__status{margin-left:auto;flex:0 0 auto}
+.chat-order-option__service,.chat-order-option__amount{display:block;line-height:1.5}
+.chat-order-option__amount{color:var(--client-muted)}
 .chat-order-option small{color:var(--prototype-text-muted,#6b7280)}
 
 .conversation-group-tag{flex:0 0 auto;border:1px solid var(--prototype-border-strong,#d1d5db);border-radius:4px;padding:1px 4px;color:var(--prototype-text-secondary,#4b5563);font-size:12px;line-height:16px}
@@ -674,7 +683,17 @@
 .fixed-message-feed .announcement-page{flex:1;min-height:0;overflow:auto}
 .fixed-message-feed__list{display:grid;align-content:start;gap:16px;padding:24px;overflow:auto;min-height:0}
 .fixed-notification-card{display:flex;align-items:flex-start;gap:16px;border:1px solid var(--prototype-border,#e5e7eb);border-radius:8px;padding:16px;background:var(--prototype-surface,#fff)}
+.game-companion-client .fixed-notification-card > .client-avatar{width:72px;height:72px;flex:0 0 72px;font-size:18px}
+[data-prototype-palette="high-fidelity"] .game-companion-client .messages-page .fixed-notification-card > .client-avatar{width:72px;height:72px;flex:0 0 72px;font-size:18px}
+.game-companion-client .fixed-notification-card > .fixed-notification-icon--system{width:72px;height:72px;flex:0 0 72px}
 .fixed-notification-icon{display:grid;flex:0 0 auto;width:44px;height:44px;place-items:center;border:1px solid var(--prototype-border,#e5e7eb);border-radius:8px;background:var(--prototype-surface,#fff);color:var(--prototype-text-secondary,#4b5563)}
+.fixed-notification-icon--system svg{width:22px;height:22px}
+.fixed-notification-card .fixed-notification-icon--system svg{width:30px;height:30px}
+[data-prototype-palette] .game-companion-client :is(.fixed-notification-icon--system,.fixed-notification-icon--group) img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1)}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.fixed-notification-icon--system,.fixed-notification-icon--group) img{filter:none}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) .fixed-notification-icon--system{border:0;border-radius:12px;background:#e9edf3;color:#526172}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) .fixed-notification-icon--group{border:0;border-radius:12px;background:#f5e9dc;color:#a86837}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) :is(.fixed-notification-icon--system,.fixed-notification-icon--group){background:transparent}
 .fixed-notification-card>div:first-of-type{flex:1;min-width:0}
 .fixed-notification-card h3{margin:0;font-size:16px;font-weight:600}
 .fixed-notification-card p{margin:8px 0;color:var(--prototype-text-secondary,#4b5563);font-size:14px;line-height:1.5}
@@ -727,7 +746,7 @@
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .social-friend-row.is-active { background: #fff; box-shadow: inset 3px 0 #4e5969; }
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .social-unread-count { background: #c9362b; color: #fff; }
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .fixed-notification-icon { border: 0; border-radius: 50%; background: #ffd60a; color: #1d2129; }
-[data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .conversation-row:nth-child(2) .fixed-notification-icon { background: #675df5; color: #fff; }
+[data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .conversation-row:nth-child(2) .fixed-notification-icon:not(.fixed-notification-icon--group) { background: #675df5; color: #fff; }
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .social-avatar-wrap i.is-online,
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .social-friend-presence.is-online::before { background: #287a4b; }
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .chat-panel__header { border-color: #e5e6eb; }
@@ -794,6 +813,8 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) .social-profile-panel .companion-profile-card--immersive > .client-avatar--xl { width: 100px; height: 100px; flex-basis: 100px; font-size: 28px; }
 .game-companion-client :is(.messages-page, .club-support-chat) .social-message__avatar { width: 40px; height: 40px; }
 .game-companion-client :is(.messages-page, .club-support-chat) .conversation-row .fixed-notification-icon { width: 40px; height: 40px; flex: 0 0 40px; }
+.game-companion-client :is(.messages-page, .club-support-chat) .conversation-row :is(.fixed-notification-icon--system,.fixed-notification-icon--group){overflow:hidden;border-radius:50%}
+.game-companion-client .conversation-row .fixed-notification-icon--system img{transform:scale(1.5)}
 
 /* 黄黑主题下，消息页主次操作使用统一的胶囊按钮。 */
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .client-button--primary,
@@ -1004,6 +1025,10 @@
 
 [data-prototype-palette="high-fidelity"] .messages-page :is(.conversation-row:hover, .social-friend-row:hover),
 [data-prototype-palette="high-fidelity"] .voice-page :is(.voice-room-heading-row:hover, .voice-subchannel > .voice-subchannel__heading-row:hover, .voice-channel-member:hover) { background: #e4e6ea; }
+[data-prototype-palette="high-fidelity"] .messages-page .conversation-fixed-feeds{background:#f5f6f8}
+[data-prototype-palette="high-fidelity"] .messages-page .conversation-row:is(.conversation-row--fixed,.is-pinned){background:#eceef3}
+[data-prototype-palette="high-fidelity"] .messages-page .conversation-row:is(.conversation-row--fixed,.is-pinned):hover{background:#e5e7ed}
+[data-prototype-palette="high-fidelity"] .messages-page .conversation-row.is-active.is-active{background:#dfe2e9;box-shadow:none}
 
 /* 给独立控件保留可见边界，不增加内容区外框。 */
 [data-prototype-palette="high-fidelity"] .messages-page :is(.social-search, .chat-composer),

@@ -61,7 +61,7 @@ import { WorkbenchOrderDetailPanel } from './components/WorkbenchOrderDetailPane
 import { ExamOrderDetailPanel } from './components/ExamOrderDetailPanel'
 import { WorkbenchPage } from './pages/WorkbenchPage'
 import { useWorkbenchLogic } from './hooks/useWorkbenchLogic'
-import clubAdminDashboardReference from './assets/club-admin-dashboard-reference.png'
+import clubAdminDashboardReference from './assets/club-admin-dashboard-reference.webp'
 import quickMatchGamepad from './assets/quick-match-gamepad.webp'
 import platformLogo from './assets/platform-logo.webp'
 
@@ -155,6 +155,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
   const [giftToast, setGiftToast] = useState(0)
   useEffect(() => { if (!giftToast) return; const timer = window.setTimeout(() => setGiftToast(0), 3000); return () => window.clearTimeout(timer) }, [giftToast])
   const [matchPanelOpen, setMatchPanelOpen] = useState(() => props.entryView === 'quick-match' || props.entryView === 'quick-match-in-progress')
+  const [hideMatchClubSelector, setHideMatchClubSelector] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('matchSource') === 'club')
   const [globalSearchOpen, setGlobalSearchOpen] = useState(() => props.entryView === 'global-search')
   const [personalCenterRequest, setPersonalCenterRequest] = useState<{
     entryView: string | undefined
@@ -389,11 +390,14 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     return { id, name: friend?.name ?? '未知用户', initials: friend?.initials ?? '用', profileId: friend?.profileId ?? id, kind: friend?.companionId ? '陪玩' : '玩家' }
   }), [social.blockedProfileIds])
   const match = useMatchLogic()
-  const openMatchPanel = useCallback(() => {
+  const openMatchPanel = useCallback((hideClubSelector = false) => {
+    setHideMatchClubSelector(hideClubSelector)
     setMatchPanelOpen(true)
     const params = new URLSearchParams(window.location.hash.slice(1))
     params.delete('panel')
     params.delete('support')
+    if (hideClubSelector) params.set('matchSource', 'club')
+    else params.delete('matchSource')
     params.set('tool', 'quick-match')
     window.location.hash = params.toString()
   }, [])
@@ -633,6 +637,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       {companionChatOpen && companionChatConversation && <ClubSupportChatPanel onOpenGift={(recipient, anchor) => openGiftPanel([], recipient, anchor)} onExpand={expandFloatingChat} onRecall={(messageId) => social.recallChatMessage(companionChatConversation.id, messageId)} conversation={companionChatConversation} orders={account.orders} onClose={() => { setCompanionChatOpen(false); setChatCompanionId(null); setChatConversationOverride(null) }} onSend={(kind, content, duration, replyTo) => social.sendChatMessageToConversation(companionChatConversation.id, kind, content, duration, replyTo)} onSendOrder={(order) => social.sendSupportCardToConversation(companionChatConversation.id, order)} onReview={(messageId, rating, submitted) => social.updateSupportReviewInConversation(companionChatConversation.id, messageId, rating, submitted)} />}
       <MatchPanel
       open={matchPanelOpen}
+      hideClubSelector={hideMatchClubSelector}
       matching={isMatching}
       onCandidatesAvailable={setMatchCandidatesAvailable}
       logic={match}
@@ -827,7 +832,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       }}
       onOpenVoiceRoom={() => requestVoiceRoomEntry('club')}
       onOpenClubGroups={navigation.openClubGroups}
-      onOpenMatch={() => { match.chooseClub(navigation.clubId); openMatchPanel() }}
+      onOpenMatch={() => { match.chooseClub(navigation.clubId); openMatchPanel(true) }}
       onOpenClubSupport={() => { setClubSupportSelectionOpen(true); navigateToClientOverlay('club-support') }}
       onOpenPremiumCards={() => navigation.goToPage('club-cards')}
       onOpenAnnouncements={navigation.openClubAnnouncements}
@@ -839,7 +844,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       pageState={pageState}
       onOpenClub={navigation.openClub}
       onBrowseClub={() => requestVoiceRoomEntry('club')}
-      onSelfOrderClub={(clubId) => { match.chooseClub(clubId); openMatchPanel() }}
+      onSelfOrderClub={(clubId) => { match.chooseClub(clubId); openMatchPanel(true) }}
       onRetry={() => setPageState('normal')}
     />}
     </>

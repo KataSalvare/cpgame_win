@@ -5,7 +5,7 @@ import type { ClientOrder } from '../data/accountMockData'
 import { groupMembersMockData } from '../data/groupMembersMockData'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  BatteryCharging, HandHeart, Heart, Orbit, Sparkles, UsersRound, Bell, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronRight, Circle, Clipboard, Eraser, Flag, Flame, Globe2, Headphones, MessageSquareText,
+  BatteryCharging, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronRight, Circle, Clipboard, Eraser, Flag, Flame, Globe2, Headphones, MessageSquareText,
   Gift, ImagePlus, LockKeyhole, Maximize2, MessageCircle, Mic, MicOff, MoreHorizontal, Pencil,
   PhoneOff, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users, PanelRightClose, PanelRightOpen,
   Volume2, VolumeX, Copy, X,
@@ -20,6 +20,8 @@ import { FixedMessageFeedPanel } from '../components/FixedMessageFeedPanel'
 import { fixedMessageFeeds } from '../data/socialMockData'
 import type { GiftRecipient } from '../components/GiftPanel'
 import { AvatarMark } from '../components/AvatarMark'
+import { SystemNotificationIcon } from '../components/SystemNotificationIcon'
+import groupNotificationIcon from '../assets/generated/group-notification-round.webp'
 import { OrderNumberCopy } from '../components/OrderNumberCopy'
 import { UserNameWithLevel } from '../components/UserNameWithLevel'
 import { CompanionProfileCard } from '../components/CompanionProfileCard'
@@ -33,8 +35,8 @@ import chatEmojiIcon from '../assets/chat-emoji.webp'
 import chatQuickReplyIcon from '../assets/chat-quick-reply.webp'
 import '../social.css'
 
-const emojiAssets = Object.entries(import.meta.glob<string>('../assets/emoji/*.png', { eager: true, query: '?url', import: 'default' }))
-  .map(([path, url]) => ({ id: path.split('/').pop()!.replace(/\.png$/, ''), url }))
+const emojiAssets = Object.entries(import.meta.glob<string>('../assets/emoji/*.webp', { eager: true, query: '?url', import: 'default' }))
+  .map(([path, url]) => ({ id: path.split('/').pop()!.replace(/\.webp$/, ''), url }))
   .sort((a, b) => a.id.localeCompare(b.id, 'zh-CN'))
 const emojiAssetById = new Map(emojiAssets.map((emoji) => [emoji.id, emoji.url]))
 const emojiLabel = (id: string) => id.replace(/@3x(?:-\d+)?$/, '')
@@ -109,7 +111,10 @@ function ChatOrderPicker({ orders, selectedOrderId, onSelect, radioName }: { ord
 
   return <div className="chat-order-picker">
     {orders.length > 0 && <label className="chat-order-search"><Search size={15} aria-hidden="true" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索陪玩名称、ID或订单号" aria-label="搜索陪玩名称、ID或订单号" /></label>}
-    <div className="chat-order-options" role="radiogroup" aria-label="选择要发送的订单">{orders.length ? filteredOrders.length ? filteredOrders.map((order) => <label className={`chat-order-option${selectedOrderId === order.id ? ' is-selected' : ''}`} key={order.id}><input type="radio" name={radioName} value={order.id} checked={selectedOrderId === order.id} onChange={() => onSelect(order.id)} /><span><strong>{order.gameName} · {order.serviceName}</strong><span><UserNameWithLevel name={order.companionName} identityId={order.companionId} /> · {order.duration} {order.durationUnit} · {order.amount} 金豆</span><small>{order.id}</small></span><span>{order.status}</span></label>) : <p className="chat-order-empty" role="status">没有匹配的订单</p> : <p className="chat-order-empty">暂无订单</p>}</div>
+    <div className="chat-order-options" role="radiogroup" aria-label="选择要发送的订单">{orders.length ? filteredOrders.length ? filteredOrders.map((order) => {
+      const status = order.earlyEndPending ? '待陪玩确认' : order.status === '待用户确认' ? '待确认' : order.status
+      return <label className={`chat-order-option${selectedOrderId === order.id ? ' is-selected' : ''}`} key={order.id}><input type="radio" name={radioName} value={order.id} checked={selectedOrderId === order.id} onChange={() => onSelect(order.id)} /><span className="chat-order-option__content"><span className="chat-order-option__identity"><AvatarMark initials={order.companionInitials} size="sm" /><strong><UserNameWithLevel name={order.companionName} identityId={order.companionId} /></strong><span data-status={status} className={`order-item__status order-item__status--${order.status === '已取消' ? 'cancelled' : order.status === '已完成' ? 'completed' : 'active'}`}>{status}</span></span><span className="chat-order-option__service">{order.gameName} · {order.serviceName} · {order.levelName} · {order.serviceItemName || '—'}</span><span className="chat-order-option__amount">总价 {order.amount.toLocaleString()} 金豆 · 数量 {order.duration} {order.durationUnit}</span></span></label>
+    }) : <p className="chat-order-empty" role="status">没有匹配的订单</p> : <p className="chat-order-empty">暂无订单</p>}</div>
   </div>
 }
 
@@ -317,17 +322,18 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
           </div>
           {kindFilter === 'group' && <button type="button" className="conversation-create-group" onClick={() => { setGroupDialog(true); setFeedback('') }}><Users size={15} />创建群聊</button>}
           <div className="conversation-list">
+            <div className="conversation-fixed-feeds">
             {fixedMessageFeeds.filter((item) => !logic.chatSearch.trim() || item.title.includes(logic.chatSearch.trim())).map((item) => {
-              const Icon = item.id === 'system' ? Bell : Users
-              return <button type="button" key={item.id} className={`conversation-row${logic.activeFixedFeed === item.id ? ' is-active' : ''}`} onClick={() => { logic.setActiveFixedFeed(item.id); logic.setSelectedProfileId(null); setGroupSettingsOpen(false) }}><span className="fixed-notification-icon"><Icon size={22} /></span><span className="conversation-row__copy"><span className="conversation-row__title"><strong>{item.title}</strong></span><small>{item.summary}</small></span></button>
+              return <button type="button" key={item.id} className={`conversation-row conversation-row--fixed${logic.activeFixedFeed === item.id ? ' is-active' : ''}`} onClick={() => { logic.setActiveFixedFeed(item.id); logic.setSelectedProfileId(null); setGroupSettingsOpen(false) }}>{item.id === 'system' ? <SystemNotificationIcon /> : <span className="fixed-notification-icon fixed-notification-icon--group" aria-hidden="true"><img src={groupNotificationIcon} alt="" /></span>}<span className="conversation-row__copy"><span className="conversation-row__title"><strong>{item.title}</strong></span><small>{item.summary}</small></span></button>
             })}
+            </div>
 
             {filteredConversations.map((item) => {
               const last = item.messages[item.messages.length - 1]
               const member = socialFriends.find(friend => friend.id === item.members[0])
               const memberCompanion = companions.find(companion => companion.id === (member?.companionId ?? item.members[0]))
               const isOnline = item.kind === 'direct' && (member?.online ?? (memberCompanion ? memberCompanion.onlineStatus === '在线' : item.status === '在线'))
-              return <button type="button" className={`conversation-row${!logic.activeFixedFeed && conversation?.id === item.id ? ' is-active' : ''}`} key={item.id} onClick={() => { logic.openConversation(item); logic.setSelectedProfileId(null); if (item.kind !== 'group') setGroupSettingsOpen(false) }} onContextMenu={(event) => openConversationMenu(event, item)}>
+              return <button type="button" className={`conversation-row${item.pinned ? ' is-pinned' : ''}${!logic.activeFixedFeed && conversation?.id === item.id ? ' is-active' : ''}`} key={item.id} onClick={() => { logic.openConversation(item); logic.setSelectedProfileId(null); if (item.kind !== 'group') setGroupSettingsOpen(false) }} onContextMenu={(event) => openConversationMenu(event, item)}>
                 <span className="social-avatar-wrap"><AvatarMark initials={item.initials} imageUrl={item.avatarDataUrl} size="md" />{isOnline && <i className="is-online" aria-label="在线" />}</span>
                 <span className="conversation-row__copy"><span className="conversation-row__title"><strong>{item.kind === 'direct' ? <UserNameWithLevel name={item.title} identityId={socialFriends.find((friend) => friend.id === item.members[0])?.profileId ?? companions.find((companion) => companion.id === item.members[0])?.id ?? item.members[0] ?? item.id} /> : item.title}</strong>{item.label && <span className={`conversation-group-tag${item.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{item.label}</span>}{item.kind === 'group' && <span className="conversation-group-tag">群</span>}{item.pinned && <Pin size={12} aria-label="已置顶" />}</span><small>{last ? messagePreview(last) : '开始一段新对话'}</small></span>
                 <span className="conversation-row__meta"><small>{last?.time}</small>{item.unread > 0 && <span className="social-unread-count">{item.unread}</span>}</span>

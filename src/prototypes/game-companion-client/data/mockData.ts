@@ -49,6 +49,7 @@ export type Service = {
   gameId: string
   playName: string
   levelName: string
+  serviceItemName?: string
   orderCount: number
   rating: number
   price: number
@@ -73,7 +74,7 @@ export type Review = {
 export type Gift = { id: string; name: string; initials: string; count: number; description: string; price: number }
 
 export const games: Game[] = [
-  { id: 'all', name: '全部游戏', shortName: '全部', icon: new URL('../assets/games/全部游戏.png', import.meta.url).href },
+  { id: 'all', name: '全部游戏', shortName: '全部', icon: new URL('../assets/games/全部游戏.webp', import.meta.url).href },
   { id: 'valorant', name: '无畏契约', shortName: 'VAL', icon: new URL('../assets/games/无畏契约@2x.webp', import.meta.url).href },
   { id: 'lol', name: '英雄联盟', shortName: 'LOL', icon: new URL('../assets/games/英雄联盟@2x.webp', import.meta.url).href },
   { id: 'pubg', name: '绝地求生', shortName: 'PUBG', icon: new URL('../assets/games/绝地求生@2x.webp', import.meta.url).href },
@@ -173,6 +174,7 @@ const createServices = (companionId: string, gameIds: string[]): Service[] => {
     gameId: gameIds[index % gameIds.length],
     playName: plays[index % plays.length],
     levelName: levels[index % levels.length],
+    serviceItemName: '组队开黑',
     orderCount: 96 + index * 11,
     rating: Number((4.82 + (index % 7) * 0.02).toFixed(2)),
     price: 80 + (index % 15) * 10,

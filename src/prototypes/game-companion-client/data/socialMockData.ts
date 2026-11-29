@@ -172,7 +172,7 @@ export const initialConversations: SocialConversation[] = [
     ],
   },
   {
-    id: 'direct-user-message-view', kind: 'direct', title: '晚风', initials: '风', members: ['friend-1'], unread: 0,
+    id: 'direct-user-message-view', kind: 'direct', title: '晚风', initials: '风', members: ['friend-1'], unread: 0, pinned: true,
     messages: [
       { id: 'user-message-view-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '17:36', kind: 'text', content: '刚刚那局配合得不错，还要继续吗？' },
       { id: 'user-message-view-2', senderId: 'player', senderName: currentSocialUser.name, initials: currentSocialUser.initials, time: '17:37', kind: 'text', content: '继续吧，我再开一局。' },

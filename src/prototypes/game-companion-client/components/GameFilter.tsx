@@ -52,10 +52,10 @@ export function GameFilter({ gameId, onSelect, label = '游戏筛选', includeAl
       </button>)}
     </div>
     <button type="button" className={`home-game-expand${allGamesOpen ? ' is-open' : ''}`} aria-label={allGamesOpen ? '收起全部游戏' : '展开全部游戏'} aria-expanded={allGamesOpen} aria-controls="all-games-popover" onClick={() => setAllGamesOpen((open) => !open)}><ChevronDown size={18} aria-hidden="true" /></button>
-    {allGamesOpen && <div id="all-games-popover" className="home-game-popover" role="group" aria-label="全部游戏">
+    <div id="all-games-popover" className="home-game-popover motion-filter" data-open={allGamesOpen} inert={!allGamesOpen} role="group" aria-label="全部游戏">
       {choices.map((game) => <button key={game.id} type="button" className={`home-game-popover__option${gameId === game.id ? ' is-active' : ''}`} aria-pressed={gameId === game.id} onClick={() => selectGame(game.id)}>
         <span className="game-choice__mark home-game-choice__mark">{game.icon ? <img className={`game-icon${game.id === 'all' ? ' game-icon--all' : ''}`} src={game.icon} alt="" /> : <><LayoutGrid size={17} aria-hidden="true" /><small>{game.shortName}</small></>}</span><span>{game.name}</span>
       </button>)}
-    </div>}
+    </div>
   </div>
 }
