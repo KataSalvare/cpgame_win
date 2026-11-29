@@ -7,7 +7,7 @@ import { NoticeDialog } from '@/themes/grayscale-prototype/components/NoticeDial
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 import { GenderAgeBadge } from '../components/GenderAgeBadge'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, ArrowUpFromLine, CheckCircle2, ChevronDown, ChevronRight, Clock3, Coins, CreditCard, Gift, History, ImagePlus, MessageCircle, Search, Star, Ticket, WalletCards, X, Plus, BadgeCheck, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ArrowUpFromLine, ChevronDown, ChevronRight, Clock3, Coins, CreditCard, Gift, History, ImagePlus, MessageCircle, Search, Star, Ticket, WalletCards, X, Plus, BadgeCheck, Trash2 } from 'lucide-react'
 import { BalanceRefreshButton } from '../components/BalanceRefreshButton'
 import { AvatarMark } from '../components/AvatarMark'
 import { UserNameWithLevel } from '../components/UserNameWithLevel'
@@ -436,10 +436,10 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
   const selectedPlay = selectedGame?.plays.find((node) => node.playName === selectedPlayName)
   const selectedLevel = selectedPlay?.levels.find((node) => node.levelName === selectedLevelName)
   if (completedOrderId) return <div className="client-content account-page">
-    <section className="client-card checkout-success-card"><span className="checkout-success-card__icon"><CheckCircle2 size={30} /></span><h1>订单已提交</h1><p>订单编号：{completedOrderId}</p><div className="checkout-success-card__actions"><button type="button" className="client-button client-button--primary" onClick={onOpenOrders}>查看我的订单</button><button type="button" className="client-button client-button--secondary" onClick={onBack}>返回陪玩详情</button></div></section>
+    <section className="client-card checkout-success-card checkout-order-success"><DialogIllustration kind="paymentSuccess" /><h1>订单已提交</h1><p>订单编号：{completedOrderId}</p><div className="checkout-success-card__actions"><button type="button" className="client-button client-button--primary" onClick={onOpenOrders}>查看我的订单</button><button type="button" className="client-button client-button--secondary" onClick={onBack}>返回陪玩详情</button></div></section>
   </div>
 
-  return <div className="client-content account-page">
+  return <div className="client-content account-page checkout-order-page">
     <div className="club-detail-page__heading"><button type="button" className="client-back-link" onClick={onBack} aria-label="返回陪玩详情"><ArrowLeft size={16} /></button><h1>确认订单</h1></div>
     <div className="checkout-grid">
       <section className="client-card checkout-service-card">

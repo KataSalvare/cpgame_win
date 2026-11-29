@@ -1873,3 +1873,22 @@
 }
 .game-companion-client .windows-client-frame__right-panel[data-motion-open="false"] { pointer-events: none; }
 [data-prototype-palette="grayscale"] .game-companion-client .windows-client-frame__right-panel[data-motion-open="false"] { visibility: hidden; }
+
+/* 订单结算沿用金豆购买的白色卡片与浅灰表单控件。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page .checkout-grid { gap: 18px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page :is(.checkout-service-card, .checkout-summary-card) { border: 0; border-radius: 18px; padding: 26px; background: #fff; box-shadow: 0 3px 16px rgb(40 45 60 / 6%); }
+[data-prototype-palette="high-fidelity"] .checkout-order-page :is(.checkout-companion, .checkout-service-picker__trigger, .checkout-duration__controls, .checkout-tip > div, .checkout-remark textarea, .checkout-payment-option) { border-color: transparent; border-radius: 10px; background: #f3f4f9; }
+[data-prototype-palette="high-fidelity"] .checkout-order-page :is(.checkout-duration__stepper, .checkout-tip input) { border-color: transparent; background: transparent; }
+[data-prototype-palette="high-fidelity"] .checkout-order-page .checkout-payment-option.is-active { border-color: transparent; background: #fff3b8; }
+[data-prototype-palette="high-fidelity"] .checkout-order-page .checkout-payment-option input { accent-color: #eabf00; }
+[data-prototype-palette="high-fidelity"] .checkout-order-page .checkout-duration__shortcuts .client-choice-button { border: 0; border-radius: 8px; background: #f3f4f9; }
+[data-prototype-palette="high-fidelity"] .checkout-order-page .checkout-duration__shortcuts .client-choice-button.is-active { background: #fff3b8; color: #3e3200; }
+[data-prototype-palette="high-fidelity"] .checkout-order-page .checkout-pay-button { min-height: 48px; border: 0; border-radius: 999px; background: linear-gradient(160deg, #ffe764, #ffd60a 68%, #f9bd24); color: #292200; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-success { min-height: 420px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 3px 16px rgb(40 45 60 / 6%); }
+.checkout-order-success .dialog-illustration { width: 112px; height: 96px; object-fit: contain; }
+[data-prototype-palette="high-fidelity"] .checkout-order-success h1 { margin-top: 12px; font-size: 22px; font-weight: 700; }
+[data-prototype-palette="high-fidelity"] .checkout-order-success p { margin-top: 8px; color: #596678; font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .checkout-order-success .checkout-success-card__actions { gap: 10px; margin-top: 24px; }
+[data-prototype-palette="high-fidelity"] .checkout-order-success .client-button { min-height: 44px; border: 0; border-radius: 999px; padding: 0 24px; }
+[data-prototype-palette="high-fidelity"] .checkout-order-success .client-button--primary { background: linear-gradient(160deg, #ffe764, #ffd60a 68%, #f9bd24); color: #292200; }
+[data-prototype-palette="high-fidelity"] .checkout-order-success .client-button--secondary { background: #f1f2f7; color: #434c59; }

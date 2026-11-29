@@ -2711,7 +2711,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .companion-share-presence { display:none; }
 
 /* 购买结果统一使用 20px 外边距，避免内容区重复叠加。 */
-.game-companion-client .wallet-recharge-dialog.is-completed.transaction-result-dialog { padding:20px; }
+.game-companion-client .wallet-recharge-dialog.is-completed.transaction-result-dialog { width:min(var(--client-confirmation-width, 360px), calc(100% - 48px)); padding:24px; }
 .game-companion-client .wallet-recharge-dialog.is-completed.transaction-result-dialog > .wallet-recharge-success-content { margin:0; padding:0; }
 .game-companion-client .wallet-recharge-dialog.is-completed.transaction-result-dialog .checkout-success-card { padding:0; }
 .game-companion-client .wallet-recharge-dialog.is-completed.transaction-result-dialog .checkout-success-card h1 { margin-top:0; }

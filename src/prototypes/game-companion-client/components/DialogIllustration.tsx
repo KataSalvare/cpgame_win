@@ -1,5 +1,6 @@
 import insufficient from '../assets/dialog-icons/insufficient.webp'
 import payment from '../assets/dialog-icons/payment.webp'
+import paymentSuccess from '../assets/dialog-icons/payment-success.webp'
 import purchase from '../assets/dialog-icons/purchase.webp'
 import withdrawal from '../assets/dialog-icons/withdrawal.webp'
 import exchange from '../assets/dialog-icons/exchange.webp'
@@ -13,7 +14,7 @@ import confirmComplete from '../assets/dialog-icons/confirm-complete.webp'
 import acceptOrder from '../assets/dialog-icons/accept-order.webp'
 import rejectOrder from '../assets/dialog-icons/reject-order.webp'
 
-const illustrations = { insufficient, payment, purchase, withdrawal, exchange, premium, cancelOrder, cancelMatch, startService, resumeService, finishService, confirmComplete, acceptOrder, rejectOrder }
+const illustrations = { insufficient, payment, paymentSuccess, purchase, withdrawal, exchange, premium, cancelOrder, cancelMatch, startService, resumeService, finishService, confirmComplete, acceptOrder, rejectOrder }
 export type DialogIllustrationKind = keyof typeof illustrations
 
 export function DialogIllustration({ kind }: { kind: DialogIllustrationKind }) {
