@@ -80,6 +80,7 @@ function readPendingSearchUser(): GlobalSearchUser | null {
 import './workbench.css'
 import './style.css'
 import './high-fidelity.css'
+import './sidebar-glass.css'
 import './order-tables.css'
 
 type ClientPageState = 'normal' | 'loading' | 'empty' | 'error'

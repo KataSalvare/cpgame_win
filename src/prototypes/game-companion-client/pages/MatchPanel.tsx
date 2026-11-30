@@ -300,7 +300,6 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
           <GameFilter gameId={logic.gameId} includeAll={false} label="匹配游戏筛选" onSelect={(gameId) => { logic.chooseGame(gameId); setClubSearch(''); setClubPickerOpen(false); setServicePickerOpen(false) }} />
         </section>
         {!hideClubSelector && <section className="match-field match-field--wide" aria-label="选择俱乐部" ref={clubPickerRef} onKeyDown={(event) => { if (event.key === 'Escape') setClubPickerOpen(false) }}>
-          <span>俱乐部</span>
           <div className="match-club-browser">
             <div className="match-club-strip" role="group" aria-label="匹配俱乐部">
               {logic.availableClubs.map((item) => <button type="button" key={item.id} data-club-id={item.id} className={`match-club-strip__option${logic.clubId === item.id ? ' is-selected' : ''}`} aria-pressed={logic.clubId === item.id} onClick={() => logic.chooseClub(item.id)}><AvatarMark initials={item.initials} size="sm" /><span>{item.name}</span></button>)}
