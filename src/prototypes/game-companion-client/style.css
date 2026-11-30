@@ -897,6 +897,8 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .personal-gift-tile.is-unlit .personal-gift-tile__icon { color: var(--prototype-text-muted, #9ca3af); }
 .personal-empty-state { display: grid; min-height: 220px; justify-items: center; align-content: center; gap: 10px; border: 1px dashed var(--prototype-border-strong, #d1d5db); border-radius: 8px; color: var(--client-muted); font-size: 12px; }
 .personal-empty-state > span { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--client-border); border-radius: 50%; background: var(--prototype-surface, #fff); }
+.personal-club-module .personal-empty-state > span:has(.personal-club-empty-art) { width: 88px; height: 88px; border: 0; background: transparent; }
+.personal-club-empty-art { display: block; width: 100%; height: 100%; object-fit: contain; }
 .personal-empty-state strong { color: var(--prototype-text-secondary, #4b5563); font-weight: 500; }
 .personal-avatar-image { overflow: hidden; }
 .personal-avatar-image img { width: 100%; height: 100%; object-fit: cover; }
@@ -1105,6 +1107,11 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .wallet-recharge-payment { display: grid; justify-items: center; gap: 12px; width: min(520px, 100%); margin: 0 auto; padding: 28px; text-align: center; }
 .wallet-recharge-payment > h1 { margin: 0; font-size: 20px; }
 .wallet-recharge-payment__amount { font-size: 28px; font-weight: 600; }
+.wallet-recharge-payment__code { position:relative; }
+.wallet-recharge-payment__code.is-expired .wallet-recharge-payment__qr { opacity:.2; }
+.wallet-recharge-payment__code.is-expired > span { position:absolute; inset:0; display:grid; place-items:center; color:#374151; font-weight:600; }
+.wallet-recharge-payment__countdown { color:var(--client-muted); font-size:13px; font-variant-numeric:tabular-nums; }
+.wallet-recharge-payment__countdown strong { color:var(--client-text); }
 .wallet-recharge-payment__qr { display: grid; justify-items: center; gap: 8px; border: 1px solid var(--client-border); border-radius: 8px; padding: 14px; }
 .wallet-recharge-payment__qr svg { width: 190px; height: 190px; background: #fff; shape-rendering: crispEdges; }
 .wallet-recharge-payment__status { display: flex; align-items: center; gap: 6px; color: #b42318; font-size: 12px; }
@@ -2252,6 +2259,8 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .assessment-cascader.checkout-cascader { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .assessment-examiners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .assessment-examiners article { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--client-border); border-radius: 6px; }
+.assessment-examiners article > .client-avatar { overflow: hidden; border-radius: 50%; }
+.assessment-examiners article > .client-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .assessment-examiners article.is-selected { border-color: var(--client-text); }
 .assessment-examiners strong { flex: 1; }
 .assessment-payment { display: flex; align-items: center; gap: 24px; margin-top: 16px; padding: 20px 24px; }

@@ -1,3 +1,4 @@
+import { ImageCropDialog } from '../components/ImageCropDialog'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -77,6 +78,7 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
   const [birthday, setBirthday] = useState('2000-01-01')
   const [gender, setGender] = useState<'女' | '男'>('女')
   const [avatarDataUrl, setAvatarDataUrl] = useState('')
+  const [cropFiles, setCropFiles] = useState<File[]>([])
   const avatarInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -135,13 +137,7 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
     navigate('/game-companion-client')
   }
 
-  const chooseAvatar = (file?: File) => {
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => setAvatarDataUrl(String(reader.result))
-    reader.onerror = () => setError('头像读取失败，请重新选择图片。')
-    reader.readAsDataURL(file)
-  }
+  const chooseAvatar = (file?: File) => { if (file) setCropFiles([file]) }
 
   const refreshQr = () => {
     setQrRevision((revision) => revision + 1)
@@ -150,6 +146,7 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
 
   return (
     <main className="gc-login-layout">
+      {cropFiles.length > 0 && <ImageCropDialog files={cropFiles} aspect={1} onSave={setAvatarDataUrl} onClose={() => setCropFiles([])} />}
       {notice && <FeedbackToast variant="success" message={notice} onDismiss={() => setNotice('')} />}
       <section className="gc-login-brand" aria-labelledby="gc-login-brand-title">
         <div className="gc-login-brand-mark" aria-hidden="true"><QrCode size={30} strokeWidth={1.5} /></div>

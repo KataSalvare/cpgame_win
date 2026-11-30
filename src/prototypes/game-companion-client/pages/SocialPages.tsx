@@ -1,3 +1,4 @@
+import { ImageCropDialog } from '../components/ImageCropDialog'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { GlassButton } from '@/themes/yellow-black-companion/components'
 import { GenderAgeBadge } from '../components/GenderAgeBadge'
@@ -487,6 +488,7 @@ function GroupSettingsPanel({ conversation, onClose, onInvite, onRename, onUpdat
   const [name, setName] = useState(conversation.title)
   const [isEditingName, setIsEditingName] = useState(false)
   const [showAllMembers, setShowAllMembers] = useState(false)
+  const [cropFiles, setCropFiles] = useState<File[]>([])
   const isOwner = conversation.ownerId === currentSocialUser.id
   const extraMembers = groupMembersMockData[conversation.id] ?? []
   const members = conversation.members.map((id) => socialFriends.find((friend) => friend.id === id) ?? extraMembers.find((member) => member.id === id)).filter((member): member is NonNullable<typeof member> => Boolean(member))
@@ -495,6 +497,7 @@ function GroupSettingsPanel({ conversation, onClose, onInvite, onRename, onUpdat
   const hasMoreMembers = memberTiles.length > 15
 
   return <aside className="group-settings-panel theme-side-surface" aria-label="群聊设置">
+    {cropFiles.length > 0 && <ImageCropDialog files={cropFiles} aspect={1} onSave={onUpdateAvatar} onClose={() => setCropFiles([])} />}
     <header><div><h2>群聊设置</h2><small>{conversation.members.length + 1} 位成员</small></div><button type="button" className="windows-icon-button" aria-label="关闭群聊设置" onClick={onClose}><X size={17} /></button></header>
     <section className="group-settings-identity group-settings-identity--grayscale">
       <AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="lg" />
@@ -502,10 +505,10 @@ function GroupSettingsPanel({ conversation, onClose, onInvite, onRename, onUpdat
         <input value={name} onChange={(event) => setName(event.target.value)} aria-label="群名称" maxLength={24} />
         <button type="submit" className="client-button client-button--primary client-button--small" disabled={!name.trim()}>保存</button>
         <button type="button" className="client-button client-button--secondary client-button--small" onClick={() => { setName(conversation.title); setIsEditingName(false) }}>取消</button>
-      </form> : <div><h3>{conversation.title}</h3><small className="group-settings-id"><span className="group-settings-id__prefix">群聊ID：</span>{conversation.id}</small>{isOwner && <div className="group-settings-identity-actions"><button type="button" className="group-settings-edit-name" onClick={() => setIsEditingName(true)}><Pencil size={13} />修改群名称</button><label className="group-settings-edit-name group-settings-avatar-upload"><ImagePlus size={13} />更换群头像<input type="file" accept="image/*" aria-label="上传群头像图片" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') onUpdateAvatar(reader.result) }; reader.readAsDataURL(file); input.value = '' }} /></label></div>}</div>}
+      </form> : <div><h3>{conversation.title}</h3><small className="group-settings-id"><span className="group-settings-id__prefix">群聊ID：</span>{conversation.id}</small>{isOwner && <div className="group-settings-identity-actions"><button type="button" className="group-settings-edit-name" onClick={() => setIsEditingName(true)}><Pencil size={13} />修改群名称</button><label className="group-settings-edit-name group-settings-avatar-upload"><ImagePlus size={13} />更换群头像<input type="file" accept="image/*" aria-label="上传群头像图片" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; input.value = ''; if (file) setCropFiles([file]) }} /></label></div>}</div>}
     </section>
     <section className="group-settings-identity group-settings-identity--high-fidelity">
-      <div className="group-settings-avatar-editor"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="lg" />{isOwner && <label className="group-settings-avatar-upload" title="更换群头像"><ImagePlus size={13} /><input type="file" accept="image/*" aria-label="更换群头像" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') onUpdateAvatar(reader.result) }; reader.readAsDataURL(file); input.value = '' }} /></label>}</div>
+      <div className="group-settings-avatar-editor"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="lg" />{isOwner && <label className="group-settings-avatar-upload" title="更换群头像"><ImagePlus size={13} /><input type="file" accept="image/*" aria-label="更换群头像" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; input.value = ''; if (file) setCropFiles([file]) }} /></label>}</div>
       <div className="group-settings-identity__info">
         {isEditingName ? <form className="group-settings-name-form" onSubmit={(event) => { event.preventDefault(); if (!name.trim()) return; onRename(name.trim()); setIsEditingName(false) }} onKeyDown={(event) => { if (event.key === 'Escape') { setName(conversation.title); setIsEditingName(false) } }}><input autoFocus value={name} onChange={(event) => setName(event.target.value)} aria-label="群名称" maxLength={24} /><button type="submit" className="client-button client-button--primary client-button--small" disabled={!name.trim()}>保存</button></form> : <div className="group-settings-name-row"><h3>{conversation.title}</h3>{isOwner && <button type="button" className="group-settings-edit-name" aria-label="修改群名称" title="修改群名称" onClick={() => setIsEditingName(true)}><Pencil size={14} /></button>}</div>}
         <small className="group-settings-id">{conversation.id}</small>

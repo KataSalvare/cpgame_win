@@ -40,6 +40,14 @@ export function RechargePage({ pageState, onRetry, diamondBalance, coupons, onBa
   const [couponId, setCouponId] = useState<string | null>(null)
   const [payMethod, setPayMethod] = useState('微信支付')
   const [paymentPending, setPaymentPending] = useState(false)
+  const [paymentDeadline, setPaymentDeadline] = useState(0)
+  const [paymentSeconds, setPaymentSeconds] = useState(300)
+  useEffect(() => {
+    if (!paymentPending || !paymentDeadline) return
+    const update = () => setPaymentSeconds(Math.max(0, Math.ceil((paymentDeadline - Date.now()) / 1000)))
+    const timer = window.setInterval(update, 250)
+    return () => window.clearInterval(timer)
+  }, [paymentPending, paymentDeadline])
   const [agreementAccepted, setAgreementAccepted] = useState(true)
   const [completed, setCompleted] = useState(false)
   const selectedPackage = rechargePackages.find((item) => item.id === selectedPackageId)
@@ -72,11 +80,12 @@ export function RechargePage({ pageState, onRetry, diamondBalance, coupons, onBa
     <section className="client-card wallet-recharge-payment">
       <h1>请使用微信扫码支付</h1>
       <strong className="wallet-recharge-payment__amount">¥{amount}</strong>
-      <DemoPaymentQr />
+      <div className={`wallet-recharge-payment__code${paymentSeconds === 0 ? ' is-expired' : ''}`}><DemoPaymentQr />{paymentSeconds === 0 && <span>二维码已过期</span>}</div>
+      <span className="wallet-recharge-payment__countdown">{paymentSeconds > 0 ? <>支付剩余时间 <strong>{String(Math.floor(paymentSeconds / 60)).padStart(2, '0')}:{String(paymentSeconds % 60).padStart(2, '0')}</strong></> : '支付已超时，请返回重新购买'}</span>
       <span className="wallet-recharge-payment__status"><TriangleAlert size={15} aria-hidden="true" />严禁使用收款码进行诈骗，发现后会立即通知公安机关</span>
       <div className="wallet-recharge-payment__actions">
         <button type="button" className="client-button client-button--secondary" onClick={() => setPaymentPending(false)}>返回修改</button>
-        <button type="button" className="client-button client-button--primary" onClick={() => { onComplete(rechargeDiamonds, amount, selectedCoupon?.id ?? null); setPaymentPending(false); setCompleted(true) }}>我已支付</button>
+        <button type="button" className="client-button client-button--primary" disabled={paymentSeconds === 0} onClick={() => { if (Date.now() >= paymentDeadline) { setPaymentSeconds(0); return } onComplete(rechargeDiamonds, amount, selectedCoupon?.id ?? null); setPaymentPending(false); setCompleted(true) }}>我已支付</button>
       </div>
     </section>
   </div> : <div className="client-content account-page store-page">
@@ -92,7 +101,7 @@ export function RechargePage({ pageState, onRetry, diamondBalance, coupons, onBa
         <RechargeCouponSelect coupons={availableCoupons} amount={parsedRechargeAmount} selectedCoupon={selectedCoupon} discount={couponDiscount} onChange={setCouponId} />
         {presentation === 'page' && paymentMethods}
       </section>
-      <aside className="client-card store-summary-card"><h2>订单摘要</h2><div className="checkout-summary-line"><span>购买金豆</span><strong>{rechargeDiamonds.toLocaleString()} 金豆</strong></div><div className="checkout-summary-line"><span>购买金额</span><strong>¥{validRechargeAmount ? parsedRechargeAmount : 0}</strong></div><div className="checkout-summary-line"><span>优惠券</span><strong>{selectedCoupon ? `-¥${couponDiscount}` : '未使用'}</strong></div>{presentation === 'modal' && paymentMethods}<div className="checkout-total"><span>实付金额</span><strong>¥{amount}</strong></div><label className="transaction-agreement"><input type="checkbox" checked={agreementAccepted} onChange={(event) => setAgreementAccepted(event.target.checked)} /><span>我已阅读并同意《金豆购买协议》《金豆退款协议》</span></label><button type="button" className="client-button client-button--primary store-submit-button" disabled={!validRechargeAmount || !agreementAccepted} onClick={() => setPaymentPending(true)}>确认购买</button></aside>
+      <aside className="client-card store-summary-card"><h2>订单摘要</h2><div className="checkout-summary-line"><span>购买金豆</span><strong>{rechargeDiamonds.toLocaleString()} 金豆</strong></div><div className="checkout-summary-line"><span>购买金额</span><strong>¥{validRechargeAmount ? parsedRechargeAmount : 0}</strong></div><div className="checkout-summary-line"><span>优惠券</span><strong>{selectedCoupon ? `-¥${couponDiscount}` : '未使用'}</strong></div>{presentation === 'modal' && paymentMethods}<div className="checkout-total"><span>实付金额</span><strong>¥{amount}</strong></div><label className="transaction-agreement"><input type="checkbox" checked={agreementAccepted} onChange={(event) => setAgreementAccepted(event.target.checked)} /><span>我已阅读并同意《金豆购买协议》《金豆退款协议》</span></label><button type="button" className="client-button client-button--primary store-submit-button" disabled={!validRechargeAmount || !agreementAccepted} onClick={() => { setPaymentSeconds(300); setPaymentDeadline(Date.now() + 300000); setPaymentPending(true) }}>确认购买</button></aside>
     </div>
   </div>
   return presentation === 'modal' ? <div className="store-overlay wallet-recharge-overlay" data-overlay="wallet-recharge-modal" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onBack() }}><section className={`store-benefit-dialog wallet-recharge-dialog${completed ? ' is-completed' : paymentPending ? ' is-payment' : ''}`} role="dialog" aria-modal="true" aria-label={completed ? '购买结果' : paymentPending ? '扫码支付' : '购买金豆'}><header><div><h2>{completed ? '购买结果' : paymentPending ? '扫码支付' : '购买金豆'}</h2></div><button type="button" className="client-icon-button" aria-label="关闭购买弹窗" onClick={onBack}><X size={17} /></button></header>{content}</section></div> : content

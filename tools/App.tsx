@@ -217,7 +217,7 @@ function AppContent() {
     setPreviewContainer(node)
   }, [])
 
-  const [prototypePalette, setPrototypePalette] = useState<'grayscale' | 'high-fidelity'>('grayscale')
+  const [prototypePalette, setPrototypePalette] = useState<'grayscale' | 'high-fidelity'>('high-fidelity')
   const [deviceMode, setDeviceMode] = useState<'mobile' | 'pc'>('pc')
   const { stageRef, scale: previewScale } = usePreviewScale()
   const fixedDesktopPreview = deviceMode === 'pc' && currentPage != null && currentPage.previewLayout !== 'fluid'

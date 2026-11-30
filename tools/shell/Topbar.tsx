@@ -319,6 +319,7 @@ export const Topbar = ({
 
           <TooltipButton
             tooltip={`复制到 Figma (${formatShortcut(shortcuts.copyToFigma)})`}
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={async (e) => {
               e.stopPropagation()
               await copyToFigma()
