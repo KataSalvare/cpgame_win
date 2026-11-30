@@ -64,7 +64,7 @@ function AgreementDialog({ agreement, onClose }: { agreement: Agreement; onClose
 function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreement) => void }) {
   const navigate = useNavigate()
   const [activeMethod, setActiveMethod] = useState<'phone' | 'qr'>('phone')
-  const [accepted, setAccepted] = useState(false)
+  const [accepted, setAccepted] = useState(true)
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)

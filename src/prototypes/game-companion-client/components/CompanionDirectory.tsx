@@ -1,5 +1,5 @@
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
-import { companions, regions, type Companion } from '../data/mockData'
+import { companions, provinces, type Companion } from '../data/mockData'
 import { useCompanionDirectoryLogic } from '../hooks/useClubDetailLogic'
 import { CompanionCard } from './CompanionCard'
 import { PageStatePanel } from './PageStatePanel'
@@ -69,7 +69,7 @@ export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion
       <FilterSelect label="接单状态" value={logic.status} onChange={logic.setStatus} options={['全部接单状态', '接单中', '服务中', '暂不接单'].map((value) => ({ value, label: value }))} />
       <FilterSelect label="性别" value={logic.gender} onChange={logic.setGender} options={['全部性别', '女', '男'].map((value) => ({ value, label: value }))} />
       <FilterSelect label="年龄" value={logic.age} onChange={logic.setAge} options={ages.map((value) => ({ value, label: value }))} />
-      <FilterSelect label="地区" value={logic.region} onChange={logic.setRegion} options={['全部地区', ...regions].map((value) => ({ value, label: value }))} />
+      <FilterSelect label="地区" value={logic.region} onChange={logic.setRegion} options={['全部地区', ...provinces].map((value) => ({ value, label: value }))} variant="region" />
       <button type="button" className="client-button client-button--secondary companion-directory-reset" onClick={resetFilters} aria-label="重置陪玩搜索和筛选"><RotateCcw size={14} />重置</button>
     </div>
     </div>
@@ -86,7 +86,7 @@ export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion
   </section>
 }
 
-function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
+function FilterSelect({ label, value, options, onChange, variant }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void; variant?: 'region' }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -100,14 +100,14 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
     return () => document.removeEventListener('pointerdown', closeOutside)
   }, [open])
 
-  return <div className="directory-select" ref={rootRef} onKeyDown={(event) => {
+  return <div className={`directory-select${variant ? ` directory-select--${variant}` : ''}`} ref={rootRef} onKeyDown={(event) => {
     if (event.key === 'Escape' && open) { setOpen(false); buttonRef.current?.focus() }
   }}>
     <button ref={buttonRef} type="button" className="directory-select__trigger" aria-label={`${label}：${options.find(option => option.value === value)?.label ?? value}`} aria-expanded={open} aria-haspopup="listbox" onClick={() => setOpen(!open)}>
       <span>{options.find(option => option.value === value)?.label ?? value}</span><ChevronDown size={16} aria-hidden="true" />
     </button>
-    {open && <div className="directory-select__menu" role="listbox" aria-label={label}>
-      {options.map(option => <button type="button" role="option" aria-selected={option.value === value} className={`directory-select__option${option.value === value ? ' is-selected' : ''}`} key={option.value} onClick={() => { onChange(option.value); setOpen(false); buttonRef.current?.focus() }}>{option.label}</button>)}
+    {open && <div className={`directory-select__menu${variant ? ` directory-select__menu--${variant}` : ''}`} role="listbox" aria-label={label}>
+      {options.map(option => <button type="button" role="option" aria-selected={option.value === value} className={`directory-select__option${option.value === value ? ' is-selected' : ''}${option.value === '全部地区' ? ' directory-select__option--all' : ''}`} key={option.value} onClick={() => { onChange(option.value); setOpen(false); buttonRef.current?.focus() }}>{option.label}</button>)}
     </div>}
   </div>
 }

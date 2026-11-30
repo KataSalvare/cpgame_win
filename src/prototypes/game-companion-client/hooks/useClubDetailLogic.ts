@@ -2,6 +2,15 @@ import { useMemo, useState } from 'react'
 import type { Companion } from '../data/mockData'
 import { companions } from '../data/mockData'
 
+const provinceByCity: Record<string, string> = {
+  广州: '广东',
+  杭州: '浙江',
+  成都: '四川',
+  南京: '江苏',
+  苏州: '江苏',
+  武汉: '湖北',
+}
+
 export type CompanionSort = 'recommended' | 'price-asc' | 'price-desc' | 'orders-asc' | 'orders-desc' | 'rating-desc' | 'rating-asc'
 
 export function useCompanionDirectoryLogic(clubId?: string, companionSource: Companion[] = companions) {
@@ -24,7 +33,7 @@ export function useCompanionDirectoryLogic(clubId?: string, companionSource: Com
       if (onlineStatus !== '全部在线状态' && person.onlineStatus !== onlineStatus) return false
       if (status !== '全部接单状态' && person.status !== status) return false
       if (gender !== '全部性别' && person.gender !== gender) return false
-      if (region !== '全部地区' && person.region !== region) return false
+      if (region !== '全部地区' && (provinceByCity[person.region] ?? person.region) !== region) return false
       if (age !== '全部年龄' && !matchesAge(person.age, age)) return false
       return true
     })

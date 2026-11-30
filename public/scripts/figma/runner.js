@@ -50,8 +50,8 @@
   }
 
   async function triggerLazyLoad(container) {
-    const originalX = window.scrollX;
-    const originalY = window.scrollY;
+    const originalX = container ? container.scrollLeft : window.scrollX;
+    const originalY = container ? container.scrollTop : window.scrollY;
     const step = Math.max(400, Math.floor((container?.clientHeight || window.innerHeight) * 0.8));
 
     let lastHeight = 0;
@@ -92,13 +92,150 @@
     }
 
     if (container) {
-      container.scrollTo({ top: 0, behavior: "auto" });
+      container.scrollTo({ left: originalX, top: originalY, behavior: "auto" });
     } else {
-      window.scrollTo({ top: 0, behavior: "auto" });
+      window.scrollTo({ left: originalX, top: originalY, behavior: "auto" });
     }
     await sleep(300);
 
     return { originalX, originalY };
+  }
+
+  function prepareCanonicalCanvas(container) {
+    if (!container) return () => {};
+
+    const wrapper = container.parentElement;
+    const savedContainerStyle = container.getAttribute("style");
+    const savedWrapperStyle = wrapper?.getAttribute("style");
+    if (!container.style.transform.startsWith("scale(")) return () => {};
+
+    const scrollAreas = Array.from(
+      container.querySelectorAll(".prototype-content-scroll")
+    ).map((element) => ({ element, top: element.scrollTop, left: element.scrollLeft }));
+
+    // The workbench scales the 1920×1080 canvas with CSS transforms. Figma's
+    // DOM capture reads layout coordinates, so capture at the unscaled size.
+    if (wrapper) {
+      wrapper.style.width = "1920px";
+      wrapper.style.height = "1080px";
+    }
+    container.style.width = "1920px";
+    container.style.height = "1080px";
+    container.style.transform = "none";
+    container.style.transformOrigin = "top left";
+
+    return () => {
+      if (savedContainerStyle === null) container.removeAttribute("style");
+      else container.setAttribute("style", savedContainerStyle);
+      if (wrapper) {
+        if (savedWrapperStyle === null) wrapper.removeAttribute("style");
+        else wrapper.setAttribute("style", savedWrapperStyle);
+      }
+      scrollAreas.forEach(({ element, top, left }) => {
+        element.scrollTo({ top, left, behavior: "auto" });
+      });
+    };
+  }
+
+  function freezeVisibleLayoutForCapture(container) {
+    if (!container) return () => {};
+
+    const scrollAreas = Array.from(container.querySelectorAll("*"))
+      .filter((element) => {
+        const style = window.getComputedStyle(element);
+        const canScrollX = /auto|scroll/.test(style.overflowX);
+        const canScrollY = /auto|scroll/.test(style.overflowY);
+        return (canScrollX && element.scrollWidth > element.clientWidth + 1)
+          || (canScrollY && element.scrollHeight > element.clientHeight + 1);
+      })
+      .map((element) => ({
+        element,
+        top: element.scrollTop,
+        left: element.scrollLeft,
+        style: element.getAttribute("style"),
+        children: Array.from(element.children).map((child) => ({
+          element: child,
+          style: child.getAttribute("style"),
+          rect: child.getBoundingClientRect(),
+        })),
+        rect: element.getBoundingClientRect(),
+      }))
+      .filter(({ top, left }) => top > 1 || left > 1);
+
+    const stickyElements = Array.from(container.querySelectorAll("*"))
+      .filter((element) => window.getComputedStyle(element).position === "sticky")
+      .map((element) => ({
+        element,
+        style: element.getAttribute("style"),
+        rect: element.getBoundingClientRect(),
+      }));
+
+    // Measure each element's normal flow position before changing any scroll
+    // containers. A sticky element at its normal position must retain its space.
+    stickyElements.forEach(({ element }) => {
+      element.style.position = "relative";
+      element.style.top = "0px";
+      element.style.bottom = "auto";
+    });
+    stickyElements.forEach((item) => {
+      const normal = item.element.getBoundingClientRect();
+      item.stuck = Math.abs(item.rect.top - normal.top) > 1 || Math.abs(item.rect.left - normal.left) > 1;
+      if (item.style === null) item.element.removeAttribute("style");
+      else item.element.setAttribute("style", item.style);
+    });
+
+    // Figma's capture format records the selected root's scroll offset, but
+    // not offsets from nested scroll areas. Move each scrolled area's content
+    // by that offset so the imported frame matches the visible viewport.
+    scrollAreas.forEach(({ element, rect, children }) => {
+      element.style.position = "relative";
+      children.forEach(({ element: child, rect: childRect }) => {
+        child.style.position = "absolute";
+        child.style.left = `${childRect.left - rect.left - element.clientLeft}px`;
+        child.style.top = `${childRect.top - rect.top - element.clientTop}px`;
+        child.style.width = `${childRect.width}px`;
+        child.style.height = `${childRect.height}px`;
+        child.style.margin = "0";
+      });
+      element.style.overflow = "hidden";
+      element.scrollTo({ left: 0, top: 0, behavior: "auto" });
+    });
+
+    // Sticky positioning depends on a live scroll container and is not
+    // represented consistently by Figma. Keep the element in flow, then
+    // offset it to the exact position it occupied in the browser viewport.
+    stickyElements.forEach(({ element, rect, stuck }) => {
+      element.style.position = stuck ? "absolute" : "relative";
+      element.style.boxSizing = "border-box";
+      element.style.width = `${rect.width}px`;
+      element.style.top = "0px";
+      element.style.left = "0px";
+      element.style.right = "auto";
+      element.style.bottom = "auto";
+    });
+    const flowRects = stickyElements.map(({ element }) => element.getBoundingClientRect());
+    stickyElements.forEach(({ element, rect, stuck }, index) => {
+      if (!stuck) return;
+      const flowRect = flowRects[index];
+      element.style.top = `${rect.top - flowRect.top}px`;
+      element.style.left = `${rect.left - flowRect.left}px`;
+    });
+
+    return () => {
+      stickyElements.forEach(({ element, style }) => {
+        if (style === null) element.removeAttribute("style");
+        else element.setAttribute("style", style);
+      });
+      scrollAreas.forEach(({ element, style, children, top, left }) => {
+        if (style === null) element.removeAttribute("style");
+        else element.setAttribute("style", style);
+        children.forEach(({ element: child, style: childStyle }) => {
+          if (childStyle === null) child.removeAttribute("style");
+          else child.setAttribute("style", childStyle);
+        });
+        element.scrollTo({ left, top, behavior: "auto" });
+      });
+    };
   }
 
   async function waitForImages(container) {
@@ -130,18 +267,25 @@
     await ensureCaptureScript();
 
     const container = selector ? document.querySelector(selector) : null;
-    const { originalX, originalY } = await triggerLazyLoad(container);
-    await waitForImages(container);
-    await waitForFonts();
-    await sleep(500);
+    const restoreCanvas = prepareCanonicalCanvas(container);
+    try {
+      const contentViewport = container?.querySelector(".prototype-content-scroll") || container;
+      await triggerLazyLoad(contentViewport);
+      await waitForImages(container);
+      await waitForFonts();
+      await sleep(500);
 
-    const result = await window.figma.captureForDesign({
-      selector: selector,
-    });
-
-    window.scrollTo({ left: originalX, top: originalY, behavior: "auto" });
-
-    return result;
+      const restoreVisibleLayout = freezeVisibleLayoutForCapture(container);
+      try {
+        return await window.figma.captureForDesign({
+          selector: selector,
+        });
+      } finally {
+        restoreVisibleLayout();
+      }
+    } finally {
+      restoreCanvas();
+    }
   } catch (error) {
     console.error("[captureForDesign] failed:", error);
     throw error;

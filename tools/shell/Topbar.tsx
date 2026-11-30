@@ -114,7 +114,7 @@ export const Topbar = ({
   const copyToFigma = useCallback(async () => {
     setCopying(true)
     try {
-      const response = await fetch('/scripts/figma/runner.js')
+      const response = await fetch('/scripts/figma/runner.js', { cache: 'no-store' })
       const scriptText = await response.text()
       const runnerFn = new Function('return ' + scriptText)()
       await runnerFn('#preview-container')

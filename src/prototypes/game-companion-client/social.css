@@ -55,6 +55,7 @@
 .social-avatar-wrap i.is-online{background:var(--prototype-text-secondary, #4b5563)}
 .chat-panel{display:flex;min-width:0;flex:1 1 auto;flex-direction:column;overflow:hidden;background:var(--prototype-surface, #fff)}
 .chat-panel__header{display:flex;min-height:66px;flex:0 0 auto;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--client-border);padding:0 20px}
+.chat-panel__anti-fraud-notice{flex:0 0 auto;border-radius:8px;margin:12px 16px 0;padding:9px 12px;background:#d9363e;color:#fff;font-size:12px;line-height:1.5}
 .chat-panel__identity{display:flex;min-width:0;align-items:center;gap:10px}
 .chat-avatar-trigger,.friend-preview__avatar,.social-message__avatar{display:inline-grid;flex:0 0 auto;place-items:center;border:0;border-radius:50%;padding:0;background:transparent;cursor:pointer}
 .chat-avatar-trigger:disabled,.social-message__avatar:disabled{cursor:default}

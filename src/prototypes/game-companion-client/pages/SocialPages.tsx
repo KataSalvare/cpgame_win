@@ -371,6 +371,7 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
           </div>
           {!logic.selectedProfile && !(conversation.kind === 'group' && groupSettingsOpen) && <button type="button" className="windows-icon-button" aria-label={conversation.kind === 'group' ? '更多功能：群聊管理' : '更多功能：用户详情'} title="更多功能" onClick={() => conversation.kind === 'group' ? openGroupSettings() : showFriendProfile(conversation.members[0])}><MoreHorizontal size={18} /></button>}
         </header>
+        <div className="chat-panel__anti-fraud-notice" role="note">反诈提示：近期有不法分子冒充官方客服诈骗，请认准官方客服后缀标识，诱导第三方平台交易均为诈骗。</div>
         <div className="chat-message-list" ref={chatMessagesRef} aria-live="polite">
           {conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id}>
             {shouldShowChatTimestamp(message, conversation.messages[index - 1]) && <time className="social-message__time social-message__time--grouped">{formatChatMessageTime(message.time)}</time>}
