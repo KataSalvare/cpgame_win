@@ -5,3 +5,8 @@
 .message-guide-notifications.game-companion-client { height: auto; grid-template-rows: none; grid-auto-rows: auto; background: transparent; align-items: start; }
 .message-guide-notifications .fixed-message-feed__list { max-height: none; overflow: visible; }
 .message-guide-notifications.game-companion-client { grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); }
+
+/* 组件保持原尺寸，限制列数以容纳订单和评价卡片。 */
+.message-guide .message-guide-grid { max-width: 1680px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.message-guide .message-guide-sample { min-height: 0; }
+.message-guide .message-guide-notifications { max-width: 1680px; }

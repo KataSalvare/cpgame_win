@@ -62,7 +62,7 @@ export function WorkbenchOrderActionDialog({ logic: w }: { logic: WorkbenchLogic
           <span>免单数量</span>
           <div className="checkout-duration__controls order-early-end-quantity__controls">
             <button type="button" className="checkout-duration__stepper" aria-label={`减少 0.5 ${order.durationUnit}`} disabled={quantity === '' || !Number.isFinite(amount) || amount <= 0.5} onClick={() => adjustWaiverQuantity(-0.5)}><span aria-hidden="true">−</span></button>
-            <label><input className="order-early-end-quantity__input" type="number" min="0.5" max={order.durationUnit === '局' ? order.duration : undefined} step="0.5" value={quantity} onChange={e => setQuantity(e.target.value)} aria-label="免单数量" aria-invalid={quantity !== '' && !valid} /><span>{order.durationUnit}</span></label>
+            <label><input className="order-early-end-quantity__input" type="number" min="0.5" max={order.durationUnit === '局' ? order.duration : undefined} step="0.5" value={quantity} onChange={e => setQuantity(e.target.value)} aria-label={`免单数量（${order.durationUnit}）`} aria-invalid={quantity !== '' && !valid} /></label>
             <button type="button" className="checkout-duration__stepper" aria-label={`增加 0.5 ${order.durationUnit}`} disabled={order.durationUnit === '局' && quantity !== '' && Number.isFinite(amount) && amount >= order.duration} onClick={() => adjustWaiverQuantity(0.5)}><span aria-hidden="true">+</span></button>
           </div>
         </div>

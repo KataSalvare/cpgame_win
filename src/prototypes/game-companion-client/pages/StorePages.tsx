@@ -163,7 +163,7 @@ export function CouponsPage({ pageState, onRetry, coupons, onBack }: StateProps 
 }
 
 function CouponTile({ coupon }: { coupon: RechargeCoupon }) {
-  return <article className={`wallet-coupon wallet-coupon--${coupon.status === '可用' ? 'available' : 'inactive'}`}><div className="wallet-coupon__value"><strong>{coupon.discountRate ? `${coupon.discountRate * 10}折` : `¥${coupon.discount}`}</strong></div><div className="wallet-coupon__detail"><strong>{coupon.title}</strong><span>{coupon.description}</span><small>有效期至 {coupon.expiresAt}</small></div></article>
+  return <article className={`wallet-coupon wallet-coupon--${coupon.status === '可用' ? 'available' : 'inactive'}`}><div className="wallet-coupon__value"><strong>{coupon.discountRate ? `${coupon.discountRate * 10}折` : `¥${coupon.discount}`}</strong></div><div className="wallet-coupon__detail"><strong>{coupon.title}</strong><span>{coupon.description}</span><small>有效期至 {coupon.expiresAt}</small></div>{coupon.status !== '可用' && <span className="wallet-coupon__status">{coupon.status}</span>}</article>
 }
 
 type PremiumCardsPageProps = StateProps & {

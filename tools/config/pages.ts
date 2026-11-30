@@ -132,8 +132,8 @@ const adminPageConfig: Record<string, PageConfig | PageConfig[]> = {
   'admin-companion-ui-guide': [
     { path: '/admin/companion-ui-foundations', label: 'UI说明 · 色彩与按钮', entryView: 'foundations', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-forms', label: 'UI说明 · 输入与选择', entryView: 'forms', states: identityVerificationPageStates, previewLayout: 'fluid' },
-    { path: '/admin/companion-ui-framework', label: 'UI说明 · 核心框架', entryView: 'framework', states: identityVerificationPageStates },
-    { path: '/admin/companion-ui-panels', label: 'UI说明 · 浮层面板', entryView: 'panels', states: identityVerificationPageStates },
+    { path: '/admin/companion-ui-framework', label: 'UI说明 · 核心框架', entryView: 'framework', states: identityVerificationPageStates, previewLayout: 'fluid' },
+    { path: '/admin/companion-ui-panels', label: 'UI说明 · 浮层面板', entryView: 'panels', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-messages', label: 'UI说明 · 消息样式', entryView: 'messages', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-tables', label: 'UI说明 · 表格', entryView: 'tables', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-overlays', label: 'UI说明 · 弹窗与标签', entryView: 'overlays', states: identityVerificationPageStates, previewLayout: 'fluid' },

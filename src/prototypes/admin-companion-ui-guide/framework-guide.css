@@ -3,3 +3,10 @@
 /* 整窗示例固定为 1920×1080 的 60%，不得被说明栏压缩。 */
 .framework-guide .framework-layout { grid-template-columns: 1152px minmax(0, 1fr); }
 .framework-guide .framework-preview { width: 1152px; height: 648px; overflow: hidden; }
+
+/* 说明页随工作区展开，框架样本维持固定尺寸。 */
+.framework-guide .framework-layout { grid-template-columns: minmax(0, 1152px) minmax(300px, 1fr); }
+.framework-guide .framework-preview { width: 100%; max-width: 1152px; overflow: auto; }
+@media (max-width: 1600px) {
+  .framework-guide .framework-layout { grid-template-columns: minmax(0, 1fr); }
+}

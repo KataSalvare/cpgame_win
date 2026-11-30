@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AudioLines, ChevronRight, Mic, Pause, Play, Plus, Square, X } from 'lucide-react'
 import type { WorkbenchLogic } from '../hooks/useWorkbenchLogic'
 import { games } from '../data/mockData'
@@ -81,11 +82,11 @@ export function WorkbenchServicesPanel({ logic: w, initialApplicationOpen = fals
         })}
       </section>)}
     </div>
-    {applicationOpen && <div className="workbench-overlay" data-overlay="workbench-service-application" onClick={event => { if (event.target === event.currentTarget) closeApplication() }}><section className="client-card workbench-dialog workbench-service-application-dialog" role="dialog" aria-modal="true" aria-labelledby="workbench-service-application-title"><header><h2 id="workbench-service-application-title">申请服务</h2><button type="button" className="workbench-dialog-close" aria-label="关闭" onClick={closeApplication}><X size={20} /></button></header><p>选择你要申请的游戏服务，提交后等待后台审核。</p><div className="workbench-service-cascade" aria-label="选择游戏、玩法、等级和服务">
+    {applicationOpen && createPortal(<div className="workbench-overlay" data-overlay="workbench-service-application" onClick={event => { if (event.target === event.currentTarget) closeApplication() }}><section className="client-card workbench-dialog workbench-service-application-dialog" role="dialog" aria-modal="true" aria-labelledby="workbench-service-application-title"><header><h2 id="workbench-service-application-title">申请服务</h2><button type="button" className="workbench-dialog-close" aria-label="关闭" onClick={closeApplication}><X size={20} /></button></header><p>选择你要申请的游戏服务，提交后等待后台审核。</p><div className="workbench-service-cascade" aria-label="选择游戏、玩法、等级和服务">
       <section><h3>游戏</h3>{applicationGames.map(item => <button type="button" className={applicationGameId === item.id ? 'is-selected' : ''} key={item.id} onClick={() => { setApplicationGameId(item.id); setApplicationPlay(''); setApplicationLevel(''); setApplicationServiceId('') }}>{item.name}<ChevronRight size={14} /></button>)}</section>
       <section><h3>玩法</h3>{plays.map(name => <button type="button" className={applicationPlay === name ? 'is-selected' : ''} key={name} onClick={() => { setApplicationPlay(name); setApplicationLevel(''); setApplicationServiceId('') }}>{name}<ChevronRight size={14} /></button>)}</section>
       <section><h3>等级</h3>{levels.map(name => <button type="button" className={applicationLevel === name ? 'is-selected' : ''} key={name} onClick={() => { setApplicationLevel(name); setApplicationServiceId('') }}>{name}<ChevronRight size={14} /></button>)}</section>
       <section><h3>服务</h3>{availableServices.map(option => <button type="button" className={applicationServiceId === option.id ? 'is-selected' : ''} key={option.id} onClick={() => chooseService(option.id)}>{option.name}</button>)}</section>
-    </div><footer><button type="button" className="client-button client-button--secondary" onClick={closeApplication}>取消</button><button type="button" className="client-button client-button--primary" disabled={!applicationServiceId} onClick={() => { if (w.applyService(applicationServiceId)) closeApplication() }}>提交申请</button></footer></section></div>}
+    </div><footer><button type="button" className="client-button client-button--secondary" onClick={closeApplication}>取消</button><button type="button" className="client-button client-button--primary" disabled={!applicationServiceId} onClick={() => { if (w.applyService(applicationServiceId)) closeApplication() }}>提交申请</button></footer></section></div>, document.querySelector('.windows-client-frame.game-companion-client') ?? document.body)}
   </section>
 }

@@ -9,3 +9,8 @@
 .panel-guide .panel-guide-match .match-panel { position: relative; left: auto; top: auto; width: 560px; max-width: none; max-height: none; }
 .panel-guide .panel-guide-match .match-panel__form { overflow: visible; }
 .panel-guide .panel-guide-floats .voice-minimized-float { width: 216px; }
+
+/* 样例不缩放，空间不足时换行；完整匹配面板按 560 px 展示。 */
+.panel-guide .panel-guide-main { grid-template-columns: repeat(auto-fit, minmax(min(100%, 630px), 1fr)); }
+.panel-guide .panel-guide-match { overflow-x: auto; }
+.panel-guide .panel-guide-card { min-width: 0; }

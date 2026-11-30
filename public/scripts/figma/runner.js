@@ -251,9 +251,17 @@
         const fill = document.createElement('span');
         const thumb = document.createElement('span');
         Object.assign(marker.style, { position: 'relative', display: 'inline-block', flex: computed.flex, width: `${rect.width}px`, height: `${rect.height}px`, margin: computed.margin, verticalAlign: 'middle' });
-        Object.assign(track.style, { position: 'absolute', left: '0', right: '0', top: '50%', height: '4px', marginTop: '-2px', borderRadius: '999px', background: '#dfe2e8' });
-        Object.assign(fill.style, { display: 'block', width: `${fraction * 100}%`, height: '100%', borderRadius: 'inherit', background: accent });
-        Object.assign(thumb.style, { position: 'absolute', left: `calc(${fraction * 100}% - ${fraction * 16}px)`, top: '50%', marginTop: '-8px', width: '16px', height: '16px', borderRadius: '50%', background: accent });
+        const vertical = computed.writingMode.startsWith('vertical');
+        if (vertical) {
+          const fromBottom = computed.direction === 'rtl';
+          Object.assign(track.style, { position: 'absolute', left: '50%', top: '8px', bottom: '8px', width: '4px', marginLeft: '-2px', borderRadius: '999px', background: '#dfe2e8' });
+          Object.assign(fill.style, { position: 'absolute', left: '0', width: '100%', height: `${fraction * 100}%`, [fromBottom ? 'bottom' : 'top']: '0', borderRadius: 'inherit', background: accent });
+          Object.assign(thumb.style, { position: 'absolute', left: '50%', marginLeft: '-8px', [fromBottom ? 'bottom' : 'top']: `calc(${fraction * 100}% - ${fraction * 16}px)`, width: '16px', height: '16px', borderRadius: '50%', background: accent });
+        } else {
+          Object.assign(track.style, { position: 'absolute', left: '0', right: '0', top: '50%', height: '4px', marginTop: '-2px', borderRadius: '999px', background: '#dfe2e8' });
+          Object.assign(fill.style, { display: 'block', width: `${fraction * 100}%`, height: '100%', borderRadius: 'inherit', background: accent });
+          Object.assign(thumb.style, { position: 'absolute', left: `calc(${fraction * 100}% - ${fraction * 16}px)`, top: '50%', marginTop: '-8px', width: '16px', height: '16px', borderRadius: '50%', background: accent });
+        }
         track.appendChild(fill);
         marker.append(track, thumb);
         const style = input.getAttribute('style');
@@ -372,7 +380,7 @@
     });
 
     // The active tab indicator is a pseudo-element, which the importer omits.
-    const tabIndicators = Array.from(container.querySelectorAll(".woodpecker-tabs .theme-category-tabs__tab.is-active, .companion-tabs__tab.is-active, .workbench-notification-center__tabs button[aria-selected='true']"))
+    const tabIndicators = Array.from(container.querySelectorAll(".woodpecker-tabs .theme-category-tabs__tab.is-active, .companion-tabs__tab.is-active, .workbench-notification-center__tabs button[aria-selected='true'], .wallet-ledger-category-tabs.theme-category-tabs--navigation .theme-category-tabs__tab.is-active"))
       .flatMap((element) => {
         const pseudo = window.getComputedStyle(element, "::after");
         if (pseudo.content === "none" || pseudo.display === "none") return [];
@@ -384,6 +392,21 @@
         });
         element.appendChild(indicator);
         return [indicator];
+      });
+
+    // The white curved transition below the top-up header is a pseudo-element.
+    const topUpHeaderTransitions = Array.from(container.querySelectorAll('.premium-topup-dialog > header'))
+      .flatMap((header) => {
+        const pseudo = getComputedStyle(header, '::after');
+        if (pseudo.content === 'none' || pseudo.display === 'none') return [];
+        const shape = document.createElement('span');
+        Object.assign(shape.style, {
+          position: 'absolute', left: pseudo.left, right: pseudo.right, bottom: pseudo.bottom,
+          height: pseudo.height, borderRadius: pseudo.borderRadius, background: pseudo.backgroundColor,
+          pointerEvents: 'none',
+        });
+        header.appendChild(shape);
+        return [shape];
       });
 
     // The capture importer does not preserve CSS multi-column layout. Freeze
@@ -442,9 +465,8 @@
       return [saved];
     });
 
-    // Keep notification actions at their rendered positions when the importer
-    // does not preserve flex-end alignment inside the card footer.
-    const noticeActions = Array.from(container.querySelectorAll('.workbench-global-notice .workbench-notice-actions'))
+    // Preserve right-aligned action positions when the importer drops flex-end.
+    const positionedActions = Array.from(container.querySelectorAll('.workbench-global-notice .workbench-notice-actions, .game-order-drawer .order-detail-actions, .voice-tree-section-actions'))
       .flatMap((element) => {
         const rect = element.getBoundingClientRect();
         if (!rect.width || !rect.height) return [];
@@ -461,6 +483,68 @@
           });
         });
         return [{ element, style, buttons }];
+      });
+
+    // Voice chat messages are direct flex children; preserve their right edge.
+    const voiceSelfMessages = Array.from(container.querySelectorAll('.room-chat-panel__messages > .social-message.is-self'))
+      .flatMap((message) => {
+        const rect = message.getBoundingClientRect();
+        if (!rect.width || !rect.height) return [];
+        const style = message.getAttribute('style');
+        const wrapper = document.createElement('div');
+        Object.assign(wrapper.style, { position: 'relative', width: '100%', height: `${rect.height}px`, flex: '0 0 auto' });
+        message.before(wrapper);
+        wrapper.appendChild(message);
+        Object.assign(message.style, { position: 'absolute', right: '0', top: '0', width: `${rect.width}px`, margin: '0' });
+        return [{ message, wrapper, style }];
+      });
+
+    // Replace the native details element with its visible content for capture.
+    const voiceModes = Array.from(container.querySelectorAll('.voice-mic-mode__glass'))
+      .flatMap((details) => {
+        const summary = details.querySelector(':scope > summary');
+        if (!summary || !summary.getBoundingClientRect().width) return [];
+        const computed = getComputedStyle(summary);
+        const replacement = document.createElement('div');
+        const face = document.createElement('div');
+        for (const property of ['display', 'align-items', 'justify-content', 'gap', 'min-height', 'padding', 'overflow', 'border', 'border-radius', 'background', 'box-shadow', 'color', 'font-size', 'white-space', 'box-sizing']) {
+          face.style.setProperty(property, computed.getPropertyValue(property));
+        }
+        replacement.style.position = 'relative';
+        replacement.style.flex = '1';
+        replacement.style.minWidth = '0';
+        face.innerHTML = summary.innerHTML;
+        replacement.appendChild(face);
+        if (details.open) {
+          const options = details.querySelector(':scope > .voice-mic-mode__options');
+          if (options) replacement.appendChild(options.cloneNode(true));
+        }
+        details.replaceWith(replacement);
+        return [{ details, replacement }];
+      });
+
+    // Grid self-alignment can be lost when a request card is imported.
+    // Keep the action row in flow and position its controls against its right edge.
+    const requestActions = Array.from(container.querySelectorAll('.workbench-overview-columns .workbench-request > .workbench-actions'))
+      .flatMap((actions) => {
+        const rect = actions.getBoundingClientRect();
+        if (!rect.width || !rect.height) return [];
+        const actionStyle = actions.getAttribute('style');
+        const buttons = Array.from(actions.children).map((button) => ({
+          element: button, style: button.getAttribute('style'), rect: button.getBoundingClientRect(),
+        }));
+        Object.assign(actions.style, {
+          position: 'relative', width: '100%', height: `${rect.height}px`,
+          minWidth: '0', justifySelf: 'stretch', boxSizing: 'border-box',
+        });
+        buttons.forEach(({ element, rect: buttonRect }) => {
+          Object.assign(element.style, {
+            position: 'absolute', right: `${rect.right - buttonRect.right - actions.clientLeft}px`,
+            top: `${buttonRect.top - rect.top - actions.clientTop}px`, width: `${buttonRect.width}px`,
+            height: `${buttonRect.height}px`, margin: '0', boxSizing: 'border-box',
+          });
+        });
+        return [{ actions, actionStyle, buttons }];
       });
 
     const scrollAreas = Array.from(container.querySelectorAll("*"))
@@ -513,6 +597,11 @@
     // by that offset so the imported frame matches the visible viewport.
     scrollAreas.forEach(({ element, rect, children }) => {
       element.style.position = "relative";
+      if (element.classList.contains('order-review-form')) {
+        element.style.boxSizing = 'border-box';
+        element.style.height = `${rect.height}px`;
+        element.style.flex = `0 0 ${rect.height}px`;
+      }
       children.forEach(({ element: child, rect: childRect }) => {
         child.style.position = "absolute";
         child.style.left = `${childRect.left - rect.left - element.clientLeft}px`;
@@ -624,12 +713,26 @@
         });
         element.scrollTo({ left, top, behavior: "auto" });
       });
-      noticeActions.forEach(({ element, style, buttons }) => {
+      positionedActions.forEach(({ element, style, buttons }) => {
         if (style === null) element.removeAttribute('style');
         else element.setAttribute('style', style);
         buttons.forEach(({ element: button, style: buttonStyle }) => {
           if (buttonStyle === null) button.removeAttribute('style');
           else button.setAttribute('style', buttonStyle);
+        });
+      });
+      voiceSelfMessages.forEach(({ message, wrapper, style }) => {
+        wrapper.replaceWith(message);
+        if (style === null) message.removeAttribute('style');
+        else message.setAttribute('style', style);
+      });
+      voiceModes.forEach(({ details, replacement }) => replacement.replaceWith(details));
+      requestActions.forEach(({ actions, actionStyle, buttons }) => {
+        if (actionStyle === null) actions.removeAttribute('style');
+        else actions.setAttribute('style', actionStyle);
+        buttons.forEach(({ element, style }) => {
+          if (style === null) element.removeAttribute('style');
+          else element.setAttribute('style', style);
         });
       });
       messageGroups.forEach(({ element, style }) => {
@@ -649,6 +752,7 @@
         });
       });
       tabIndicators.forEach((element) => element.remove());
+      topUpHeaderTransitions.forEach((element) => element.remove());
       centeredPages.forEach(({ element, style }) => {
         if (style === null) element.removeAttribute("style");
         else element.setAttribute("style", style);
@@ -660,13 +764,16 @@
     const frame = container?.querySelector('.windows-client-frame');
     if (!frame) return () => {};
     const frameRect = frame.getBoundingClientRect();
-    const dialogs = Array.from(frame.querySelectorAll(':is(.windows-client-frame__right-panel, .social-profile-panel) .windows-dialog-overlay'))
+    const dialogs = Array.from(frame.querySelectorAll(':is(.windows-client-frame__right-panel, .social-profile-panel) :is(.windows-dialog-overlay, .store-overlay[data-overlay="premium-card-top-up"]), .order-action-overlay:has(.order-review-dialog)'))
       .filter((element) => element.getBoundingClientRect().width > 0)
       .map((element) => {
         const rect = element.getBoundingClientRect();
         const parent = element.parentNode;
         const next = element.nextSibling;
         const style = element.getAttribute('style');
+        const scrollPositions = [element, ...element.querySelectorAll('*')]
+          .filter((node) => node.scrollTop !== 0 || node.scrollLeft !== 0)
+          .map((node) => ({ node, top: node.scrollTop, left: node.scrollLeft }));
         frame.appendChild(element);
         Object.assign(element.style, {
           position: 'absolute', inset: 'auto',
@@ -675,12 +782,14 @@
           width: `${rect.width}px`, height: `${rect.height}px`,
           boxSizing: 'border-box', zIndex: '1000',
         });
-        return { element, parent, next, style };
+        scrollPositions.forEach(({ node, top, left }) => node.scrollTo({ top, left, behavior: 'auto' }));
+        return { element, parent, next, style, scrollPositions };
       });
-    return () => dialogs.forEach(({ element, parent, next, style }) => {
+    return () => dialogs.forEach(({ element, parent, next, style, scrollPositions }) => {
       parent.insertBefore(element, next);
       if (style === null) element.removeAttribute('style');
       else element.setAttribute('style', style);
+      scrollPositions.forEach(({ node, top, left }) => node.scrollTo({ top, left, behavior: 'auto' }));
     });
   }
 

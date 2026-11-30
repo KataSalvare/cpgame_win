@@ -1,6 +1,7 @@
 import { TableActionLabel } from './TableActionLabel'
 import { GenderAgeBadge } from './GenderAgeBadge'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { DialogPanel } from '@/components/WindowsClient'
 import { ConfirmationDialog } from '@/prototypes/game-companion-client/components/ConfirmationDialog'
 import { AvatarMark } from './AvatarMark'
@@ -53,10 +54,10 @@ export function ExamSubmissionViewDialog({ order, onClose }: { order: ExamOrder;
 }
 
 export function ExamOrderPayButton({ onPay }: { onPay: () => void }) {
-  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [dialogHost, setDialogHost] = useState<Element | null>(null)
   return <>
-    <button type="button" className="client-button client-button--primary" onClick={() => setConfirmOpen(true)}><TableActionLabel action="支付" /></button>
-    {confirmOpen && <ConfirmationDialog overlayId="exam-order-payment-confirm" title="支付订单" message={<>本单将使用<strong>金豆钱包</strong>支付，支付金额<strong>500</strong>金豆</>} cancelLabel="返回" confirmLabel="确认支付" onCancel={() => setConfirmOpen(false)} onConfirm={() => { setConfirmOpen(false); onPay() }} />}
+    <button type="button" className="client-button client-button--primary" onClick={event => setDialogHost(event.currentTarget.closest('.game-companion-client'))}><TableActionLabel action="支付" /></button>
+    {dialogHost && createPortal(<ConfirmationDialog overlayId="exam-order-payment-confirm" title="支付订单" message={<>本单将使用<strong>金豆钱包</strong>支付，支付金额<strong>500</strong>金豆</>} cancelLabel="返回" confirmLabel="确认支付" onCancel={() => setDialogHost(null)} onConfirm={() => { setDialogHost(null); onPay() }} />, dialogHost)}
   </>
 }
 
