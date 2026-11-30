@@ -109,6 +109,10 @@
     const savedWrapperStyle = wrapper?.getAttribute("style");
     if (!container.style.transform.startsWith("scale(")) return () => {};
 
+    const captureStyle = document.createElement("style");
+    captureStyle.textContent = "#preview-container { width: 1920px !important; height: 1080px !important; transform: none !important; transform-origin: top left !important; }";
+    document.head.appendChild(captureStyle);
+
     const scrollAreas = Array.from(
       container.querySelectorAll(".prototype-content-scroll")
     ).map((element) => ({ element, top: element.scrollTop, left: element.scrollLeft }));
@@ -125,6 +129,7 @@
     container.style.transformOrigin = "top left";
 
     return () => {
+      captureStyle.remove();
       if (savedContainerStyle === null) container.removeAttribute("style");
       else container.setAttribute("style", savedContainerStyle);
       if (wrapper) {
@@ -139,6 +144,158 @@
 
   function freezeVisibleLayoutForCapture(container) {
     if (!container) return () => {};
+
+    // Native choice controls are painted by the browser and may be omitted by
+    // Figma's DOM importer. Replace their visible paint only during capture.
+    const radioControls = Array.from(container.querySelectorAll('input[type="radio"], input[type="checkbox"]'))
+      .filter((input) => {
+        const style = window.getComputedStyle(input);
+        const rect = input.getBoundingClientRect();
+        return style.appearance !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+      })
+      .map((input) => {
+        const style = window.getComputedStyle(input);
+        const rect = input.getBoundingClientRect();
+        const marker = document.createElement("span");
+        const accent = style.accentColor === "auto" ? "#374151" : style.accentColor;
+        const checkbox = input.type === "checkbox";
+        Object.assign(marker.style, {
+          display: "inline-flex", flex: "none", boxSizing: "border-box",
+          width: `${rect.width}px`, height: `${rect.height}px`, margin: style.margin,
+          border: `1px solid ${input.checked ? accent : "#767676"}`,
+          borderRadius: checkbox ? "2px" : "50%", background: checkbox && input.checked ? accent : "#fff", alignItems: "center", justifyContent: "center",
+          opacity: input.disabled ? "0.5" : "1",
+        });
+        if (input.checked) {
+          const dot = document.createElement("span");
+          if (checkbox) {
+            dot.textContent = "✓";
+            Object.assign(dot.style, { color: "#fff", font: `bold ${Math.max(9, rect.height - 2)}px Arial`, lineHeight: "1" });
+          } else {
+            Object.assign(dot.style, { display: "block", width: "50%", height: "50%", borderRadius: "50%", background: accent });
+          }
+          marker.appendChild(dot);
+        }
+        const savedStyle = input.getAttribute("style");
+        input.before(marker);
+        input.style.display = "none";
+        return { input, marker, savedStyle };
+      });
+
+    // Select labels and native arrows are also browser-painted. Use the
+    // selected option and a vector arrow while the Figma capture runs.
+    const selectControls = Array.from(container.querySelectorAll("select"))
+      .filter((select) => {
+        const style = window.getComputedStyle(select);
+        const rect = select.getBoundingClientRect();
+        return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0 && !select.multiple && select.size <= 1;
+      })
+      .map((select) => {
+        const style = window.getComputedStyle(select);
+        const rect = select.getBoundingClientRect();
+        const marker = document.createElement("div");
+        Object.assign(marker.style, {
+          display: "flex", boxSizing: "border-box", alignItems: "center", justifyContent: "space-between",
+          width: `${rect.width}px`, height: `${rect.height}px`, margin: style.margin,
+          padding: style.padding, border: style.border, borderRadius: style.borderRadius,
+          background: style.backgroundColor, color: style.color, font: style.font,
+          opacity: style.opacity, overflow: "hidden", gap: "8px",
+        });
+        const text = document.createElement("span");
+        text.textContent = select.selectedOptions[0]?.textContent ?? "";
+        Object.assign(text.style, { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" });
+        const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        arrow.setAttribute("width", "12"); arrow.setAttribute("height", "12"); arrow.setAttribute("viewBox", "0 0 12 12");
+        arrow.style.flex = "none";
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M2.5 4.5 6 8l3.5-3.5"); path.setAttribute("fill", "none");
+        path.setAttribute("stroke", style.color); path.setAttribute("stroke-width", "1.2");
+        arrow.appendChild(path); marker.append(text, arrow);
+        const savedStyle = select.getAttribute("style");
+        select.before(marker);
+        select.style.display = "none";
+        return { select, marker, savedStyle };
+      });
+
+    // Materialize the centered content's computed margins: Figma does not
+    // retain auto margins when it rebuilds the surrounding layout.
+    const centeredPages = Array.from(container.querySelectorAll(".woodpecker-page"))
+      .map((element) => ({ element, style: element.getAttribute("style"), computed: window.getComputedStyle(element) }));
+    centeredPages.forEach(({ element, computed }) => {
+      element.style.marginLeft = computed.marginLeft;
+      element.style.marginRight = computed.marginRight;
+    });
+
+    // The active tab indicator is a pseudo-element, which the importer omits.
+    const tabIndicators = Array.from(container.querySelectorAll(".woodpecker-tabs .theme-category-tabs__tab.is-active"))
+      .flatMap((element) => {
+        const pseudo = window.getComputedStyle(element, "::after");
+        if (pseudo.content === "none" || pseudo.display === "none") return [];
+        const indicator = document.createElement("span");
+        Object.assign(indicator.style, {
+          position: "absolute", left: pseudo.left, right: pseudo.right,
+          bottom: pseudo.bottom, height: pseudo.height,
+          borderRadius: pseudo.borderRadius, background: pseudo.backgroundColor,
+        });
+        element.appendChild(indicator);
+        return [indicator];
+      });
+
+    // The capture importer does not preserve CSS multi-column layout. Freeze
+    // each ticket at its rendered position so both masonry columns survive.
+    const ticketLists = Array.from(container.querySelectorAll(".woodpecker-ticket-list"))
+      .filter((element) => parseInt(window.getComputedStyle(element).columnCount, 10) > 1)
+      .map((element) => ({
+        element,
+        style: element.getAttribute("style"),
+        rect: element.getBoundingClientRect(),
+        children: Array.from(element.children).map((child) => ({
+          element: child,
+          style: child.getAttribute("style"),
+          rect: child.getBoundingClientRect(),
+        })),
+      }));
+    ticketLists.forEach(({ element, rect, children }) => {
+      element.style.position = "relative";
+      element.style.height = `${rect.height}px`;
+      element.style.columnCount = "auto";
+      children.forEach(({ element: child, rect: childRect }) => {
+        child.style.position = "absolute";
+        child.style.left = `${childRect.left - rect.left - element.clientLeft}px`;
+        child.style.top = `${childRect.top - rect.top - element.clientTop}px`;
+        child.style.width = `${childRect.width}px`;
+        child.style.margin = "0";
+      });
+    });
+
+    // Figma imports display: contents as a real container, so its children no
+    // longer participate in the message list's flex alignment. Give message
+    // groups the same column alignment and spacing while capturing.
+    const messageGroups = Array.from(container.querySelectorAll(".chat-message-group"))
+      .filter((element) => window.getComputedStyle(element).display === "contents")
+      .map((element) => ({ element, style: element.getAttribute("style") }));
+    messageGroups.forEach(({ element }) => {
+      const parentStyle = window.getComputedStyle(element.parentElement);
+      element.style.display = "flex";
+      element.style.flexDirection = "column";
+      element.style.width = `${element.parentElement.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight)}px`;
+      element.style.gap = parentStyle.rowGap;
+      element.style.alignItems = element.querySelector(":scope > .social-message.is-self") ? "flex-end" : "flex-start";
+    });
+    const selfMessages = messageGroups.flatMap(({ element }) => {
+      const message = element.querySelector(":scope > .social-message.is-self");
+      if (!message) return [];
+      const groupRect = element.getBoundingClientRect();
+      const messageRect = message.getBoundingClientRect();
+      const saved = { element: message, style: message.getAttribute("style") };
+      element.style.height = `${groupRect.height}px`;
+      element.style.position = "relative";
+      message.style.position = "absolute";
+      message.style.top = `${messageRect.top - groupRect.top}px`;
+      message.style.right = "0";
+      message.style.width = `${messageRect.width}px`;
+      return [saved];
+    });
 
     const scrollAreas = Array.from(container.querySelectorAll("*"))
       .filter((element) => {
@@ -168,6 +325,7 @@
         element,
         style: element.getAttribute("style"),
         rect: element.getBoundingClientRect(),
+        parentWidth: element.parentElement?.getBoundingClientRect().width,
       }));
 
     // Measure each element's normal flow position before changing any scroll
@@ -201,10 +359,22 @@
       element.scrollTo({ left: 0, top: 0, behavior: "auto" });
     });
 
-    // Sticky positioning depends on a live scroll container and is not
-    // represented consistently by Figma. Keep the element in flow, then
-    // offset it to the exact position it occupied in the browser viewport.
+    // Keep the original flow space when a sticky element becomes absolute.
+    // Pin its parent's measured width first: removing a wide sticky child can
+    // otherwise make an auto-sized flex parent shrink around its remaining items.
+    const stickyParents = new Map();
+    stickyElements.filter(({ stuck }) => stuck).forEach(({ element, parentWidth }) => {
+      const parent = element.parentElement;
+      if (!parent || stickyParents.has(parent)) return;
+      stickyParents.set(parent, parent.getAttribute("style"));
+      parent.style.boxSizing = "border-box";
+      parent.style.width = `${parentWidth}px`;
+    });
+    const placeholders = [];
     stickyElements.forEach(({ element, rect, stuck }) => {
+      const computed = window.getComputedStyle(element);
+      const margin = computed.margin;
+      const placeholder = stuck ? document.createElement("div") : null;
       element.style.position = stuck ? "absolute" : "relative";
       element.style.boxSizing = "border-box";
       element.style.width = `${rect.width}px`;
@@ -212,6 +382,11 @@
       element.style.left = "0px";
       element.style.right = "auto";
       element.style.bottom = "auto";
+      if (placeholder) {
+        Object.assign(placeholder.style, { boxSizing: "border-box", width: `${rect.width}px`, height: `${rect.height}px`, margin, flex: "none", opacity: "0" });
+        element.before(placeholder);
+        placeholders.push(placeholder);
+      }
     });
     const flowRects = stickyElements.map(({ element }) => element.getBoundingClientRect());
     stickyElements.forEach(({ element, rect, stuck }, index) => {
@@ -222,7 +397,22 @@
     });
 
     return () => {
+      radioControls.forEach(({ input, marker, savedStyle }) => {
+        marker.remove();
+        if (savedStyle === null) input.removeAttribute("style");
+        else input.setAttribute("style", savedStyle);
+      });
+      selectControls.forEach(({ select, marker, savedStyle }) => {
+        marker.remove();
+        if (savedStyle === null) select.removeAttribute("style");
+        else select.setAttribute("style", savedStyle);
+      });
+      placeholders.forEach((element) => element.remove());
       stickyElements.forEach(({ element, style }) => {
+        if (style === null) element.removeAttribute("style");
+        else element.setAttribute("style", style);
+      });
+      stickyParents.forEach((style, element) => {
         if (style === null) element.removeAttribute("style");
         else element.setAttribute("style", style);
       });
@@ -234,6 +424,27 @@
           else child.setAttribute("style", childStyle);
         });
         element.scrollTo({ left, top, behavior: "auto" });
+      });
+      messageGroups.forEach(({ element, style }) => {
+        if (style === null) element.removeAttribute("style");
+        else element.setAttribute("style", style);
+      });
+      selfMessages.forEach(({ element, style }) => {
+        if (style === null) element.removeAttribute("style");
+        else element.setAttribute("style", style);
+      });
+      ticketLists.forEach(({ element, style, children }) => {
+        if (style === null) element.removeAttribute("style");
+        else element.setAttribute("style", style);
+        children.forEach(({ element: child, style: childStyle }) => {
+          if (childStyle === null) child.removeAttribute("style");
+          else child.setAttribute("style", childStyle);
+        });
+      });
+      tabIndicators.forEach((element) => element.remove());
+      centeredPages.forEach(({ element, style }) => {
+        if (style === null) element.removeAttribute("style");
+        else element.setAttribute("style", style);
       });
     };
   }

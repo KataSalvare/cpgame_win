@@ -1703,7 +1703,6 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .premium-card-transaction small { color: var(--client-muted); font-size: 12px; }
 .premium-card-transaction > strong { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .premium-card-detail-page .account-empty-inline { min-height: 120px; padding: 16px; }
-.game-companion-drawer [data-overlay="club-group-application"] { position: fixed; z-index: 50; inset: 0; background: rgba(17, 24, 39, .42); }
 .companion-detail-page--panel .companion-profile-card { grid-template-columns: 52px minmax(0, 1fr) 30px; gap: 10px; padding: 14px; }
 .companion-detail-page--panel .companion-profile-card > .client-avatar { width: 52px; height: 52px; }
 .companion-detail-page--panel .companion-profile-card__more > .client-icon-button { width: 28px; height: 28px; }
@@ -2370,6 +2369,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .woodpecker-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 .woodpecker-search input, .woodpecker-form__field input, .woodpecker-form__field select, .woodpecker-form__field textarea { width: 100%; min-width: 0; border: 1px solid var(--client-border); border-radius: 6px; background: var(--client-surface); color: var(--client-text); font: inherit; }
 .woodpecker-search input, .woodpecker-form__field input, .woodpecker-form__field select { min-height: 40px; padding: 0 12px; }
+.game-companion-client .woodpecker-search > .client-button { height: 40px; min-height: 40px; }
 .woodpecker-user-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .woodpecker-user-search > button { display: inline-flex; align-items: center; gap: 6px; }
 .woodpecker-user-result { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--client-text); }
