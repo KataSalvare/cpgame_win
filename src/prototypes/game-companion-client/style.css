@@ -1333,7 +1333,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .checkout-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, .8fr); align-items: start; gap: 16px; }
 .checkout-service-card, .checkout-summary-card { padding: 22px; }
 .checkout-service-card { display: grid; grid-template-columns: minmax(0, 1fr) 180px; column-gap: 20px; }
-.checkout-service-card > .client-section-heading, .checkout-companion-list, .checkout-order-parameters, .checkout-tip-error, .checkout-remark { grid-column: 1 / -1; }
+.checkout-service-card > .client-section-heading, .checkout-companion-list, .checkout-order-parameters, .checkout-remark { grid-column: 1 / -1; }
 .checkout-service-card .client-section-heading { align-items: center; }
 .checkout-service-card .client-section-heading h2, .checkout-summary-card h2 { margin: 3px 0 0; font-size: 17px; font-weight: 600; }
 .checkout-companion-list { display: grid; gap: 8px; margin-top: 18px; }
@@ -1450,7 +1450,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .checkout-duration__controls input, .checkout-tip input { appearance: textfield; -moz-appearance: textfield; }
 .checkout-duration__controls input::-webkit-inner-spin-button, .checkout-duration__controls input::-webkit-outer-spin-button, .checkout-tip input::-webkit-inner-spin-button, .checkout-tip input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .checkout-tip > div:focus-within { border-color: var(--prototype-text-subtle, #9ca3af); outline: 2px solid var(--prototype-border, #e5e7eb); }
-.checkout-tip-error { margin: 0; color: var(--prototype-text-secondary, #4b5563); font-size: 12px; }
+.checkout-tip-error { margin: 0; color: #dc2626; font-size: 12px; }
 .checkout-payment-options { display: grid; gap: 7px; margin: 0 0 14px; border: 0; border-bottom: 1px solid var(--client-border); padding: 0 0 14px; }
 .checkout-payment-options legend { margin-bottom: 8px; padding: 0; }
 .checkout-payment-option { display: flex; min-height: 44px; align-items: center; gap: 9px; border: 1px solid var(--client-border); border-radius: 6px; padding: 7px 10px; cursor: pointer; }
