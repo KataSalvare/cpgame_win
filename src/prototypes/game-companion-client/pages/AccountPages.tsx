@@ -252,7 +252,7 @@ type OrdersPageProps = StateProps & {
   onRenewOrder: (orderId: string, quantity: number) => boolean
   onOpenRecharge: () => void
   onOpenSupport: () => void
-  onSaveReview: (orderId: string, review: NonNullable<ClientOrder['review']>) => void
+  onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void
   workbench: WorkbenchLogic
   examCandidateOrders: ExamOrder[]
   examProctorOrders: ExamOrder[]
@@ -358,7 +358,6 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
   const [tipInput, setTipInput] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('wallet')
   const [servicePickerOpen, setServicePickerOpen] = useState(false)
-  const [serviceSearchQuery, setServiceSearchQuery] = useState('')
   const [selectedGameId, setSelectedGameId] = useState('')
   const [selectedPlayName, setSelectedPlayName] = useState('')
   const [selectedLevelName, setSelectedLevelName] = useState('')
@@ -408,20 +407,9 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
       }),
     }
   })
-  const servicePaths = serviceTree.flatMap((gameNode) => gameNode.plays.flatMap((playNode) => playNode.levels.flatMap((levelNode) => levelNode.services.map((serviceItem) => ({
-    gameNode,
-    playNode,
-    levelNode,
-    serviceItem,
-    label: `${gameNode.gameName} · ${playNode.playName} · ${levelNode.levelName} · ${serviceItem.price} 金豆 / ${serviceItem.unit}`,
-  })))))
-  const normalizedServiceQuery = serviceSearchQuery.trim().toLocaleLowerCase()
-  const filteredServicePaths = normalizedServiceQuery ? servicePaths.filter((path) => path.label.toLocaleLowerCase().includes(normalizedServiceQuery)) : []
   const serviceOnlyOptions = orderableServices.filter((item) => item.gameId === service.gameId && item.playName === service.playName && item.levelName === service.levelName)
-  const filteredServiceOptions = serviceOnlyOptions.filter((item) => `${item.unit}服务 ${item.price} 金豆 / ${item.unit}`.toLocaleLowerCase().includes(normalizedServiceQuery))
   const openServicePicker = () => {
     if (orderSelectionMode === 'locked') return
-    setServiceSearchQuery('')
     setSelectedGameId('')
     setSelectedPlayName('')
     setSelectedLevelName('')
@@ -449,23 +437,17 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
           <button type="button" className="checkout-service-picker__trigger" disabled={orderSelectionMode === 'locked'} aria-expanded={servicePickerOpen} onClick={() => servicePickerOpen ? setServicePickerOpen(false) : openServicePicker()}><span><strong>{games.find((game) => game.id === service.gameId)?.name} · {service.playName} · {service.levelName}{orderSelectionMode === 'locked' ? ` · ${service.unit}服务` : ''}</strong></span>{orderSelectionMode === 'locked' ? <span className="checkout-service-picker__locked">已锁定</span> : <ChevronDown size={16} />}</button>
           {servicePickerOpen && <div className="checkout-service-picker__panel" role="dialog" aria-label="选择服务">
             {orderSelectionMode === 'service' ? <>
-              <label className="checkout-cascader-search"><Search size={14} /><input type="search" value={serviceSearchQuery} onChange={(event) => setServiceSearchQuery(event.target.value)} placeholder="搜索服务" aria-label="搜索具体服务" />{serviceSearchQuery && <button type="button" aria-label="清除搜索" onClick={() => setServiceSearchQuery('')}><X size={14} /></button>}</label>
               <div className="checkout-cascader-results" role="listbox" aria-label="可选的具体服务">
-                {(normalizedServiceQuery ? filteredServiceOptions : serviceOnlyOptions).map((item) => <button type="button" role="option" aria-selected={item.id === service.id} key={item.id} className="checkout-cascader-result" onClick={() => selectService(item.id)}><span>{item.unit}服务 · {item.price.toLocaleString()} 金豆 / {item.unit}</span></button>)}
+                {serviceOnlyOptions.map((item) => <button type="button" role="option" aria-selected={item.id === service.id} key={item.id} className={`checkout-cascader-result${item.id === service.id ? ' is-selected' : ''}`} onClick={() => selectService(item.id)}><span>{item.unit}服务</span><strong>{item.price.toLocaleString()} 金豆 / {item.unit}</strong></button>)}
                 {serviceOnlyOptions.length === 0 && <p className="checkout-cascader-empty">没有其他可选服务</p>}
-                {normalizedServiceQuery && filteredServiceOptions.length === 0 && serviceOnlyOptions.length > 0 && <p className="checkout-cascader-empty">没有匹配的服务</p>}
               </div>
             </> : <>
-            <label className="checkout-cascader-search"><Search size={14} /><input type="search" value={serviceSearchQuery} onChange={(event) => setServiceSearchQuery(event.target.value)} placeholder="搜索游戏、玩法、等级或服务" aria-label="搜索游戏、玩法、等级或服务" />{serviceSearchQuery && <button type="button" aria-label="清除搜索" onClick={() => setServiceSearchQuery('')}><X size={14} /></button>}</label>
-            {normalizedServiceQuery ? <div className="checkout-cascader-results" role="listbox" aria-label="匹配的服务路径">
-              {filteredServicePaths.map((path) => <button type="button" role="option" key={path.serviceItem.id} className="checkout-cascader-result" onClick={() => selectService(path.serviceItem.id)}><span>{path.label}</span></button>)}
-              {!filteredServicePaths.length && <p className="checkout-cascader-empty">没有匹配的服务</p>}
-            </div> : <div className="checkout-cascader" aria-label="按游戏、玩法、等级和服务选择">
+            <div className="checkout-cascader" aria-label="按游戏、玩法、等级和服务选择">
               <div className="checkout-cascader__column" role="listbox" aria-label="游戏">{serviceTree.map((gameNode) => <button type="button" role="option" aria-selected={selectedGameId === gameNode.gameId} key={gameNode.gameId} className={`checkout-cascader__option${selectedGameId === gameNode.gameId ? ' is-selected' : ''}`} onClick={() => { setSelectedGameId(gameNode.gameId); setSelectedPlayName(''); setSelectedLevelName('') }}><span>{gameNode.gameName}</span><ChevronRight size={14} /></button>)}</div>
               <div className="checkout-cascader__column" role="listbox" aria-label="玩法">{selectedGame?.plays.map((playNode) => <button type="button" role="option" aria-selected={selectedPlayName === playNode.playName} key={playNode.playName} className={`checkout-cascader__option${selectedPlayName === playNode.playName ? ' is-selected' : ''}`} onClick={() => { setSelectedPlayName(playNode.playName); setSelectedLevelName('') }}><span>{playNode.playName}</span><ChevronRight size={14} /></button>)}</div>
               <div className="checkout-cascader__column" role="listbox" aria-label="等级">{selectedPlay?.levels.map((levelNode) => <button type="button" role="option" aria-selected={selectedLevelName === levelNode.levelName} key={levelNode.levelName} className={`checkout-cascader__option${selectedLevelName === levelNode.levelName ? ' is-selected' : ''}`} onClick={() => setSelectedLevelName(levelNode.levelName)}><span>{levelNode.levelName}</span><ChevronRight size={14} /></button>)}</div>
-              <div className="checkout-cascader__column" role="listbox" aria-label="服务">{selectedLevel?.services.map((item) => <button type="button" role="option" key={item.id} className="checkout-cascader__option checkout-cascader__option--service" onClick={() => selectService(item.id)}><span>服务 · {item.price} 金豆 / {item.unit}</span></button>)}</div>
-            </div>}
+              <div className="checkout-cascader__column" role="listbox" aria-label="服务">{selectedLevel?.services.map((item) => <button type="button" role="option" aria-selected={item.id === service.id} key={item.id} className={`checkout-cascader__option checkout-cascader__option--service${item.id === service.id ? ' is-selected' : ''}`} onClick={() => selectService(item.id)}><span>服务</span><strong>{item.price.toLocaleString()} 金豆 / {item.unit}</strong></button>)}</div>
+            </div>
             </>}
           </div>}
         </div></div>
@@ -512,7 +494,7 @@ function TransactionList({ entries }: { entries: readonly WalletTransaction[] })
   </article>)}</div>
 }
 
-function OrderCard({ order, selected, diamondBalance, onSelect, onReorder, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenRecharge, onOpenSupport, onSaveReview }: { order: ClientOrder; selected: boolean; diamondBalance: number; onSelect: () => void; onReorder: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onOpenRecharge: () => void; onOpenSupport: () => void; onSaveReview: (orderId: string, review: NonNullable<ClientOrder['review']>) => void }) {
+function OrderCard({ order, selected, diamondBalance, onSelect, onReorder, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenRecharge, onOpenSupport, onSaveReview }: { order: ClientOrder; selected: boolean; diamondBalance: number; onSelect: () => void; onReorder: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onOpenRecharge: () => void; onOpenSupport: () => void; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
   const [activeAction, setActiveAction] = useState<string | null>(null)
   const displayedStatus = order.earlyEndPending ? '待陪玩确认' : order.status === '待用户确认' ? '待确认' : order.status
   const quickActions = order.earlyEndPending ? []
@@ -613,7 +595,7 @@ function useOrderDialogFocus(onClose: () => void) {
   return dialogRef
 }
 
-function OrderActionDialog({ order, action, clubName, diamondBalance, onClose, onOpenRecharge, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onSaveReview }: { order: ClientOrder; action: string; clubName: string; diamondBalance: number; onClose: () => void; onOpenRecharge: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onSaveReview: (orderId: string, review: NonNullable<ClientOrder['review']>) => void }) {
+function OrderActionDialog({ order, action, clubName, diamondBalance, onClose, onOpenRecharge, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onSaveReview }: { order: ClientOrder; action: string; clubName: string; diamondBalance: number; onClose: () => void; onOpenRecharge: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
   if (action === '评价' || action === '查看评价') return <OrderReviewDialog order={order} clubName={clubName} onClose={onClose} onSaveReview={onSaveReview} />
   if (action === '续单') return <OrderRenewDialog order={order} diamondBalance={diamondBalance} onClose={onClose} onOpenRecharge={onOpenRecharge} onRenewOrder={onRenewOrder} />
   if (action === '支付') return <OrderPaymentConfirmationDialog order={order} onClose={onClose} onPayPendingOrder={onPayPendingOrder} />
@@ -680,7 +662,7 @@ function OrderRenewDialog({ order, diamondBalance, onClose, onOpenRecharge, onRe
 
 type ReviewTarget = 'companion' | 'club'
 type ReviewImage = { id: string; url: string }
-type ReviewDraft = { rating: number; content: string; images: ReviewImage[]; submitted: boolean }
+type ReviewDraft = { rating: number; content: string; images: ReviewImage[]; submitted: boolean; deleted?: boolean }
 const emptyReviewDraft = (): ReviewDraft => ({ rating: 5, content: '', images: [], submitted: false })
 
 function formatServedClock(minutes = 0) {
@@ -689,11 +671,12 @@ function formatServedClock(minutes = 0) {
   return [hours, remainingMinutes, 0].map((value) => String(value).padStart(2, '0')).join(':')
 }
 
-function OrderReviewDialog({ order, clubName, onClose, onSaveReview }: { order: ClientOrder; clubName: string; onClose: () => void; onSaveReview: (orderId: string, review: NonNullable<ClientOrder['review']>) => void }) {
+function OrderReviewDialog({ order, clubName, onClose, onSaveReview }: { order: ClientOrder; clubName: string; onClose: () => void; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
   const dialogRef = useOrderDialogFocus(onClose)
   const [drafts, setDrafts] = useState<Record<ReviewTarget, ReviewDraft>>(order.review ? { companion: order.review.companion, club: order.review.club } : { companion: emptyReviewDraft(), club: emptyReviewDraft() })
   const [clubRatings, setClubRatings] = useState(order.review?.clubRatings ?? { attitude: order.review?.club.rating ?? 5, experience: order.review?.club.rating ?? 5, efficiency: order.review?.club.rating ?? 5 })
   const [anonymous, setAnonymous] = useState(order.review?.anonymous ?? false)
+  const [confirmDelete, setConfirmDelete] = useState<ReviewTarget | null>(null)
   const companion = companions.find((item) => item.id === order.companionId)
   const club = clubs.find((item) => item.id === companion?.clubId)
 
@@ -727,14 +710,14 @@ function OrderReviewDialog({ order, clubName, onClose, onSaveReview }: { order: 
 
   const renderReviewImages = (target: ReviewTarget) => <div className="order-review-images"><span>评价图片</span><div className="order-review-image-list">{drafts[target].images.map((image, index) => <div className="order-review-image" key={image.id}><img src={image.url} alt={`待提交图片 ${index + 1}`} /><button type="button" aria-label={`移除图片 ${index + 1}`} onClick={() => removeImage(target, image)} hidden={submitted}><X size={14} /></button></div>)}{!submitted && <label className="order-review-upload"><input type="file" accept="image/*" multiple aria-label={`选择${reviewTargets.find((item) => item.id === target)?.label}评价图片`} onChange={(event) => addImages(target, event)} /><ImagePlus size={20} /><span>添加图片</span></label>}</div></div>
 
-  return <div className="order-action-overlay" data-overlay="order-review" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
+  return <><div className="order-action-overlay" data-overlay="order-review" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <section ref={dialogRef} className="order-action-dialog order-review-dialog" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="order-review-title">
       <header><h2 id="order-review-title">服务评价</h2><button type="button" className="order-action-dialog__close" aria-label="关闭服务评价" onClick={onClose}><X size={17} /></button></header>
       <div className="order-review-form">
         {reviewTargets.map(({ id, label, name, initials, identityId }) => {
           const draft = drafts[id]
           return <section className="order-review-section" key={id} aria-label={`${label}评价`}>
-            <div className="order-review-subject" data-review-companion-id={id === 'companion' ? order.companionId : undefined} data-review-club-id={id === 'club' ? club?.id : undefined}><AvatarMark initials={initials} size="md" /><div><strong>{id === 'companion' ? <UserNameWithLevel name={name} identityId={identityId} /> : name}</strong>{id === 'companion' && companion && <GenderAgeBadge gender={companion.gender} age={companion.age} />}</div></div>
+            <div className="order-review-subject" data-review-companion-id={id === 'companion' ? order.companionId : undefined} data-review-club-id={id === 'club' ? club?.id : undefined}><AvatarMark initials={initials} size="md" /><div><strong>{id === 'companion' ? <UserNameWithLevel name={name} identityId={identityId} /> : name}</strong>{id === 'companion' && companion && <GenderAgeBadge gender={companion.gender} age={companion.age} />}</div>{submitted && <button type="button" className="order-review-delete" disabled={draft.deleted} aria-label={`${label}评价${draft.deleted ? '已删除' : '删除'}`} onClick={() => setConfirmDelete(id)}>{draft.deleted ? '已删除' : '删除评价'}</button>}</div>
             {id === 'companion' ? <fieldset className="order-review-rating" aria-required="true"><legend>陪玩评分</legend><div>{[1, 2, 3, 4, 5].map((score) => <button type="button" key={score} aria-label={`陪玩${score}分`} aria-pressed={draft.rating === score} className={draft.rating >= score ? 'is-selected' : ''} disabled={submitted} onClick={() => updateDraft(id, { rating: score })}><Star size={22} fill={draft.rating >= score ? 'currentColor' : 'none'} /></button>)}</div><span>{draft.rating} 分</span></fieldset> : (Object.entries({ attitude: '服务态度', experience: '游戏体验', efficiency: '接单效率' }) as [keyof typeof clubRatings, string][]).map(([key, dimension]) => <fieldset className="order-review-rating order-review-rating--dimension" aria-required="true" key={key}><legend>{dimension}</legend><span className="order-review-rating__label" aria-hidden="true">{dimension}</span><div>{[1, 2, 3, 4, 5].map((score) => <button type="button" key={score} aria-label={`${dimension}${score}分`} aria-pressed={clubRatings[key] === score} className={clubRatings[key] >= score ? 'is-selected' : ''} disabled={submitted} onClick={() => setClubRatings(current => ({ ...current, [key]: score }))}><Star size={22} fill={clubRatings[key] >= score ? 'currentColor' : 'none'} /></button>)}</div><span>{clubRatings[key]} 分</span></fieldset>)}
             <label className="order-review-content"><span>{label}评价内容</span><span className="order-review-textarea-wrap"><textarea readOnly={submitted} maxLength={100} value={draft.content} onChange={(event) => updateDraft(id, { content: event.target.value })} placeholder={`分享你对${label}服务的感受`} rows={3} /><small aria-live="polite">{Array.from(draft.content).length}/100</small></span></label>
             {renderReviewImages(id)}
@@ -742,12 +725,12 @@ function OrderReviewDialog({ order, clubName, onClose, onSaveReview }: { order: 
         })}
         <label className="order-review-anonymous"><span><strong>匿名评价</strong><small>开启后将隐藏你的昵称和头像</small></span><input type="checkbox" role="switch" checked={anonymous} disabled={submitted} onChange={event => setAnonymous(event.target.checked)} /></label>
       </div>
-      <footer>{submitted ? <button type="button" className="client-button client-button--primary" onClick={onClose}>完成</button> : <button type="button" className="client-button client-button--primary" disabled={!canSubmit} onClick={() => { const review = { companion: { ...drafts.companion, submitted: true }, club: { ...drafts.club, rating: (clubRatings.attitude + clubRatings.experience + clubRatings.efficiency) / 3, submitted: true }, clubRatings, anonymous }; onSaveReview(order.id, review); setDrafts({ companion: review.companion, club: review.club }) }}>提交</button>}</footer>
+      <footer>{submitted ? <button type="button" className="client-button client-button--primary" onClick={onClose}>完成</button> : <button type="button" className="client-button client-button--primary" disabled={!canSubmit} onClick={() => { const review = { companion: { ...drafts.companion, submitted: true }, club: { ...drafts.club, rating: (clubRatings.attitude + clubRatings.experience + clubRatings.efficiency) / 3, submitted: true }, clubRatings, anonymous }; onSaveReview(order.id, review); onClose() }}>提交</button>}</footer>
     </section>
-  </div>
+  </div>{confirmDelete && <ConfirmationDialog overlayId="order-review-delete-confirm" title="删除评价" message={`确认删除${confirmDelete === 'companion' ? '陪玩' : '俱乐部'}评价吗？`} confirmLabel="确认删除" onCancel={() => setConfirmDelete(null)} onConfirm={() => { if (order.review) { const review = { ...order.review, [confirmDelete]: { ...order.review[confirmDelete], deleted: true } }; onSaveReview(order.id, review); setDrafts(current => ({ ...current, [confirmDelete]: review[confirmDelete] })) } setConfirmDelete(null) }} />}</>
 }
 
-export function OrderDetailPanel({ order, companion, diamondBalance, onContact, onReorder, onOpenRecharge, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenSupport, onSaveReview }: { order: ClientOrder; companion: Companion | undefined; diamondBalance: number; onContact: () => void; onReorder: () => void; onOpenRecharge: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onOpenSupport: () => void; onSaveReview: (orderId: string, review: NonNullable<ClientOrder['review']>) => void }) {
+export function OrderDetailPanel({ order, companion, diamondBalance, onContact, onReorder, onOpenRecharge, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenSupport, onSaveReview }: { order: ClientOrder; companion: Companion | undefined; diamondBalance: number; onContact: () => void; onReorder: () => void; onOpenRecharge: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onOpenSupport: () => void; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
   const [activeAction, setActiveAction] = useState<string | null>(null)
   const game = games.find((item) => item.name === order.gameName)
   const countdownDuration = order.status === '待支付' ? 5 * 60 : order.status === '待用户确认' ? 24 * 60 * 60 : null

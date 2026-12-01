@@ -8,7 +8,7 @@
 .select-guide .select-guide__menu { position: static; margin-top: 6px; }
 .select-guide .select-guide__match { width: 100%; }
 .select-guide .select-guide__cascade { position: static; }
-.select-guide .select-guide__checkout { position: static; width: 680px; min-width: 680px; }
+.select-guide .select-guide__checkout { position: static; width: 520px; min-width: 520px; }
 .select-guide .select-guide__surface.game-companion-client { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto; }
 .select-guide .select-guide__match.match-panel { position: relative; inset: auto; width: 100%; max-width: none; height: auto; max-height: none; padding: 0; overflow: visible; background: transparent; box-shadow: none; }
 .select-guide__image-list { display: flex; flex-wrap: wrap; gap: 8px; }

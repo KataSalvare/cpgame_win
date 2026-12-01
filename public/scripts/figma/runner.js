@@ -811,7 +811,7 @@
     const frame = container?.querySelector('.windows-client-frame');
     if (!frame) return () => {};
     const frameRect = frame.getBoundingClientRect();
-    const dialogs = Array.from(frame.querySelectorAll(':is(.windows-client-frame__right-panel, .social-profile-panel) :is(.windows-dialog-overlay, .store-overlay[data-overlay="premium-card-top-up"]), .order-action-overlay:has(.order-review-dialog)'))
+    const dialogs = Array.from(frame.querySelectorAll(':is(.windows-client-frame__right-panel, .social-profile-panel) :is(.windows-dialog-overlay, .store-overlay[data-overlay="premium-card-top-up"]), .order-action-overlay:has(.order-review-dialog), .client-confirmation > [data-overlay="order-review-delete-confirm"]'))
       .filter((element) => element.getBoundingClientRect().width > 0)
       .map((element) => {
         const rect = element.getBoundingClientRect();

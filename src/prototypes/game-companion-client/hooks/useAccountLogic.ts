@@ -31,8 +31,8 @@ export function useAccountLogic() {
   const availableBeanBalance = beanBalance - initialPendingBeanSettlementBalance
   const [orders, setOrders] = useState(() => {
     try {
-      const reviews = JSON.parse(window.sessionStorage.getItem(orderReviewsSessionKey) ?? '{}') as Record<string, ClientOrder['review']>
-      return initialOrders.map(order => reviews[order.id] ? { ...order, review: reviews[order.id] } : order)
+      const reviews = JSON.parse(window.sessionStorage.getItem(orderReviewsSessionKey) ?? '{}') as Record<string, ClientOrder['review'] | null>
+      return initialOrders.map(order => Object.hasOwn(reviews, order.id) ? { ...order, review: reviews[order.id] ?? undefined } : order)
     } catch { return initialOrders }
   })
   const [diamondTransactions, setDiamondTransactions] = useState<WalletTransaction[]>(walletEntries.diamonds)
@@ -197,10 +197,10 @@ export function useAccountLogic() {
     renewOrder,
     purchasePremiumCard,
     rechargePremiumCard,
-    saveOrderReview: (orderId: string, review: NonNullable<ClientOrder['review']>) => {
-      setOrders(current => current.map(order => order.id === orderId ? { ...order, review } : order))
+    saveOrderReview: (orderId: string, review: ClientOrder['review'] | null) => {
+      setOrders(current => current.map(order => order.id === orderId ? { ...order, review: review ?? undefined } : order))
       try {
-        const reviews = JSON.parse(window.sessionStorage.getItem(orderReviewsSessionKey) ?? '{}') as Record<string, ClientOrder['review']>
+        const reviews = JSON.parse(window.sessionStorage.getItem(orderReviewsSessionKey) ?? '{}') as Record<string, ClientOrder['review'] | null>
         window.sessionStorage.setItem(orderReviewsSessionKey, JSON.stringify({ ...reviews, [orderId]: review }))
       } catch { /* 当前页面内仍可查看评价 */ }
     },

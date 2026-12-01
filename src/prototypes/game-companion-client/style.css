@@ -1378,7 +1378,8 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .checkout-cascader__option:hover:not(:disabled), .checkout-cascader__option.is-selected, .checkout-cascader-result:hover:not(:disabled), .checkout-cascader-result.is-selected { background: var(--prototype-surface-muted, #f3f4f6); }
 .checkout-cascader__option svg { flex: 0 0 auto; color: var(--client-muted); }
 .checkout-cascader__option:disabled, .checkout-cascader-result:disabled { color: var(--prototype-text-subtle, #9ca3af); cursor: not-allowed; }
-.checkout-cascader__option--service { align-items: flex-start; flex-direction: column; }
+.checkout-cascader__option--service { align-items: center; }
+.checkout-cascader__option--service > strong, .checkout-cascader-result > strong { flex: 0 0 auto; color: var(--prototype-danger, #c9362b); font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; }
 .checkout-cascader__option small, .checkout-cascader-result small { color: var(--client-muted); font-size: 12px; }
 .checkout-cascader-results { align-content: start; padding: 6px; }
 .checkout-cascader-result { min-height: 38px; }
@@ -2418,16 +2419,16 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .woodpecker-attachment .woodpecker-attachment__preview { flex: 0 0 auto; }
 
 .image-lightbox-host { display: contents; }
-.image-lightbox { position: fixed; inset: 15% auto auto 15%; z-index: 100; display: grid; width: 70%; height: 70%; place-items: center; border-radius: 8px; background: rgb(17 19 22 / 68%); }
-.image-lightbox__content { box-sizing: border-box; display: grid; width: 100%; height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; align-content: center; gap: 12px; padding: 60px 24px 18px; }
-.image-lightbox__stage { display: grid; min-height: 0; place-items: center; overflow: hidden; border-radius: 6px; background: rgb(255 255 255 / 8%); }
+.image-lightbox { position: fixed; inset: 0; z-index: 11000; display: grid; width: 100%; height: 100%; place-items: center; background: rgb(10 12 18 / 94%); }
+.image-lightbox__content { box-sizing: border-box; display: grid; width: 100%; height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; align-content: center; gap: 18px; padding: 76px 64px 28px; }
+.image-lightbox__stage { display: grid; min-height: 0; place-items: center; overflow: hidden; }
 .image-lightbox__stage img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
-.image-lightbox__thumbnails { display: flex; min-height: 58px; justify-content: center; gap: 8px; overflow-x: auto; padding: 2px 0; }
-.image-lightbox__thumbnails button { display: grid; width: 56px; height: 48px; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid rgb(255 255 255 / 48%); border-radius: 5px; padding: 2px; background: rgb(255 255 255 / 14%); cursor: pointer; }
+.image-lightbox__thumbnails { display: flex; min-height: 58px; justify-content: center; gap: 10px; overflow-x: auto; border-radius: 14px; padding: 8px 12px; background: rgb(255 255 255 / 10%); }
+.image-lightbox__thumbnails button { display: grid; width: 64px; height: 48px; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid rgb(255 255 255 / 42%); border-radius: 8px; padding: 2px; background: rgb(255 255 255 / 14%); cursor: pointer; }
 .image-lightbox__thumbnails button.is-selected { border: 2px solid #fff; padding: 1px; }
 .image-lightbox__thumbnails button:focus-visible, .image-lightbox__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .image-lightbox__thumbnails img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.image-lightbox__close { position: absolute; top: 14px; right: 14px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgb(255 255 255 / 40%); border-radius: 50%; background: rgb(0 0 0 / 24%); color: #fff; cursor: pointer; }
+.image-lightbox__close { position: absolute; top: 24px; right: 28px; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgb(255 255 255 / 42%); border-radius: 50%; background: rgb(255 255 255 / 12%); color: #fff; cursor: pointer; }
 .review-item__image-button { display: block; width: 96px; height: 64px; overflow: hidden; border: 0; border-radius: 5px; padding: 0; background: transparent; cursor: zoom-in; }
 .review-item__image-button img { width: 100%; height: 100%; object-fit: cover; }
 .personal-life-photo-stage { width: 100%; border: 0; padding: 0; cursor: zoom-in; }
@@ -2736,3 +2737,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .game-companion-client .wallet-recharge-dialog.is-completed.transaction-result-dialog .checkout-success-card { padding:0; }
 .game-companion-client .wallet-recharge-dialog.is-completed.transaction-result-dialog .checkout-success-card h1 { margin-top:0; }
 .game-companion-client .wallet-recharge-dialog.is-completed.transaction-result-dialog .checkout-success-card__actions { margin-top:20px; }
+
+.order-review-delete { margin-left: auto; border: 0; padding: 4px; background: transparent; color: var(--client-muted); cursor: pointer; }
+.order-review-delete:focus-visible { outline: 2px solid var(--prototype-border-strong, #9ca3af); outline-offset: 2px; }
+.order-review-delete:disabled { color: #d83b3b; cursor: default; opacity: 1; }

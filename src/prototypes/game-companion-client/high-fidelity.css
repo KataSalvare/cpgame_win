@@ -545,9 +545,17 @@
 [data-prototype-palette="high-fidelity"] :is(.wallet-ledger-panel, .coupon-page-card, .premium-card-detail-transactions) .wallet-ledger-category-tabs { margin-bottom: 10px; }
 [data-prototype-palette="high-fidelity"] :is(.wallet-ledger-panel, .coupon-page-card, .premium-card-detail-transactions) .wallet-ledger-category-tabs .theme-category-tabs__tab { flex: 1 0 auto; min-height: 38px; padding: 0 10px; font-size: 14px; }
 [data-prototype-palette="high-fidelity"] .game-companion-drawer :is(.coupon-page-card, .premium-card-detail-transactions) { padding: 0; border: 0; background: transparent; box-shadow: none; }
-[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon { border: 0; border-radius: 14px; background: #fff; padding: 16px; }
-[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--available .wallet-coupon__value { color: #b88500; }
-[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive { background: #e9eaf0; color: #868d9a; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon { --wallet-coupon-value-width: 64px; position: relative; overflow: hidden; border: 0; border-radius: 14px; padding: 16px; background: #fff; box-shadow: 0 3px 12px rgb(40 45 60 / 7%); }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__separator { position: absolute; z-index: 1; top: 9px; bottom: 9px; left: calc(16px + var(--wallet-coupon-value-width)); display: block; border-left: 2px dashed rgb(201 54 43 / 38%); pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__notch { position: absolute; z-index: 1; left: calc(16px + var(--wallet-coupon-value-width) - 8px); display: block; width: 16px; height: 16px; border-radius: 50%; background: #f0f1f7; pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__notch--top { top: -8px; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__notch--bottom { bottom: -8px; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__value,
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__detail { position: relative; z-index: 2; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__value { border-right: 0; color: #c9362b; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__status { position: relative; z-index: 1; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive { background: #f1f1f4; color: #868d9a; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive .wallet-coupon__separator { border-left-color: rgb(134 141 154 / 36%); }
 [data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive .wallet-coupon__value,
 [data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive .wallet-coupon__detail span,
 [data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive .wallet-coupon__detail small,
@@ -874,7 +882,9 @@
 [data-prototype-palette="high-fidelity"] .global-search-result--club[data-club-id="club-001"] > .client-avatar > * { visibility: hidden; }
 [data-prototype-palette="high-fidelity"] .gift-panel:not(.gift-panel--confirming) { border: 0; }
 [data-prototype-palette="high-fidelity"] .gift-panel__header { background: linear-gradient(115deg, #ffd0c0, #ffeab6 55%, #fff1a5); }
-[data-prototype-palette="high-fidelity"] .image-lightbox { border-radius: 22px; box-shadow: 0 20px 60px rgb(33 27 14 / 22%); }
+[data-prototype-palette="high-fidelity"] .image-lightbox__thumbnails { background: rgb(255 255 255 / 9%); }
+[data-prototype-palette="high-fidelity"] .image-lightbox__thumbnails button.is-selected { border-color: #ffd60a; box-shadow: 0 0 0 1px #ffd60a; }
+[data-prototype-palette="high-fidelity"] .image-lightbox__close:hover { background: rgb(255 255 255 / 22%); }
 
 /* Custom order and wallet dialogs use the same edge-to-edge header and actions. */
 [data-prototype-palette="high-fidelity"] :is(.bean-exchange-dialog, .bean-withdraw-dialog, .workbench-service-application-dialog) > header {
@@ -1579,7 +1589,7 @@
 }
 [data-prototype-palette="high-fidelity"] .game-companion-client .match-panel :is(.game-choice, .home-game-popover__option, .match-club-strip__option, .match-club-option, .match-choice, .match-service-cascade__option):focus-visible { outline: 2px solid #795c00; outline-offset: 2px; }
 
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.workbench-service-cascade button.is-selected, .voice-destination-cascade .checkout-cascader__option.is-selected, .companion-onboarding .assessment-cascader .checkout-cascader__option.is-selected, .checkout-order-page .checkout-cascader__option.is-selected) {
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.workbench-service-cascade button.is-selected, .voice-destination-cascade .checkout-cascader__option.is-selected, .companion-onboarding .assessment-cascader .checkout-cascader__option.is-selected, .checkout-order-page .checkout-cascader__option.is-selected, .checkout-order-page .checkout-cascader-result.is-selected) {
   background: linear-gradient(155deg, rgb(255 250 219 / 96%) 0%, rgb(255 231 135 / 88%) 52%, rgb(255 214 65 / 76%) 100%);
   color: #332800;
   box-shadow: inset 0 0 0 1px #e6b800, inset 0 2px 2px rgb(255 255 255 / 90%), inset 0 -2px 4px rgb(166 122 0 / 10%), 0 2px 5px rgb(124 91 0 / 10%);
@@ -2002,6 +2012,8 @@
 [data-prototype-palette="high-fidelity"] .checkout-order-success .client-button--secondary { background: #f1f2f7; color: #434c59; }
 
 /* 下单结算级联沿用一键匹配的紧凑列与选中效果。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page .checkout-service-picker__panel { width: min(520px, calc(100vw - 48px)); min-width: min(520px, calc(100vw - 48px)); }
 [data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page .checkout-cascader { min-height: 124px; max-height: 190px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page .checkout-cascader__column { gap: 2px; padding: 7px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page .checkout-cascader__option { min-height: 32px; padding: 5px 6px; line-height: 1.35; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page :is(.checkout-cascader__option--service > strong, .checkout-cascader-result > strong) { color: #c9362b; }

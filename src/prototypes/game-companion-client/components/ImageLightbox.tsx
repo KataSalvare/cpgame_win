@@ -1,5 +1,6 @@
 import { demoImageKind } from './demoImage'
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
 export function ImageLightbox({ images, label, overlayId = 'image-lightbox', children }: Props) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const openAt = (index: number) => setActiveIndex(index)
+  const clientRoot = typeof document === 'undefined' ? null : document.querySelector('.game-companion-client')
 
   useEffect(() => {
     if (activeIndex === null) return
@@ -26,7 +28,7 @@ export function ImageLightbox({ images, label, overlayId = 'image-lightbox', chi
 
   return <div className="image-lightbox-host">
     {children(openAt)}
-    {activeIndex !== null && images.length > 0 && <div className="image-lightbox" data-overlay={overlayId} onClick={(event) => { if (event.target === event.currentTarget) setActiveIndex(null) }}>
+    {activeIndex !== null && images.length > 0 && clientRoot && createPortal(<div className="image-lightbox" data-overlay={overlayId} onClick={(event) => { if (event.target === event.currentTarget) setActiveIndex(null) }}>
       <button type="button" className="image-lightbox__close" aria-label="关闭大图" onClick={() => setActiveIndex(null)}><X size={20} /></button>
       <div className="image-lightbox__content" role="dialog" aria-modal="true" aria-label={label}>
         <div className="image-lightbox__stage"><img data-demo-image={demoImageKind(images[activeIndex])} src={images[activeIndex]} alt={`${label} ${activeIndex + 1}`} /></div>
@@ -34,6 +36,6 @@ export function ImageLightbox({ images, label, overlayId = 'image-lightbox', chi
           {images.map((image, index) => <button type="button" key={`${index}-${image.slice(-32)}`} aria-label={`查看第 ${index + 1} 张图片`} aria-pressed={index === activeIndex} className={index === activeIndex ? 'is-selected' : ''} onClick={() => setActiveIndex(index)}><img data-demo-image={demoImageKind(image)} src={image} alt="" /></button>)}
         </div>
       </div>
-    </div>}
+    </div>, clientRoot)}
   </div>
 }
