@@ -112,12 +112,14 @@ const iconAssets = Object.entries(import.meta.glob<string>('../game-companion-cl
   .map(([path, src]) => ({ path, src }))
   .filter(({ path }) => /\/(emoji|games|payment|dialog-icons)\//.test(path) || /\/(chat-(?:emoji|image|voice|gift|quick-reply)|profile-gift|wallet-(?:gold-bean|candy-bean|coupon|premium-card)|quick-match-gamepad|voice-active-headphones|identity-verified-shield|verified-badge)\.(?:webp|svg)$/.test(path))
 
+iconAssets.push(...Object.entries(import.meta.glob<string>('./assets/state-*.webp', { eager: true, query: '?url', import: 'default' })).map(([path, src]) => ({ path, src })))
+
 const assetGroups = [
   { title: '游戏图标', test: /\/games\// },
   { title: '聊天与功能图标', test: /\/(?:chat-|profile-gift|quick-match-gamepad|voice-active-headphones|identity-verified-shield|verified-badge)/ },
   { title: '钱包图标', test: /\/wallet-/ },
   { title: '支付方式', test: /\/payment\// },
-  { title: '弹窗插图', test: /\/dialog-icons\// },
+  { title: '弹窗插图', test: /\/dialog-icons\/|\/assets\/state-.*\.webp$/ },
   { title: '聊天表情', test: /\/emoji\// },
 ]
 

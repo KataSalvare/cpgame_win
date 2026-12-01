@@ -12,6 +12,7 @@ import { TableGuide } from './TableGuide'
 import { StatusTagGuide } from './StatusTagGuide'
 import { SelectGuide } from './SelectGuide'
 import { IconGuide } from './IconGuide'
+import { StateGuide } from './StateGuide'
 import insufficientIcon from '@/prototypes/game-companion-client/assets/dialog-icons/insufficient.webp'
 import './style.css'
 
@@ -20,6 +21,7 @@ function Sample({title, note, children}: {title:string; note:string; children:Re
 export default function CompanionUiGuide({entryView}: PrototypePreviewProps) {
  const [segment,setSegment] = useState('all'); const [checked,setChecked] = useState(true)
  const page = entryView ?? 'foundations'
+ if (page === 'states') return <StateGuide />
  if (page === 'icons') return <IconGuide />
  if (page === 'development') return <div className="companion-guide development-guide" data-prototype-palette="high-fidelity"><header className="guide-header"><div><span>黄黑陪玩平台 / UI 说明</span><h1>开发代码</h1></div><div className="guide-header-meta">Windows 客户端组件</div></header><main className="guide-content"><GlassButtonSpecs /><MatchButtonCode /><GlassPanelSpecs /><GlassSelectionSpecs /></main></div>
  if (page === 'tables') return <TableGuide />

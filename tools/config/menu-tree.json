@@ -304,6 +304,10 @@
     {
       "id": "/admin/companion-ui-icons",
       "children": []
+    },
+    {
+      "id": "/admin/companion-ui-states",
+      "children": []
     }
   ]
 }

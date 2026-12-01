@@ -1,0 +1,8 @@
+.state-guide__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+.state-guide__card { padding: 22px; border: 1px solid #e5e6eb; border-radius: 12px; background: #fff; }
+.state-guide__card h3 { margin: 0 0 16px; font-size: 16px; }
+.state-guide__canvas { display: flex; min-height: 300px; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; background: #f6f7fd; }
+.state-guide__canvas img { width: 112px; height: 112px; object-fit: contain; }
+.state-guide__canvas p { margin: 12px 0 0; color: #4e5969; font-size: 14px; }
+.state-guide__canvas button { margin-top: 20px; }
+.state-guide__spec { color: #4e5969; font-size: 12px; line-height: 1.7; }

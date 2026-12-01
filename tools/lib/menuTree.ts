@@ -14,7 +14,7 @@ const FILE_API = '/api/menu-tree'
 // Keep required entries independent of the editable menu tree persisted by the API.
 const withRequiredDefaults = (tree: MenuTree): MenuTree => {
   const contains = (nodes: MenuNode[]): boolean => nodes.some(node => node.id === '/game-companion-update' || contains(node.children))
-  const adminIds = ['/admin/companion-ui-panels', '/admin/companion-ui-framework', '/admin/companion-ui-tables', '/admin/companion-ui-development', '/admin/companion-ui-icons']
+  const adminIds = ['/admin/companion-ui-panels', '/admin/companion-ui-framework', '/admin/companion-ui-tables', '/admin/companion-ui-development', '/admin/companion-ui-icons', '/admin/companion-ui-states']
   const admin = [...(tree.admin ?? [])]
   for (const id of adminIds) {
     const hasId = (nodes: MenuNode[]): boolean => nodes.some(node => node.id === id || hasId(node.children))
