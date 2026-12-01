@@ -1,0 +1,13 @@
+.select-guide { max-width: 1600px; }
+.select-guide__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 20px; }
+.select-guide__card { min-width: 0; padding: 22px; border: 1px solid #e5e6eb; border-radius: 12px; background: #fff; }
+.select-guide__card h3 { margin: 0 0 16px; font-size: 16px; }
+.select-guide__card p, .select-guide__note { margin: 16px 0 0; color: #4e5969; font-size: 12px; line-height: 1.7; }
+.select-guide .select-guide__surface.game-companion-client { display: grid; gap: 12px; min-height: 0; height: auto; padding: 16px; overflow-x: auto; border-radius: 8px; background: #f6f7fd; }
+.select-guide__dropdown { width: 200px; }
+.select-guide .select-guide__menu { position: static; margin-top: 6px; }
+.select-guide .select-guide__match { width: 100%; }
+.select-guide .select-guide__cascade { position: static; }
+.select-guide .select-guide__checkout { position: static; width: 680px; min-width: 680px; }
+.select-guide .select-guide__surface.game-companion-client { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto; }
+.select-guide .select-guide__match.match-panel { position: relative; inset: auto; width: 100%; max-width: none; height: auto; max-height: none; padding: 0; overflow: visible; background: transparent; box-shadow: none; }

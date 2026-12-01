@@ -1,0 +1,9 @@
+.status-tag-guide { max-width: 1600px; }
+.status-tag-guide__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.status-tag-guide__card { min-width: 0; padding: 20px; border: 1px solid #e5e6eb; border-radius: 12px; background: #fff; }
+.status-tag-guide__card h3 { margin: 0 0 16px; font-size: 16px; }
+.status-tag-guide__card p, .status-tag-guide__note { margin: 16px 0 0; color: #4e5969; font-size: 12px; line-height: 1.6; }
+.status-tag-guide .status-tag-guide__items { display: flex; flex-wrap: wrap; align-items: start; gap: 14px 24px; margin: 0; padding: 0; border: 0; background: transparent; }
+.status-tag-guide__item { display: flex; min-width: 180px; flex-direction: column; align-items: flex-start; gap: 6px; }
+.status-tag-guide__item code { color: #4e5969; font-size: 11px; }
+.status-tag-guide .status-tag-guide__card > .game-companion-client { height: auto; background: transparent; }

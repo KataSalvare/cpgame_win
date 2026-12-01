@@ -10,3 +10,9 @@
 .message-guide .message-guide-grid { max-width: 1680px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
 .message-guide .message-guide-sample { min-height: 0; }
 .message-guide .message-guide-notifications { max-width: 1680px; }
+
+/* 订单及评价示例保留足够宽度，避免卡片内容被挤压。 */
+.message-guide .message-guide-grid { max-width: 1800px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.message-guide-stage .social-message { max-width: 100%; }
+/* 在中等工作区宽度下保留两列，订单示例仍有足够展示空间。 */
+.message-guide .message-guide-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }

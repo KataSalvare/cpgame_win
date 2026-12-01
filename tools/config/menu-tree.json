@@ -292,6 +292,18 @@
     {
       "id": "/admin/companion-ui-framework",
       "children": []
+    },
+    {
+      "id": "/admin/companion-ui-development",
+      "children": []
+    },
+    {
+      "id": "/admin/companion-ui-tables",
+      "children": []
+    },
+    {
+      "id": "/admin/companion-ui-icons",
+      "children": []
     }
   ]
 }

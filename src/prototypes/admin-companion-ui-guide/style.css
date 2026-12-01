@@ -13,3 +13,9 @@
 .table-guide-stage { overflow-x: auto; }
 .table-guide-stage .orders-list { min-width: 1056px; }
 @media (max-width: 1000px) { .framework-layout, .message-guide-notifications, .glass-specs-grid.three, .glass-specs-grid, .match-button-specs-layout, .table-guide-specs, .table-guide-status-grid { grid-template-columns: 1fr; } .framework-foot { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+
+.guide-client-switch { display: flex; align-items: center; gap: 16px; }
+
+/* 各说明页使用一致的内容宽度和间距。 */
+.companion-guide > .guide-header, .companion-guide > .guide-content { max-width: 1800px; margin-inline: auto; }
+.guide-grid { align-items: start; }

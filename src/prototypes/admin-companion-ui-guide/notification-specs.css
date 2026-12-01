@@ -1,3 +1,16 @@
 .notification-guide{margin-top:32px}.notification-guide-layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}.notification-guide-stage.game-companion-client{height:auto;min-height:0;display:block;padding:20px;background:#f1f2f8;border-radius:12px}.notification-guide-stage .workbench-notification-stack{position:static;width:360px;max-height:none;overflow:visible;pointer-events:none}.notification-guide-stage .workbench-global-notice{pointer-events:none}.notification-guide-details{background:#fff;border:1px solid #e5e6eb;border-radius:12px;padding:20px}.notification-guide-details h3{font-size:16px;margin:0 0 12px}.notification-guide-details h3:not(:first-child){margin-top:24px}.notification-guide-details p{font-size:13px;line-height:1.6;color:#4e5969;margin:8px 0}.notification-guide-details table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}.notification-guide-details th,.notification-guide-details td{padding:10px 8px;border-bottom:1px solid #e5e6eb}.notification-guide-details code{font:12px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 
 .toast-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.toast-guide-stage{position:relative;height:68px;border-radius:8px;background:#f1f2f8}.toast-guide-stage .windows-notification-toast{top:12px}.toast-guide-note{font-size:13px;line-height:1.6;color:#4e5969}
+
+/* 控制阅读宽度，避免宽屏下配色表被拉得过散。 */
+.notification-guide { max-width: 1320px; }
+.notification-guide-layout { grid-template-columns: 400px minmax(0, 1fr); }
+.notification-guide-details { min-width: 0; overflow-x: auto; }
+.notification-guide-details table { min-width: 680px; }
+.toast-guide-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+@media (max-width: 1450px) {
+  .notification-guide-layout { grid-template-columns: 1fr; }
+  .notification-guide-stage.game-companion-client { width: 400px; max-width: 100%; overflow-x: auto; }
+}
+.notification-guide { max-width: none; }
+.notification-guide-details table { max-width: 1100px; }

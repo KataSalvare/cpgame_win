@@ -145,6 +145,41 @@
   function freezeVisibleLayoutForCapture(container) {
     if (!container) return () => {};
 
+    // Materialize the guide's nested scale as actual layout sizes. Figma's
+    // importer does not consistently apply transforms or CSS zoom to children.
+    const frameworkSamples = Array.from(container.querySelectorAll('.framework-preview-scale > .game-companion-client'))
+      .flatMap((element) => {
+        const rect = element.getBoundingClientRect();
+        const scale = element.offsetWidth ? rect.width / element.offsetWidth : 1;
+        if (!(scale > 0 && scale < 1)) return [];
+        const items = [element, ...element.querySelectorAll('*')].map((node) => {
+          const computed = getComputedStyle(node);
+          const properties = [];
+          for (const name of computed) {
+            if (name.startsWith('--') || name === 'transform' || name === 'transform-origin') continue;
+            const value = computed.getPropertyValue(name);
+            if (/[-\d.]px\b/.test(value) && !/url\(/.test(value)) {
+              properties.push([name, value.replace(/(-?(?:\d+\.?\d*|\.\d+))px\b/g, (_, n) => `${Number(n) * scale}px`)]);
+            }
+          }
+          return { node, style: node.getAttribute('style'), properties };
+        });
+        items.forEach(({ node, properties }) => properties.forEach(([name, value]) => node.style.setProperty(name, value, 'important')));
+        element.style.setProperty('transform', 'none', 'important');
+        return [{ items }];
+      });
+    const frameworkHeaders = Array.from(container.querySelectorAll('.framework-guide .guide-header > div:first-child'))
+      .map((element) => {
+        const style = element.getAttribute('style');
+        const label = element.querySelector('span');
+        const labelStyle = label?.getAttribute('style');
+        const labelWidth = label ? Math.max(300, label.getBoundingClientRect().width + 8) : 0;
+        element.style.width = `${Math.max(element.getBoundingClientRect().width, labelWidth)}px`;
+        element.style.flexShrink = '0';
+        if (label) Object.assign(label.style, { display: 'block', width: `${labelWidth}px`, whiteSpace: 'nowrap' });
+        return { element, style, label, labelStyle };
+      });
+
     // The member grid uses display: contents and flex order to overlap the
     // level badge with the avatar. Preserve the actual positions for Figma.
     const groupMembers = Array.from(container.querySelectorAll('.group-settings-member-profile'))
@@ -727,6 +762,18 @@
         else message.setAttribute('style', style);
       });
       voiceModes.forEach(({ details, replacement }) => replacement.replaceWith(details));
+      frameworkSamples.forEach(({ items }) => items.forEach(({ node, style }) => {
+        if (style === null) node.removeAttribute('style');
+        else node.setAttribute('style', style);
+      }));
+      frameworkHeaders.forEach(({ element, style, label, labelStyle }) => {
+        if (style === null) element.removeAttribute('style');
+        else element.setAttribute('style', style);
+        if (label) {
+          if (labelStyle === null) label.removeAttribute('style');
+          else label.setAttribute('style', labelStyle);
+        }
+      });
       requestActions.forEach(({ actions, actionStyle, buttons }) => {
         if (actionStyle === null) actions.removeAttribute('style');
         else actions.setAttribute('style', actionStyle);
@@ -923,6 +970,71 @@
         });
         layer.appendChild(copy);
         container.appendChild(layer);
+        // Figma does not reliably clip the header's fill to its parent frame.
+        // Give the header the dialog's top radii directly in the capture copy.
+        const header = copy.querySelector(':scope > header');
+        if (header) {
+          const dialogStyle = getComputedStyle(copy);
+          header.style.borderTopLeftRadius = dialogStyle.borderTopLeftRadius;
+          header.style.borderTopRightRadius = dialogStyle.borderTopRightRadius;
+        }
+        // The importer cannot represent the checkerboard conic gradient, the
+        // large spread shadow used as a crop mask, or the fine grid gradients.
+        // Materialize them as ordinary image and rectangle layers for capture.
+        const frame = copy.querySelector('.image-crop-frame');
+        const selection = frame?.querySelector('.image-crop-selection');
+        if (frame && selection) {
+          // Preserve the centered grid item using explicit flex alignment:
+          // Figma's importer drops the auto margins on the CSS grid item.
+          const body = frame.parentElement;
+          Object.assign(body.style, { display: 'flex', flexDirection: 'column', alignItems: 'stretch' });
+          Object.assign(frame.style, { alignSelf: 'center', margin: '0', flexShrink: '0' });
+          const width = frame.clientWidth;
+          const height = frame.clientHeight;
+          const checker = document.createElement('canvas');
+          checker.width = width;
+          checker.height = height;
+          const context = checker.getContext('2d');
+          if (context && width && height) {
+            context.fillStyle = '#ddd';
+            context.fillRect(0, 0, width, height);
+            context.fillStyle = '#bbb';
+            for (let y = 0; y < height; y += 8) {
+              for (let x = 0; x < width; x += 8) {
+                if ((x / 8 + y / 8) % 2 === 0) context.fillRect(x, y, 8, 8);
+              }
+            }
+            const background = document.createElement('img');
+            background.src = checker.toDataURL('image/png');
+            Object.assign(background.style, { position: 'absolute', inset: '0', width: '100%', height: '100%' });
+            frame.prepend(background);
+            frame.style.backgroundImage = 'none';
+            const image = frame.querySelector('img:not(:first-child)');
+            if (image) image.style.position = 'relative';
+          }
+          const left = selection.offsetLeft;
+          const top = selection.offsetTop;
+          const right = Math.min(width, left + selection.offsetWidth);
+          const bottom = Math.min(height, top + selection.offsetHeight);
+          [[0, 0, width, top], [0, bottom, width, height - bottom], [0, top, left, bottom - top], [right, top, width - right, bottom - top]].forEach(([x, y, w, h]) => {
+            if (w <= 0 || h <= 0) return;
+            const mask = document.createElement('div');
+            Object.assign(mask.style, { position: 'absolute', left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, background: 'rgba(0, 0, 0, 0.38)' });
+            frame.insertBefore(mask, selection);
+          });
+          selection.style.boxShadow = 'none';
+          const grid = selection.querySelector('.image-crop-grid');
+          if (grid) {
+            grid.style.background = 'none';
+            [1, 2].forEach((index) => {
+              const vertical = document.createElement('span');
+              const horizontal = document.createElement('span');
+              Object.assign(vertical.style, { position: 'absolute', left: `${index * 100 / 3}%`, top: '0', bottom: '0', width: '1px', background: 'rgba(255, 255, 255, 0.65)' });
+              Object.assign(horizontal.style, { position: 'absolute', top: `${index * 100 / 3}%`, left: '0', right: '0', height: '1px', background: 'rgba(255, 255, 255, 0.65)' });
+              grid.append(vertical, horizontal);
+            });
+          }
+        }
         element.style.display = 'none';
         return layer;
       });

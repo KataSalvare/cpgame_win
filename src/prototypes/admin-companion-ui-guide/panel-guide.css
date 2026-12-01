@@ -14,3 +14,7 @@
 .panel-guide .panel-guide-main { grid-template-columns: repeat(auto-fit, minmax(min(100%, 630px), 1fr)); }
 .panel-guide .panel-guide-match { overflow-x: auto; }
 .panel-guide .panel-guide-card { min-width: 0; }
+.panel-guide .panel-guide-main { align-items: start; }
+/* 将高度较短的面板放在同一列，避免被匹配面板撑开行高。 */
+.panel-guide-side { display: grid; gap: 20px; min-width: 0; }
+.panel-guide-side .match-button-specs { margin-top: 0; }

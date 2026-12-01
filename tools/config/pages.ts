@@ -133,6 +133,8 @@ const adminPageConfig: Record<string, PageConfig | PageConfig[]> = {
     { path: '/admin/companion-ui-foundations', label: 'UI说明 · 色彩与按钮', entryView: 'foundations', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-forms', label: 'UI说明 · 输入与选择', entryView: 'forms', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-framework', label: 'UI说明 · 核心框架', entryView: 'framework', states: identityVerificationPageStates, previewLayout: 'fluid' },
+    { path: '/admin/companion-ui-development', label: 'UI说明 · 开发代码', entryView: 'development', states: identityVerificationPageStates, previewLayout: 'fluid' },
+    { path: '/admin/companion-ui-icons', label: 'UI说明 · 图标资源', entryView: 'icons', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-panels', label: 'UI说明 · 浮层面板', entryView: 'panels', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-messages', label: 'UI说明 · 消息样式', entryView: 'messages', states: identityVerificationPageStates, previewLayout: 'fluid' },
     { path: '/admin/companion-ui-tables', label: 'UI说明 · 表格', entryView: 'tables', states: identityVerificationPageStates, previewLayout: 'fluid' },

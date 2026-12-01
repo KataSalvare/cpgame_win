@@ -7,6 +7,10 @@
 /* 说明页随工作区展开，框架样本维持固定尺寸。 */
 .framework-guide .framework-layout { grid-template-columns: minmax(0, 1152px) minmax(300px, 1fr); }
 .framework-guide .framework-preview { width: 100%; max-width: 1152px; overflow: auto; }
-@media (max-width: 1600px) {
+@media (max-width: 2000px) {
   .framework-guide .framework-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 将缩放留在样例内部，让滚动区域按缩放后的尺寸计算。 */
+.framework-guide .framework-preview-scale { width: 1152px; height: 648px; overflow: hidden; transform: none; }
+.framework-guide .framework-preview-scale .game-companion-client { transform: scale(.6); transform-origin: top left; }
