@@ -442,6 +442,8 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
   const rechargeBackdropPage = rechargeRouteOpen ? navigation.returnTo ?? 'wallet' : navigation.page
   const isWalletPage = rechargeBackdropPage === 'wallet' || (props.entryView === 'wallet-recharge' && !rechargeRouteOpen)
   const isRechargeModalOpen = navigation.panel === 'diamond-recharge' || rechargeMenuOpen || checkoutRechargeOpen || rechargeRouteOpen
+  // A previewed drawer or purchase dialog owns its state; keep the page behind it intact.
+  const backdropState = isRechargeModalOpen || ((navigation.page === 'club-detail' || navigation.page === 'talents') && navigation.companion) || ['club-announcements', 'club-cards', 'my-cards', 'coupons'].includes(navigation.panel ?? '') ? 'normal' : pageState
   const closeRechargeModal = () => {
     setRechargeMenuState({ entryView: props.entryView, open: false })
     setCheckoutRechargeOpen(false)
@@ -703,14 +705,14 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     </>}
   >
     <>
-    {rechargeBackdropPage === 'system-settings' ? <SystemSettingsPage settings={systemSettings} onSave={setSystemSettings} notifications={notificationPreferences} onUpdateNotifications={setNotificationPreferences} onBack={() => { const returnHash = new URLSearchParams(window.location.hash.slice(1)).get('returnHash'); if (returnHash) window.location.hash = returnHash; else navigation.goToPage(navigation.returnTo && navigation.returnTo !== 'system-settings' ? navigation.returnTo : 'home') }} /> : rechargeBackdropPage === 'workbench' ? <WorkbenchPage onEnterMatchRoom={() => requestVoiceRoomEntry('personal')} logic={workbench} pageState={pageState} onRetry={() => setPageState('normal')} balance={account.beanBalance} availableBeanBalance={account.availableBeanBalance} pendingBeanSettlementBalance={account.pendingBeanSettlementBalance} entries={account.beanTransactions} onWithdraw={account.withdrawBeans} onOpenExchange={() => setBeanExchangeOpen(true)} onContactMatch={(request) => { setChatCompanionId(null); setChatConversationOverride({ title: request.player, initials: request.playerInitials }); social.startDirectMessageToUser(`workbench-match-${request.id}`, request.player, request.playerInitials, `你好，关于匹配请求 ${request.id}，我们可以在这里沟通。`); setCompanionChatOpen(true) }} initialTab={props.entryView === 'workbench-matches' ? '匹配请求' : props.entryView === 'workbench-orders' ? '订单' : props.entryView === 'workbench-services' || props.entryView === 'workbench-apply-service' ? '服务管理' : '总览'} initialApplicationOpen={props.entryView === 'workbench-apply-service'} onTabChange={(tab) => { const tabValue = tab === '匹配请求' ? 'matches' : tab === '订单' ? 'orders' : tab === '服务管理' ? 'services' : tab === '总览' ? '' : null; if (tabValue === null) return; window.location.hash = tabValue ? `page=workbench&workbenchTab=${tabValue}` : 'page=workbench' }} onApplicationClose={() => { window.location.hash = 'page=workbench&workbenchTab=services' }} /> : rechargeBackdropPage === 'woodpecker' ? <WoodpeckerPage profile={profile} pageState={pageState} onRetry={() => setPageState('normal')} /> : rechargeBackdropPage === 'announcements' ? <AnnouncementsPage kind="platform" announcements={platformAnnouncements} categories={platformAnnouncementCategories} pageState={pageState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(platformAnnouncements)} onRetry={() => setPageState('normal')} /> : rechargeBackdropPage === 'club-announcements' ? <AnnouncementsPage kind="club" clubName={navigation.club.name} announcements={clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId)} categories={clubAnnouncementCategories} pageState={pageState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId))} onRetry={() => setPageState('normal')} onBack={() => navigation.goToPage('club-detail')} /> : rechargeBackdropPage === 'messages' ? <MessagesPage orders={account.orders} logic={social} pageState={pageState} onRetry={() => setPageState('normal')} onOrder={navigation.beginOrder} onOpenGift={openGiftPanel} /> : rechargeBackdropPage === 'voice-room' ? <VoiceRoomsPage pushToTalkShortcut={systemSettings.pushToTalkShortcut} logic={social} ownerSource={navigation.voiceRoomSource} userPerspective={props.entryView === 'club-voice-room-user'} customerServicePerspective={props.entryView === 'club-voice-room-customer-service'} callNotificationCount={voiceCallNotifications.length} onOpenCallNotifications={openVoiceCallNotification} pageState={pageState} onRetry={() => setPageState('normal')} onOrder={navigation.beginOrder} onExitVoice={leaveVoiceRoomPage} onOpenClubSupport={openClubSupportChat} onChatWithCompanion={(id) => { social.startDirectMessageWithCompanion(id); setVoiceRoomMinimized(true); window.sessionStorage.setItem('voice-room-minimized', 'true'); navigation.goToPage('messages') }} onOpenGift={(recipients, fixedRecipient, anchor) => openGiftPanel(recipients, fixedRecipient, anchor)} /> : rechargeBackdropPage === 'profile' ? <PersonalCenterPage
+    {rechargeBackdropPage === 'system-settings' ? <SystemSettingsPage settings={systemSettings} onSave={setSystemSettings} notifications={notificationPreferences} onUpdateNotifications={setNotificationPreferences} onBack={() => { const returnHash = new URLSearchParams(window.location.hash.slice(1)).get('returnHash'); if (returnHash) window.location.hash = returnHash; else navigation.goToPage(navigation.returnTo && navigation.returnTo !== 'system-settings' ? navigation.returnTo : 'home') }} /> : rechargeBackdropPage === 'workbench' ? <WorkbenchPage onEnterMatchRoom={() => requestVoiceRoomEntry('personal')} logic={workbench} pageState={backdropState} onRetry={() => setPageState('normal')} balance={account.beanBalance} availableBeanBalance={account.availableBeanBalance} pendingBeanSettlementBalance={account.pendingBeanSettlementBalance} entries={account.beanTransactions} onWithdraw={account.withdrawBeans} onOpenExchange={() => setBeanExchangeOpen(true)} onContactMatch={(request) => { setChatCompanionId(null); setChatConversationOverride({ title: request.player, initials: request.playerInitials }); social.startDirectMessageToUser(`workbench-match-${request.id}`, request.player, request.playerInitials, `你好，关于匹配请求 ${request.id}，我们可以在这里沟通。`); setCompanionChatOpen(true) }} initialTab={props.entryView === 'workbench-matches' ? '匹配请求' : props.entryView === 'workbench-orders' ? '订单' : props.entryView === 'workbench-services' || props.entryView === 'workbench-apply-service' ? '服务管理' : '总览'} initialApplicationOpen={props.entryView === 'workbench-apply-service'} onTabChange={(tab) => { const tabValue = tab === '匹配请求' ? 'matches' : tab === '订单' ? 'orders' : tab === '服务管理' ? 'services' : tab === '总览' ? '' : null; if (tabValue === null) return; window.location.hash = tabValue ? `page=workbench&workbenchTab=${tabValue}` : 'page=workbench' }} onApplicationClose={() => { window.location.hash = 'page=workbench&workbenchTab=services' }} /> : rechargeBackdropPage === 'woodpecker' ? <WoodpeckerPage profile={profile} pageState={backdropState} onRetry={() => setPageState('normal')} /> : rechargeBackdropPage === 'announcements' ? <AnnouncementsPage kind="platform" announcements={platformAnnouncements} categories={platformAnnouncementCategories} pageState={backdropState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(platformAnnouncements)} onRetry={() => setPageState('normal')} /> : rechargeBackdropPage === 'club-announcements' ? <AnnouncementsPage kind="club" clubName={navigation.club.name} announcements={clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId)} categories={clubAnnouncementCategories} pageState={backdropState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId))} onRetry={() => setPageState('normal')} onBack={() => navigation.goToPage('club-detail')} /> : rechargeBackdropPage === 'messages' ? <MessagesPage orders={account.orders} logic={social} pageState={backdropState} onRetry={() => setPageState('normal')} onOrder={navigation.beginOrder} onOpenGift={openGiftPanel} /> : rechargeBackdropPage === 'voice-room' ? <VoiceRoomsPage pushToTalkShortcut={systemSettings.pushToTalkShortcut} logic={social} ownerSource={navigation.voiceRoomSource} userPerspective={props.entryView === 'club-voice-room-user'} customerServicePerspective={props.entryView === 'club-voice-room-customer-service'} callNotificationCount={voiceCallNotifications.length} onOpenCallNotifications={openVoiceCallNotification} pageState={backdropState} onRetry={() => setPageState('normal')} onOrder={navigation.beginOrder} onExitVoice={leaveVoiceRoomPage} onOpenClubSupport={openClubSupportChat} onChatWithCompanion={(id) => { social.startDirectMessageWithCompanion(id); setVoiceRoomMinimized(true); window.sessionStorage.setItem('voice-room-minimized', 'true'); navigation.goToPage('messages') }} onOpenGift={(recipients, fixedRecipient, anchor) => openGiftPanel(recipients, fixedRecipient, anchor)} /> : rechargeBackdropPage === 'profile' ? <PersonalCenterPage
       key={personalCenterRequest.version}
       initialSection={personalCenterRequest.section}
       initialRecruitmentOpen={personalCenterRequest.recruitmentOpen}
       initialClubApplicationOpen={props.entryView === 'profile-club-onboarding'}
       initialSecurityView={profileIdentityInfoRoute ? 'real-name' : personalCenterRequest.securityView}
       initialSocialTab={personalCenterRequest.socialTab}
-      pageState={pageState}
+      pageState={backdropState}
       onRetry={() => setPageState('normal')}
       profile={profile}
       onSaveProfile={setProfile}
@@ -735,7 +737,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       onNotify={setPremiumCardToast}
       onLogout={() => navigate('/game-companion-login')}
     /> : isWalletPage ? <WalletPage
-      pageState={pageState}
+      pageState={backdropState}
       onRetry={() => setPageState('normal')}
       diamondBalance={account.diamondBalance}
       beanBalance={account.beanBalance}
@@ -751,12 +753,12 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       onOpenCoupons={() => navigation.goToPage('coupons')}
       onOpenPremiumCards={() => navigation.goToPage('my-cards')}
     /> : rechargeBackdropPage === 'coupons' ? <CouponsPage
-      pageState={pageState}
+      pageState={backdropState}
       onRetry={() => setPageState('normal')}
       coupons={account.coupons}
       onBack={() => navigation.goToPage('wallet')}
     /> : rechargeBackdropPage === 'club-cards' || rechargeBackdropPage === 'my-cards' ? <PremiumCardsPage
-      pageState={pageState}
+      pageState={backdropState}
       onRetry={() => setPageState('normal')}
       clubId={navigation.clubId}
       ownedOnly={rechargeBackdropPage === 'my-cards'}
@@ -770,7 +772,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       onOpenDetails={setSelectedPremiumCardId}
       onNotify={setPremiumCardToast}
     /> : rechargeBackdropPage === 'orders' ? <OrdersPage onOpenSupport={() => setClubSupportSelectionOpen(true)} onSaveReview={account.saveOrderReview}
-      pageState={pageState}
+      pageState={backdropState}
       initialTab={props.entryView === 'orders-receiving' || props.entryView === 'receiving-order-detail' ? '我的接单' : props.entryView === 'orders-exam-candidate' ? '考生订单' : props.entryView === 'orders-exam-proctor' ? '考官订单' : '我的下单'}
       onTabChange={(tab) => { const value = tab === '我的接单' ? 'receiving' : tab === '考生订单' ? 'exam-candidate' : tab === '考官订单' ? 'exam-proctor' : ''; window.location.hash = value ? `page=orders&orderTab=${value}` : 'page=orders' }}
       onRetry={() => setPageState('normal')}
@@ -801,7 +803,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       onPayPendingOrder={account.payPendingOrder}
     /> : rechargeBackdropPage === 'checkout' ? <CheckoutPage
       key={orderService?.service.id ?? 'missing-service'}
-      pageState={pageState}
+      pageState={backdropState}
       onRetry={() => setPageState('normal')}
       orderService={orderService ? { ...orderService, gameName: account.getGameName(orderService.service.gameId) } : null}
       orderSelectionMode={navigation.orderSelectionMode}
@@ -821,7 +823,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       }}
       onOpenOrders={() => navigation.goToPage('orders')}
     /> : rechargeBackdropPage === 'talents' ? <TalentsPage
-      pageState={pageState}
+      pageState={backdropState}
       onRetry={() => setPageState('normal')}
       onOpenCompanion={navigation.openCompanion}
       onChatWithCompanion={(companionId) => {
@@ -830,7 +832,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       }}
     /> : rechargeBackdropPage === 'club-detail' ? <ClubDetailPage
       club={navigation.club}
-      pageState={pageState}
+      pageState={backdropState}
       onBack={navigation.goHome}
       onOpenCompanion={navigation.openCompanion}
       onChatWithCompanion={(companionId) => {
@@ -848,7 +850,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       onRetry={() => setPageState('normal')}
     /> : <HomePage
       followedClubIds={social.followedClubIds}
-      pageState={pageState}
+      pageState={backdropState}
       onOpenClub={navigation.openClub}
       onBrowseClub={() => requestVoiceRoomEntry('club')}
       onSelfOrderClub={(clubId) => { match.chooseClub(clubId); openMatchPanel(true) }}

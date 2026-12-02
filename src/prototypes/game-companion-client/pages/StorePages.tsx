@@ -63,7 +63,10 @@ export function RechargePage({ pageState, onRetry, diamondBalance, coupons, onBa
     setCustomAmount(value)
   }
 
-  if (pageState !== 'normal') return <div className={`client-content account-page${presentation === 'modal' ? ' store-page' : ''}`}><StateView pageState={pageState} onRetry={onRetry} /></div>
+  if (pageState !== 'normal') {
+    const stateContent = <div className="client-content account-page store-page"><StateView pageState={pageState} onRetry={onRetry} /></div>
+    return presentation === 'modal' ? <div className="store-overlay wallet-recharge-overlay" data-overlay="wallet-recharge-modal" role="presentation"><section className="store-benefit-dialog wallet-recharge-dialog" role="dialog" aria-modal="true" aria-label="购买金豆"><header><h2>购买金豆</h2><button type="button" className="client-icon-button" aria-label="关闭购买弹窗" onClick={onBack}><X size={17} /></button></header>{stateContent}</section></div> : stateContent
+  }
   if (completed) {
     const successCard = <section className="client-card checkout-success-card"><DialogIllustration kind="purchase" /><h1>购买已完成</h1><p>{rechargeDiamonds.toLocaleString()} 金豆已加入钱包 · {payMethod}</p><div className="checkout-success-card__actions"><button type="button" className="client-button client-button--secondary" onClick={() => setCompleted(false)}>继续购买</button><button type="button" className="client-button client-button--primary" onClick={onBack}>{backLabel}</button></div></section>
     const success = <div className={`client-content account-page store-page${presentation === 'modal' ? ' wallet-recharge-success-content' : ''}`}><div className="wallet-recharge-result">{successCard}</div></div>

@@ -2,10 +2,11 @@ import { ImageCropDialog } from '../components/ImageCropDialog'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Camera, Check, CircleAlert, LoaderCircle, Mars, QrCode, RefreshCw, ShieldCheck, UserRound, Venus } from 'lucide-react'
+import { Camera, Check, CircleAlert, Mars, QrCode, RefreshCw, ShieldCheck, UserRound, Venus } from 'lucide-react'
 import { DialogPanel } from '@/components/WindowsClient'
 import { usePrototypeState, type PrototypePreviewProps } from '@/prototypes/previewState'
 import { DatePicker } from '../components/DatePicker'
+import { PageStatePanel } from '../components/PageStatePanel'
 
 type LoginPageState = 'normal' | 'loading' | 'empty' | 'error'
 type Agreement = '用户协议' | '隐私协议'
@@ -224,35 +225,11 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
   )
 }
 
-function LoginLoading() {
-  return (
-    <main className="gc-login-state-wrap" role="status" aria-live="polite">
-      <section className="gc-login-state-card">
-        <LoaderCircle className="gc-login-spinner" size={26} aria-hidden="true" />
-        <h1>正在加载</h1>
-      </section>
-    </main>
-  )
-}
-
-function LoginError({ onRetry }: { onRetry: () => void }) {
-  return (
-    <main className="gc-login-state-wrap">
-      <section className="gc-login-state-card" role="alert">
-        <CircleAlert size={26} aria-hidden="true" />
-        <h1>页面暂时无法显示</h1>
-        <button type="button" className="gc-login-submit gc-login-state-retry" onClick={onRetry}>重试</button>
-      </section>
-    </main>
-  )
-}
-
 export function LoginPage(props: PrototypePreviewProps<LoginPageState>) {
   const [pageState, setPageState] = usePrototypeState<LoginPageState>('normal', props)
   const [activeAgreement, setActiveAgreement] = useState<Agreement | null>(null)
 
-  if (pageState === 'loading') return <LoginLoading />
-  if (pageState === 'error') return <LoginError onRetry={() => setPageState('normal')} />
+  if (pageState === 'loading' || pageState === 'error') return <main className="gc-login-state-wrap"><PageStatePanel state={pageState} title="页面暂时无法显示" description="请稍后重试" actionLabel="重新加载" onAction={() => setPageState('normal')} /></main>
 
   return (
     <div className="gc-login-page">
