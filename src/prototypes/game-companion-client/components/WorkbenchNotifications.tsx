@@ -52,39 +52,39 @@ export function WorkbenchNotifications({ logic: w, mode, voiceCallNotifications,
     const service = w.services.find(s => s.id === message.serviceId)
     return <NotificationCard key={`${message.kind}-${message.id}`} label={`${message.kind === 'match' ? '匹配请求' : '订单通知'}：${message.player}`} onDismiss={compact ? () => dismiss(`${message.kind}-${message.id}`) : undefined}>
       <header className="workbench-notice-heading">
-        {!compact && <AvatarMark initials={message.playerInitials} size="sm" />}
+        <AvatarMark initials={message.playerInitials} size="sm" />
         <strong><UserNameWithLevel name={message.player} identityId={message.player} /></strong>
         <span className="workbench-notice-type">{message.kind === 'match' ? `匹配 · ${message.audition}` : '订单通知'}</span>
       </header>
       <p className="workbench-notice-service">{w.serviceLabel(message.serviceId)}{message.kind === 'order' && ` · ${service?.name ?? '组队开黑'}`}</p>
-      <footer className={`workbench-notice-footer${compact ? ' workbench-notice-footer--compact' : ''}`}>
-        <dl className={`workbench-notice-prices${compact ? ' workbench-notice-prices--compact' : ''}`}>{message.kind === 'match' ? <><div><dt className="sr-only">总金额</dt><dd>{(message.matchPrice * message.quantity + message.tipAmount).toLocaleString()} 金豆（含加价 {message.tipAmount.toLocaleString()} 金豆）</dd></div><div className="workbench-notice-calculation"><dt className="sr-only">计算方式</dt><dd>{message.matchPrice.toLocaleString()} 金豆 × {message.quantity} {message.quantityUnit}</dd></div></> : <div><dt className="sr-only">金额</dt><dd>{message.amount} 金豆</dd></div>}</dl>
+      <footer className="workbench-notice-footer">
+        <dl className="workbench-notice-prices">{message.kind === 'match' ? <><div><dt className="sr-only">总金额</dt><dd>{(message.matchPrice * message.quantity + message.tipAmount).toLocaleString()} 金豆（含加价 {message.tipAmount.toLocaleString()} 金豆）</dd></div><div className="workbench-notice-calculation"><dt className="sr-only">计算方式</dt><dd>{message.matchPrice.toLocaleString()} 金豆 × {message.quantity} {message.quantityUnit}</dd></div></> : <div><dt className="sr-only">金额</dt><dd>{message.amount} 金豆</dd></div>}</dl>
         <div className="workbench-notice-actions">{message.kind === 'order' && <button type="button" className="client-button client-button--secondary" onClick={() => w.setOrderAction({ id: message.id, action: '拒绝' })}>拒绝</button>}<button type="button" className="client-button client-button--primary" title={message.kind === 'match' && w.activeMatch ? '请先取消当前匹配' : undefined} disabled={message.kind === 'match' && (Boolean(w.activeMatch) || !w.enabled.includes(message.serviceId))} onClick={() => respond(message)}>{message.kind === 'match' ? '立即抢单' : '接受'}</button></div>
       </footer>
     </NotificationCard>
   }
 
   const renderCallCard = (notification: VoiceCallNotification, compact = false) => <NotificationCard key={notification.id} label={`呼叫通知：${notification.callerName}`} onDismiss={compact ? () => dismiss(`call-${notification.id}`) : undefined}>
-    <header className="workbench-notice-heading">{!compact && <AvatarMark initials={notification.callerInitials} size="sm" />}<strong><UserNameWithLevel name={notification.callerName} identityId={notification.callerName} /></strong><span className="workbench-notice-type">呼叫通知</span></header>
+    <header className="workbench-notice-heading"><AvatarMark initials={notification.callerInitials} size="sm" /><strong><UserNameWithLevel name={notification.callerName} identityId={notification.callerName} /></strong><span className="workbench-notice-type">呼叫通知</span></header>
     <p className="workbench-global-notice__message">正在呼叫客服</p>
-    <footer className={`workbench-notice-actions${compact ? ' workbench-notice-actions--compact' : ''}`}><button type="button" className="client-button client-button--primary" onClick={onOpenVoiceCall}>查看</button></footer>
+    <footer className="workbench-notice-actions"><button type="button" className="client-button client-button--primary" onClick={onOpenVoiceCall}>查看</button></footer>
   </NotificationCard>
 
   const renderInvitationCard = (invitation: VoiceInvitation, compact = false) => <NotificationCard key={invitation.id} label={`邀请进房：${invitation.inviter}`} onDismiss={compact ? () => dismiss(`invite-${invitation.id}`) : undefined}>
     <header className="workbench-notice-heading">
-      {!compact && <AvatarMark initials={invitation.inviterInitials ?? invitation.inviter.slice(0, 1)} size="sm" />}
+      <AvatarMark initials={invitation.inviterInitials ?? invitation.inviter.slice(0, 1)} size="sm" />
       <strong><UserNameWithLevel name={invitation.inviter} identityId={socialFriends.find(friend => friend.name === invitation.inviter)?.profileId ?? companions.find(companion => companion.name === invitation.inviter)?.id ?? invitation.inviter} /></strong>
       <span className="workbench-notice-type">邀请进房</span>
     </header>
     <p className="workbench-notice-service">{invitation.roomName}{invitation.channelName && ` · ${invitation.channelName}`} · {invitation.time}</p>
-    <footer className={`workbench-notice-actions${compact ? ' workbench-notice-actions--compact' : ''}`}><button type="button" className="client-button client-button--primary" onClick={() => onAcceptVoiceInvitation(invitation)}><Headphones size={14} />加入</button></footer>
+    <footer className="workbench-notice-actions"><button type="button" className="client-button client-button--primary" onClick={() => onAcceptVoiceInvitation(invitation)}><Headphones size={14} />加入</button></footer>
   </NotificationCard>
   const renderInvitationCardCompact = (invitation: VoiceInvitation) => renderInvitationCard(invitation, true)
 
   const systemCard = systemNotificationVisible ? <NotificationCard label={clientNotificationMock.title} onDismiss={mode === 'panel' ? () => setSystemNotificationVisible(false) : undefined}>
       <header className="workbench-notice-heading"><strong>{clientNotificationMock.title}</strong><span className="workbench-notice-type">{clientNotificationMock.type}</span></header>
       <p className="workbench-global-notice__message">{clientNotificationMock.summary}</p>
-      <footer className={`workbench-notice-actions${mode === 'panel' ? ' workbench-notice-actions--compact' : ''}`}><button type="button" className="client-button client-button--secondary">{clientNotificationMock.actionLabel}</button></footer>
+      <footer className="workbench-notice-actions"><button type="button" className="client-button client-button--secondary">{clientNotificationMock.actionLabel}</button></footer>
     </NotificationCard> : null
 
   const importantCards = [

@@ -110,10 +110,6 @@
 .workbench-notification-center__pagination button:focus-visible { outline:2px solid var(--prototype-text-muted,#6b7280); outline-offset:2px; }
 .workbench-notification-center__empty { margin:0; padding:20px 8px; color:var(--client-muted); font-size:12px; text-align:center; }
 .workbench-notification-center .workbench-global-notice { width:100%; }
-.workbench-notification-center .workbench-notice-heading { padding-right:40px; }
-.workbench-notice-footer--compact { flex-direction:row; align-items:center; justify-content:space-between; gap:8px; }
-.workbench-notice-prices--compact { flex:1; min-width:0; }
-.workbench-notice-actions--compact { justify-content:flex-end; }
 
 .workbench-orders-table .order-list-header,
 .workbench-orders-table .order-item {

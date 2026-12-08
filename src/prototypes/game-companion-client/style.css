@@ -2739,3 +2739,6 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .order-review-delete { margin-left: auto; border: 0; padding: 4px; background: transparent; color: var(--client-muted); cursor: pointer; }
 .order-review-delete:focus-visible { outline: 2px solid var(--prototype-border-strong, #9ca3af); outline-offset: 2px; }
 .order-review-delete:disabled { color: #d83b3b; cursor: default; opacity: 1; }
+
+/* 灰阶模式覆盖客户端中的图片、图标和状态色，保持画布与工作台独立。 */
+[data-prototype-palette="grayscale"] .game-companion-client { filter: grayscale(1); }
