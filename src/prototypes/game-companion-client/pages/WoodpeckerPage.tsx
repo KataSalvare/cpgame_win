@@ -1,7 +1,7 @@
 import { GlassButton } from '@/themes/yellow-black-companion/components'
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
-import { useRef, useState } from 'react'
-import { CalendarDays, ImagePlus, Info, Search, ThumbsDown, ThumbsUp, TreeDeciduous, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, ChevronDown, ImagePlus, Info, Search, ThumbsDown, ThumbsUp, TreeDeciduous, X } from 'lucide-react'
 import { DialogPanel } from '@/components/WindowsClient'
 import { PageStatePanel } from '../components/PageStatePanel'
 import { ImageLightbox } from '../components/ImageLightbox'
@@ -18,7 +18,7 @@ type Props = {
 }
 
 type Tab = 'mine' | 'public'
-type TicketFilter = '全部工单' | '建议工单' | '啄木鸟工单'
+type TicketFilter = '全部工单' | '建议工单' | '鹰眼举报'
 const woodpeckerSampleImages = [lifePhotoCafe, lifePhotoCity, lifePhotoWindow]
 
 export function WoodpeckerPage({ pageState, onRetry, profile }: Props) {
@@ -30,6 +30,11 @@ export function WoodpeckerPage({ pageState, onRetry, profile }: Props) {
   const [formOpen, setFormOpen] = useState(false)
   const [ticketType, setTicketType] = useState<WoodpeckerTicketType>('suggestion')
   const [reason, setReason] = useState('')
+  const [reasonOpen, setReasonOpen] = useState(false)
+  const reasonRef = useRef<HTMLDivElement>(null)
+  const [userCandidate, setUserCandidate] = useState<WoodpeckerUser | null>(null)
+  const [userResultsOpen, setUserResultsOpen] = useState(false)
+  const userSearchRef = useRef<HTMLDivElement>(null)
   const [reportedUser, setReportedUser] = useState('')
   const [reportedUserResult, setReportedUserResult] = useState<WoodpeckerUser | null>(null)
   const [reportedUserSearched, setReportedUserSearched] = useState(false)
@@ -39,6 +44,15 @@ export function WoodpeckerPage({ pageState, onRetry, profile }: Props) {
   const [anonymous, setAnonymous] = useState(true)
   const [feedback, setFeedback] = useState<Record<string, 'like' | 'dislike' | null>>({})
   const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (!reasonRef.current?.contains(event.target as Node)) setReasonOpen(false)
+      if (!userSearchRef.current?.contains(event.target as Node)) setUserResultsOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [])
 
   const visibleTickets = tickets.filter((ticket) => activeFilter === '全部工单' || (activeFilter === '建议工单' ? ticket.type === 'suggestion' : ticket.type === 'report'))
   const visiblePublicRecords = publicWoodpeckerRecords.filter((record) => {
@@ -50,7 +64,9 @@ export function WoodpeckerPage({ pageState, onRetry, profile }: Props) {
   const searchReportedUser = () => {
     const keyword = reportedUser.trim().toLocaleLowerCase()
     const match = keyword ? woodpeckerMockUsers.find((user) => user.name.toLocaleLowerCase() === keyword || user.id.toLocaleLowerCase() === keyword) ?? null : null
-    setReportedUserResult(match)
+    setReportedUserResult(null)
+    setUserCandidate(match)
+    setUserResultsOpen(true)
     setReportedUserSearched(true)
   }
 
@@ -58,6 +74,9 @@ export function WoodpeckerPage({ pageState, onRetry, profile }: Props) {
     setFormOpen(false)
     setTicketType('suggestion')
     setReason('')
+    setReasonOpen(false)
+    setUserCandidate(null)
+    setUserResultsOpen(false)
     setReportedUser('')
     setReportedUserResult(null)
     setReportedUserSearched(false)
@@ -99,20 +118,20 @@ export function WoodpeckerPage({ pageState, onRetry, profile }: Props) {
     }))).then((images) => setAttachmentImages((current) => [...current, ...images].slice(0, 5)))
   }
 
-  if (pageState !== 'normal') return <div className="client-content woodpecker-state"><PageStatePanel state={pageState} title={pageState === 'empty' ? '暂无工单' : '啄木鸟暂不可用'} description={pageState === 'loading' ? '正在加载工单…' : pageState === 'error' ? '暂时无法加载，请重试。' : '当前没有可显示的工单。'} actionLabel={pageState === 'error' ? '重新加载' : '查看全部'} onAction={onRetry} /></div>
+  if (pageState !== 'normal') return <div className="client-content woodpecker-state"><PageStatePanel state={pageState} title={pageState === 'empty' ? '暂无工单' : '鹰眼大厅暂不可用'} description={pageState === 'loading' ? '正在加载工单…' : pageState === 'error' ? '暂时无法加载，请重试。' : '当前没有可显示的工单。'} actionLabel={pageState === 'error' ? '重新加载' : '查看全部'} onAction={onRetry} /></div>
 
   return <div className="client-content woodpecker-page">
-    <div className="woodpecker-tabs-row"><CategoryTabs className="woodpecker-tabs" label="啄木鸟分类" items={[{ id: 'mine', label: '我的啄木鸟' }, { id: 'public', label: '啄木鸟公示' }]} value={activeTab} onChange={setActiveTab} /><div className="woodpecker-info">
-      <button type="button" className="woodpecker-info__button" aria-label="啄木鸟平台说明" aria-describedby="woodpecker-info-tooltip"><Info size={16} aria-hidden="true" /></button>
-      <div id="woodpecker-info-tooltip" className="woodpecker-info__tooltip" role="tooltip">这里是啄木鸟举报平台。像森林医生啄木鸟一样，发现超速电竞的问题，即刻提交，进度随时可查。您的每一次发声都会被认真对待，让我们一起守护超速电竞的清朗环境。</div>
+    <div className="woodpecker-tabs-row"><CategoryTabs className="woodpecker-tabs" label="鹰眼大厅分类" items={[{ id: 'mine', label: '我的鹰眼' }, { id: 'public', label: '鹰眼公示' }]} value={activeTab} onChange={setActiveTab} /><div className="woodpecker-info">
+      <button type="button" className="woodpecker-info__button" aria-label="鹰眼大厅平台说明" aria-describedby="woodpecker-info-tooltip"><Info size={16} aria-hidden="true" /></button>
+      <div id="woodpecker-info-tooltip" className="woodpecker-info__tooltip" role="tooltip">这里是鹰眼举报平台。发现问题后可提交建议或举报，并随时查看处理进度。</div>
     </div><GlassButton variant="primary" className="woodpecker-submit-button" onClick={() => setFormOpen(true)}>我要建议/举报</GlassButton></div>
 
-    {activeTab === 'mine' ? <section className="woodpecker-panel" role="tabpanel" aria-label="我的啄木鸟">
+    {activeTab === 'mine' ? <section className="woodpecker-panel" role="tabpanel" aria-label="我的鹰眼">
       <div className="woodpecker-filter-row" role="group" aria-label="工单类型">
-        {(['全部工单', '建议工单', '啄木鸟工单'] as const).map((filter) => <button key={filter} type="button" className={`woodpecker-filter${activeFilter === filter ? ' is-active' : ''}`} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}
+        {(['全部工单', '建议工单', '鹰眼举报'] as const).map((filter) => <button key={filter} type="button" className={`woodpecker-filter${activeFilter === filter ? ' is-active' : ''}`} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}
       </div>
       {visibleTickets.length ? <div className="woodpecker-ticket-list">{visibleTickets.map((ticket) => <TicketCard key={ticket.id} ticket={ticket} profile={profile} />)}</div> : <div className="woodpecker-empty"><TreeDeciduous size={30} /><strong>暂无{activeFilter === '全部工单' ? '' : activeFilter.replace('工单', '')}工单</strong></div>}
-    </section> : <section className="woodpecker-panel" role="tabpanel" aria-label="啄木鸟公示">
+    </section> : <section className="woodpecker-panel" role="tabpanel" aria-label="鹰眼公示">
       <form className="woodpecker-search" onSubmit={(event) => { event.preventDefault(); setAppliedSearch(search) }}><label htmlFor="woodpecker-search-input">搜索被举报人昵称或者ID</label><input id="woodpecker-search-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="搜索被举报人昵称或者ID" /><button type="submit" className="client-button client-button--secondary">搜索</button></form>
       {visiblePublicRecords.length ? <div className="woodpecker-ticket-list woodpecker-ticket-list--public">{visiblePublicRecords.map((record) => <PublicRecordCard key={record.id} record={record} feedback={feedback[record.id] ?? null} onFeedback={(value) => setFeedback((current) => ({ ...current, [record.id]: current[record.id] === value ? null : value }))} />)}</div> : <div className="woodpecker-empty"><TreeDeciduous size={30} /><strong>没有匹配的公示工单</strong></div>}
     </section>}
@@ -121,12 +140,13 @@ export function WoodpeckerPage({ pageState, onRetry, profile }: Props) {
       <div className="woodpecker-form">
         <fieldset className="woodpecker-form__fieldset"><legend><span aria-hidden="true">*</span>类型</legend><div className="woodpecker-choice-row">
           <label className={ticketType === 'suggestion' ? 'is-selected' : ''}><input type="radio" name="woodpecker-type" checked={ticketType === 'suggestion'} onChange={() => setTicketType('suggestion')} />意见建议</label>
-          <label className={ticketType === 'report' ? 'is-selected' : ''}><input type="radio" name="woodpecker-type" checked={ticketType === 'report'} onChange={() => setTicketType('report')} />啄木鸟（举报）</label>
+          <label className={ticketType === 'report' ? 'is-selected' : ''}><input type="radio" name="woodpecker-type" checked={ticketType === 'report'} onChange={() => setTicketType('report')} />鹰眼举报</label>
         </div></fieldset>
         {ticketType === 'report' && <>
-          <label className="woodpecker-form__field"><span><b aria-hidden="true">*</b>举报原因</span><select value={reason} onChange={(event) => setReason(event.target.value)}><option value="">请选择举报原因</option>{woodpeckerReasons.map((item) => <option key={item}>{item}</option>)}</select></label>
-          <div className="woodpecker-form__field"><label htmlFor="woodpecker-reported-user"><b aria-hidden="true">*</b>被举报人</label><form className="woodpecker-user-search" onSubmit={(event) => { event.preventDefault(); searchReportedUser() }}><input id="woodpecker-reported-user" value={reportedUser} onChange={(event) => { setReportedUser(event.target.value); setReportedUserResult(null); setReportedUserSearched(false) }} placeholder="请输入完整昵称或 ID" /><button type="submit" className="client-button client-button--secondary" aria-label="搜索用户"><Search size={15} />搜索</button></form>
-            {reportedUserResult ? <div className="woodpecker-user-result" role="status"><AvatarMark initials={reportedUserResult.name.slice(0, 1)} size="sm" /><span>{reportedUserResult.name}</span><span>{reportedUserResult.id}</span></div> : reportedUserSearched && <p className="woodpecker-user-not-found" role="status">未找到用户</p>}
+          <div className="woodpecker-form__field"><span id="woodpecker-reason-label"><b aria-hidden="true">*</b>举报原因</span><div ref={reasonRef} className="directory-select woodpecker-reason-select" onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); setReasonOpen(false) } }}><button type="button" className="directory-select__trigger" aria-labelledby="woodpecker-reason-label" aria-haspopup="listbox" aria-expanded={reasonOpen} onClick={() => setReasonOpen((open) => !open)}><span>{reason || '请选择举报原因'}</span><ChevronDown size={16} /></button>{reasonOpen && <div className="directory-select__menu" role="listbox" aria-label="举报原因选项">{woodpeckerReasons.map((item) => <button type="button" role="option" aria-selected={reason === item} className={`directory-select__option${reason === item ? ' is-selected' : ''}`} key={item} onClick={() => { setReason(item); setReasonOpen(false) }}>{item}</button>)}</div>}</div></div>
+          <div className="woodpecker-form__field" ref={userSearchRef} onKeyDown={(event) => { if (event.key === 'Escape' && userResultsOpen) { event.stopPropagation(); setUserResultsOpen(false) } }}><label htmlFor="woodpecker-reported-user"><b aria-hidden="true">*</b>被举报人</label><div className="woodpecker-user-picker"><form className="woodpecker-user-search" onSubmit={(event) => { event.preventDefault(); searchReportedUser() }}><input id="woodpecker-reported-user" value={reportedUser} onChange={(event) => { setReportedUser(event.target.value); setReportedUserResult(null); setUserCandidate(null); setUserResultsOpen(false); setReportedUserSearched(false) }} placeholder="请输入完整昵称或 ID" /><button type="submit" className="client-button client-button--secondary" aria-label="搜索用户"><Search size={15} />搜索</button></form>
+            {userResultsOpen && reportedUserSearched && <div className="directory-select__menu woodpecker-user-menu" role="listbox" aria-label="搜索用户结果">{userCandidate ? <button type="button" role="option" aria-selected={false} className="directory-select__option woodpecker-user-option" onClick={() => { setReportedUserResult(userCandidate); setReportedUser(userCandidate.name); setUserResultsOpen(false) }}><AvatarMark initials={userCandidate.name.slice(0, 1)} size="sm" /><span>{userCandidate.name}</span><small>{userCandidate.id}</small></button> : <p className="woodpecker-user-not-found" role="status">未找到用户</p>}</div>}</div>
+            {reportedUserResult && <div className="woodpecker-user-result" role="status"><AvatarMark initials={reportedUserResult.name.slice(0, 1)} size="sm" /><span>{reportedUserResult.name}</span><span>{reportedUserResult.id}</span></div>}
           </div>
         </>}
         <label className="woodpecker-form__field"><span><b aria-hidden="true">*</b>说明</span><textarea value={description} maxLength={200} onChange={(event) => setDescription(event.target.value)} placeholder="请输入说明，最多输入200字" /><small>{description.length}/200</small></label>
@@ -145,7 +165,7 @@ function TicketCard({ ticket, profile, showResponse = true }: { ticket: Woodpeck
   return <article className="woodpecker-ticket client-card">
     <header className="woodpecker-ticket__header"><div className="woodpecker-submitter"><AvatarMark initials={ticket.anonymous ? '' : profile.initials} imageUrl={ticket.anonymous ? undefined : profile.avatarDataUrl} isDemoUser={!ticket.anonymous} size="sm" /><strong>{ticket.anonymous ? '匿名提交' : profile.nickname}</strong></div><span className={`woodpecker-status woodpecker-status--${ticket.status === '已处理' ? 'done' : 'pending'}`}>{ticket.status}</span><time><CalendarDays size={14} />{ticket.submittedAt}</time></header>
     <dl className="woodpecker-ticket__fields">
-      <div><dt>类型</dt><dd>{ticket.type === 'suggestion' ? '意见建议' : '啄木鸟工单（举报）'}</dd></div>
+      <div><dt>类型</dt><dd>{ticket.type === 'suggestion' ? '意见建议' : '鹰眼举报'}</dd></div>
       {ticket.reason && <div><dt>举报原因</dt><dd>{ticket.reason}</dd></div>}
       {ticket.reportedUser && <div><dt>被举报人</dt><dd className="woodpecker-user-identity"><AvatarMark initials={ticket.reportedUser.slice(0, 1)} size="sm" /><span>{ticket.reportedUser}</span></dd></div>}
       <div><dt>补充说明</dt><dd>{ticket.description}</dd></div>
@@ -159,7 +179,7 @@ function PublicRecordCard({ record, feedback, onFeedback }: { record: PublicWood
   return <article className="woodpecker-ticket woodpecker-ticket--public client-card">
     <header className="woodpecker-ticket__header"><div className="woodpecker-submitter"><AvatarMark initials={record.anonymous ? '' : '用'} isDemoUser={!record.anonymous} size="sm" /><strong>{record.anonymous ? '匿名提交' : '用户提交'}</strong></div><span className="woodpecker-ticket__time"><CalendarDays size={14} />{record.submittedAt} 处理</span></header>
     <dl className="woodpecker-ticket__fields">
-      <div><dt>类型</dt><dd>啄木鸟工单</dd></div>
+      <div><dt>类型</dt><dd>鹰眼举报</dd></div>
       <div><dt>被举报人</dt><dd className="woodpecker-user-identity"><AvatarMark initials={record.reportedUser.slice(0, 1)} size="sm" /><span>{record.reportedUser}</span></dd></div>
       {record.reason && <div><dt>举报原因</dt><dd>{record.reason}</dd></div>}
       <div><dt>补充说明</dt><dd>{record.description}</dd></div>

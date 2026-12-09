@@ -7,11 +7,12 @@ import { DialogPanel } from '@/components/WindowsClient'
 import { usePrototypeState, type PrototypePreviewProps } from '@/prototypes/previewState'
 import { DatePicker } from '../components/DatePicker'
 import { PageStatePanel } from '../components/PageStatePanel'
+import { PlatformSupportDialog } from '../components/PlatformSupportDialog'
 
 type LoginPageState = 'normal' | 'loading' | 'empty' | 'error'
 type Agreement = '用户协议' | '隐私协议'
 
-const isPhoneNumber = (value: string) => /^1\d{10}$/.test(value)
+const isPhoneNumber = (value: string) => /^1\d{10}$/.test(value) || value === '22222222222'
 
 function finderCell(x: number, y: number, originX: number, originY: number) {
   const localX = x - originX
@@ -75,6 +76,8 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [completingProfile, setCompletingProfile] = useState(false)
+  const [closurePending, setClosurePending] = useState(false)
+  const [supportOpen, setSupportOpen] = useState(false)
   const [nickname, setNickname] = useState('晚风玩家')
   const [birthday, setBirthday] = useState('2000-01-01')
   const [gender, setGender] = useState<'女' | '男'>('女')
@@ -118,6 +121,10 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
       setError('请输入 6 位验证码。')
       return
     }
+    if (phone === '22222222222') {
+      setClosurePending(true)
+      return
+    }
     setCompletingProfile(true)
     setError('')
   }
@@ -147,6 +154,8 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
 
   return (
     <main className="gc-login-layout">
+      {closurePending && !supportOpen && <div className="gc-login-agreement-overlay"><DialogPanel overlayId="login-closure-pending" title="账号注销申请审核中" onClose={() => setClosurePending(false)} width={480} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setClosurePending(false)}>返回</button><button type="button" className="client-button client-button--primary" onClick={() => setSupportOpen(true)}>联系客服</button></>}><p>账号注销申请已提交，正在审核中，预计7个工作日完成，如需帮助请联系客服</p></DialogPanel></div>}
+      {supportOpen && <div className="gc-login-agreement-overlay"><PlatformSupportDialog open onClose={() => setSupportOpen(false)} /></div>}
       {cropFiles.length > 0 && <ImageCropDialog files={cropFiles} aspect={1} onSave={setAvatarDataUrl} onClose={() => setCropFiles([])} />}
       {notice && <FeedbackToast variant="success" message={notice} onDismiss={() => setNotice('')} />}
       <section className="gc-login-brand" aria-labelledby="gc-login-brand-title">

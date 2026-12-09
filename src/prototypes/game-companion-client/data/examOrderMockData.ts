@@ -1,7 +1,7 @@
 import mockExamImage from '../assets/mock-review-match.svg'
 
 export type ExamOrderStatus = '待支付' | '待考核' | '审核中' | '已通过' | '未通过' | '已取消'
-export type ExamSubmission = { images: string[]; recordingUrls: string[]; note: string; result: '已通过' | '未通过' }
+export type ExamSubmission = { images: string[]; recordingUrls: string[]; note: string; result?: '已通过' | '未通过' }
 export type ExamOrder = {
   id: string
   createdAt: string

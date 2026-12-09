@@ -195,7 +195,7 @@ export const initialConversations: SocialConversation[] = [
     messages: [
       { id: 'gmsg-1', senderId: 'friend-2', senderName: '青柠汽水', initials: '柠', time: '18:26', kind: 'text', content: '我拉了一个新房间，大家到了说一声。' },
       { id: 'gmsg-2', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '18:31', kind: 'image', content: '战绩截图' },
-      { id: 'gmsg-3', senderId: 'friend-5', senderName: '小熊饼干', initials: '熊', time: '18:32', kind: 'text', content: '这把阵容不错！' },
+      { id: 'gmsg-3', senderId: 'friend-5', senderName: '小熊饼干', initials: '熊', time: '18:32', kind: 'text', content: '@林小满 这把阵容不错，一起来吗？' },
     ],
   },
   {
@@ -204,7 +204,7 @@ export const initialConversations: SocialConversation[] = [
       { id: 'ordinary-1', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '昨天 12:12', kind: 'text', content: '晚上还有人一起玩吗？' },
       { id: 'ordinary-2', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 12:13', kind: 'text', content: '我可以，晚点进房间。' },
       { id: 'ordinary-3', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '现在', kind: 'text', content: '好，等你一起。' },
-      { id: 'ordinary-4', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '现在', kind: 'text', content: '我一会儿就到。' },
+      { id: 'ordinary-4', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '现在', kind: 'text', content: '@所有人 我一会儿就到。' },
     ],
   },
   { id: 'direct-friend-2', kind: 'direct', title: '青柠汽水', initials: '柠', members: ['friend-2'], unread: 0, messages: [{ id: 'cmsg-1', senderId: 'friend-2', senderName: '青柠汽水', initials: '柠', time: '昨天 12:12', kind: 'text', content: '下次一起玩呀。' }] },
@@ -238,8 +238,8 @@ export const initialVoiceRooms: VoiceRoom[] = [
 
 export const initialRoomMessages: SocialMessage[] = [
   { id: 'room-msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:06', kind: 'text', content: '我先去房间B调一下灵敏度，等大家准备好了再一起组队开黑。' },
-  { id: 'room-msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '20:07', kind: 'text', content: '好，等大家都准备好了，我们就一起进房间开始吧。' },
-  { id: 'room-msg-3', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '20:08', kind: 'text', content: '收到，等我整理一下装备。' },
+  { id: 'room-msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '20:07', kind: 'text', content: '@晚风 好，等大家准备好就开始。' },
+  { id: 'room-msg-3', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '20:08', kind: 'text', content: '@林小满 收到，等我整理一下装备。' },
   { id: 'room-msg-gift-others', senderId: 'system', senderName: '系统', initials: '', time: '20:09', kind: 'text', content: '北岸 给 晚风 赠送了 能量补给 ×3', systemNotice: true },
   { id: 'room-msg-gift-received', senderId: 'system', senderName: '系统', initials: '', time: '20:09', kind: 'text', content: '晚风 给 你 赠送了 星光徽章 ×1', systemNotice: true },
   { id: 'room-msg-gift-sent', senderId: 'system', senderName: '系统', initials: '', time: '20:10', kind: 'text', content: '你 给 晚风 赠送了 热烈掌声 ×2', systemNotice: true },

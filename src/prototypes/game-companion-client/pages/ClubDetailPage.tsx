@@ -58,7 +58,7 @@ export function ClubDetailPage({ club, pageState, onBack, onOpenCompanion, onCha
           <div className="club-profile-card__subline"><CopyableProfileId value={club.id.replace('club-', 'C-')} entityLabel="俱乐部" /><button type="button" className="rating-mark club-profile-rating-button" onClick={onOpenClubReviews} aria-label={`查看俱乐部评价，评分 ${club.rating.toFixed(1)}`}><Star size={14} />{club.rating.toFixed(1)}</button></div>
           <p>{club.intro}</p>
         </div>
-        <div className="club-profile-card__tools"><FollowIconButton followed={social.followedClubIds.includes(club.id)} name={club.name} onToggle={toggleFollow} /><ClubMoreActions club={club} followed={social.followedClubIds.includes(club.id)} onToggleFollow={toggleFollow} onOpenInfo={setClubInfoTab} /></div>
+        <div className="club-profile-card__tools"><FollowIconButton followed={social.followedClubIds.includes(club.id)} name={club.name} onToggle={toggleFollow} /><ClubMoreActions club={club} followed={social.followedClubIds.includes(club.id)} onToggleFollow={toggleFollow} onOpenInfo={setClubInfoTab} showFollow /></div>
       </div>
       <div className="club-profile-card__actions" role="group" aria-label="俱乐部操作">
         <div className="club-profile-card__primary-actions" role="group" aria-label="主要操作">

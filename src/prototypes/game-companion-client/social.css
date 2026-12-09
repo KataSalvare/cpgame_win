@@ -1107,3 +1107,14 @@
 [data-prototype-palette] .conversation-row .social-unread-count.conversation-unread--muted { width:8px; min-width:8px; height:8px; padding:0; border-radius:50%; background:#c9362b; }
 
 .conversation-row .conversation-row__unread { position:absolute; z-index:1; top:-4px; right:-6px; }
+
+/* 群聊与房间消息的成员提醒 */
+.mention-picker{position:absolute;z-index:10;bottom:100%;left:12px;box-sizing:border-box;width:260px;max-width:calc(100% - 24px);max-height:260px;overflow-y:auto;padding:6px;background:var(--prototype-surface, #fff);border:1px solid var(--client-border);border-radius:8px;box-shadow:0 8px 22px rgb(17 24 39 / 12%)}
+.mention-picker button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 8px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--client-text);font:inherit;font-size:14px;font-weight:400;line-height:20px;cursor:pointer}
+.mention-picker button:hover,.mention-picker button[aria-selected="true"]{background:#f3f4f6}
+.mention-picker button:focus-visible{outline:2px solid var(--prototype-text-subtle, #9ca3af);outline-offset:-2px}
+.mention-picker button .client-avatar--sm{width:32px;height:32px;flex:0 0 32px;font-size:12px}
+.mention-picker__empty{padding:10px;color:var(--client-muted);font-size:14px;line-height:20px}
+.mention-text--received{color:#c9362b;font-weight:600}
+.social-message__text .mention-text--received{display:inline-block;padding:1px 5px;border-radius:999px;background:#0668f9;color:#fff;font-weight:400;line-height:1.45;vertical-align:baseline}
+.mention-text--sent{color:#2f66c5;font-weight:600}

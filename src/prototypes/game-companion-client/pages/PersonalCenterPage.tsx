@@ -70,6 +70,7 @@ type PersonalCenterProps = {
   onboardingApplications: OnboardingApplication[]
   onSubmitOnboarding: (submission: OnboardingSubmission) => void
   onNotify: (message: string) => void
+  onOpenSupport: () => void
   onLogout: () => void
 }
 
@@ -86,7 +87,7 @@ const sectionItems: { id: CenterSection; label: string; icon: typeof UserRound }
 const personalGiftIcons = [Star, HandHeart, BatteryCharging, UsersRound, Sparkles, Orbit]
 const personalGiftArtwork = ['🌟', '👏', '⚡', '🤝', '🎆', '🌌', '⭐', '💖', '🎉', '🍬', '🧸', '👑', '🌹', '🥤', '🎮', '🏆', '🪐', '🎁']
 
-export function PersonalCenterPage({ pageState, initialSection, initialRecruitmentOpen = false, initialClubApplicationOpen = false, initialSecurityView, initialSocialTab, onRetry, profile, onSaveProfile, orders, diamondBalance, beanBalance, onOpenWallet, onOpenOrders, onOpenFriends, onOpenClub, boundPhone, onSaveBoundPhone, endedDeviceIds, onEndDevice, blockedProfiles, onUnblockProfile, onAssessmentChat, onAssessmentRecharge, onAssessmentPay, onboardingApplications, onSubmitOnboarding, onNotify, onLogout }: PersonalCenterProps) {
+export function PersonalCenterPage({ pageState, initialSection, initialRecruitmentOpen = false, initialClubApplicationOpen = false, initialSecurityView, initialSocialTab, onRetry, profile, onSaveProfile, orders, diamondBalance, beanBalance, onOpenWallet, onOpenOrders, onOpenFriends, onOpenClub, boundPhone, onSaveBoundPhone, endedDeviceIds, onEndDevice, blockedProfiles, onUnblockProfile, onAssessmentChat, onAssessmentRecharge, onAssessmentPay, onboardingApplications, onSubmitOnboarding, onNotify, onOpenSupport, onLogout }: PersonalCenterProps) {
   const { requestRemoval, dialog: removalDialog } = useRemovalConfirmation()
   const [section, setSection] = useState<CenterSection>(() => initialSection === 'wealth' || initialSection === 'favorites' || initialSection === 'clubs' || initialSection === 'onboarding' || initialSection === 'visits' || initialSection === 'gifts' ? initialSection : sessionStorage.getItem('companion-assessment-recharge-draft') ? 'onboarding' : initialSection)
   const [recruitmentOpen, setRecruitmentOpen] = useState(() => initialRecruitmentOpen || Boolean(sessionStorage.getItem('companion-assessment-recharge-draft')))
@@ -295,7 +296,7 @@ export function PersonalCenterPage({ pageState, initialSection, initialRecruitme
         <p className="personal-demo-note personal-field--full">申请状态仅在当前原型会话中展示，不代表正式审核结果。</p>
       </form>}
     </DialogPanel>}
-    {activeSetting === 'security' && <AccountSecurityDialog initialView={initialSecurityView} phone={boundPhone} onSavePhone={onSaveBoundPhone} endedDeviceIds={endedDeviceIds} onEndDevice={onEndDevice} diamondBalance={diamondBalance} beanBalance={beanBalance} realNameEntryClicks={realNameEntryClicks} onRealNameEntryClick={() => { const params = new URLSearchParams(window.location.hash.slice(1)); const wasViewed = realNameEntryClicks > 0 || params.get('realNameVisited') === '1' || Number(sessionStorage.getItem('personal-real-name-entry-clicks') ?? '0') > 0; const isVerified = !wasViewed; const nextClickCount = Math.max(1, realNameEntryClicks + 1); setRealNameEntryClicks(nextClickCount); sessionStorage.setItem('personal-real-name-entry-clicks', String(nextClickCount)); params.set('page', 'profile'); params.set('tool', 'identity-verification'); params.set('realNameVisited', '1'); if (isVerified) params.set('security', 'real-name'); else { params.set('security', 'flow'); setActiveSetting(null) } window.location.hash = params.toString(); return isVerified }} onNavigateClosure={() => navigateToProfileSection('cancel-account')} onBackFromRealName={() => navigateToProfileSection('profile')} onClose={() => { setActiveSetting(null); if (initialSecurityView === 'real-name') navigateToProfileSection('profile') }} />}
+    {activeSetting === 'security' && <AccountSecurityDialog onReturnLogin={onLogout} onOpenSupport={onOpenSupport} initialView={initialSecurityView} phone={boundPhone} onSavePhone={onSaveBoundPhone} endedDeviceIds={endedDeviceIds} onEndDevice={onEndDevice} diamondBalance={diamondBalance} beanBalance={beanBalance} realNameEntryClicks={realNameEntryClicks} onRealNameEntryClick={() => { const params = new URLSearchParams(window.location.hash.slice(1)); const wasViewed = realNameEntryClicks > 0 || params.get('realNameVisited') === '1' || Number(sessionStorage.getItem('personal-real-name-entry-clicks') ?? '0') > 0; const isVerified = !wasViewed; const nextClickCount = Math.max(1, realNameEntryClicks + 1); setRealNameEntryClicks(nextClickCount); sessionStorage.setItem('personal-real-name-entry-clicks', String(nextClickCount)); params.set('page', 'profile'); params.set('tool', 'identity-verification'); params.set('realNameVisited', '1'); if (isVerified) params.set('security', 'real-name'); else { params.set('security', 'flow'); setActiveSetting(null) } window.location.hash = params.toString(); return isVerified }} onNavigateClosure={() => navigateToProfileSection('cancel-account')} onBackFromRealName={() => navigateToProfileSection('profile')} onClose={() => { setActiveSetting(null); if (initialSecurityView === 'real-name') navigateToProfileSection('profile') }} />}
     {activeSetting === 'blacklist' && <BlacklistDialog profiles={blockedProfiles} onRemove={onUnblockProfile} onClose={() => setActiveSetting(null)} />}
     {activeSetting === 'logout' && <ConfirmationDialog overlayId="logout-confirmation-dialog" title="退出登录" message="确认退出当前账号并返回登陆页吗？" confirmLabel="确认退出" onCancel={() => setActiveSetting(null)} onConfirm={onLogout} />}
   </div>
@@ -393,7 +394,7 @@ function maskPhone(phone: string) {
 
 type SecurityView = 'overview' | 'real-name' | 'phone' | 'devices' | 'closure-terms' | 'closure-warning' | 'closure-phone' | 'closure-complete'
 
-function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, endedDeviceIds, onEndDevice, diamondBalance, beanBalance, realNameEntryClicks, onRealNameEntryClick, onNavigateClosure, onBackFromRealName, onClose }: {
+function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, endedDeviceIds, onEndDevice, diamondBalance, beanBalance, realNameEntryClicks, onRealNameEntryClick, onNavigateClosure, onBackFromRealName, onReturnLogin, onOpenSupport, onClose }: {
   initialView?: SecurityView
   phone: string
   onSavePhone: (phone: string) => void
@@ -405,6 +406,8 @@ function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, e
   onRealNameEntryClick: () => boolean
   onNavigateClosure: () => void
   onBackFromRealName: () => void
+  onReturnLogin: () => void
+  onOpenSupport: () => void
   onClose: () => void
 }) {
   const [view, setView] = useState<SecurityView>(initialView)
@@ -460,7 +463,7 @@ function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, e
     <div className="personal-setting-confirm"><strong>结束「{pendingDevice.name}」的登录？</strong></div>
   </ConfirmationDialog>
   const footer = view === 'overview' ? null : view === 'closure-complete'
-      ? <button type="button" className="client-button client-button--primary" onClick={onClose}>完成</button>
+      ? <><button type="button" className="client-button client-button--secondary" onClick={onOpenSupport}>联系客服</button><button type="button" className="client-button client-button--primary" onClick={onReturnLogin}>返回登录</button></>
       : view === 'devices' || view === 'real-name'
       ? <button type="button" className="client-button client-button--primary personal-security-back" onClick={() => { backToOverview(); if (view === 'real-name') onBackFromRealName() }}>返回</button>
       : view === 'phone'
@@ -484,7 +487,7 @@ function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, e
       : view === 'closure-terms' ? <div className="personal-closure-content"><div className="personal-closure-terms"><h3>注销账号协议</h3><p>请在继续前仔细阅读。以下内容为原型演示文案，正式协议以平台公布内容为准。</p><h4>一、注销后的影响</h4><p>账号注销完成后，账号资料、历史数据及内容记录将按平台规则处理；注销操作不可撤回。</p><h4>二、注销前请确认</h4><p>请确认账号不存在未完成订单、待处理售后或其他未结束事项。注销后，已产生的权益及服务将无法继续使用。</p><h4>三、账户资产</h4><p>账户中的金豆、糖豆、优惠券及其他权益，请在注销前妥善处理。注销完成后，剩余资产将无法继续使用或找回。</p><h4>四、账号关联</h4><p>注销后，原手机号可按平台规则重新注册；账号历史信息无法恢复。</p></div><label className="personal-closure-check"><input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} /><span>我已阅读并同意《注销账号协议》</span></label></div>
       : view === 'closure-warning' ? <div className="personal-closure-content"><div className="personal-closure-warning"><p>您即将注销账号，<strong>注销操作不可撤回</strong>。</p><ul><li>账号下的资料、历史数据与内容记录将按平台规则处理，无法恢复。</li><li>账号下资产及权益将失效，请提前妥善处理。</li><li>正在进行中的订单、服务或售后可能影响注销，请确认已处理完毕。</li></ul></div><section className="personal-closure-balance"><h3>钱包余额</h3><div><span><Coins size={17} />金豆</span><strong>{diamondBalance.toLocaleString('zh-CN')}</strong></div><div><span><WalletCards size={17} />糖豆</span><strong>{beanBalance.toLocaleString('zh-CN')}</strong></div></section><label className="personal-closure-check"><input type="checkbox" checked={warningAccepted} onChange={(event) => setWarningAccepted(event.target.checked)} /><span>我已阅读并理解注销带来的全部损失。</span></label></div>
       : view === 'closure-phone' ? <form id="account-closure-phone-form" className="personal-security-form" onSubmit={completeClosure}><label className="personal-setting-field" htmlFor="account-closure-phone">手机号<input id="account-closure-phone" type="tel" inputMode="numeric" maxLength={11} placeholder="请输入绑定手机号" value={newPhone} onChange={(event) => setNewPhone(event.target.value.replace(/\D/g, '').slice(0, 11))} /></label><div className="personal-setting-field"><label htmlFor="account-closure-code">验证码</label><div className="personal-code-field"><input id="account-closure-code" inputMode="numeric" maxLength={6} placeholder="输入验证码" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} /><button type="button" className="client-button client-button--secondary" onClick={() => { setCodeSent(true); setFeedback('验证码已发送（本地演示，不校验内容）') }}>{codeSent ? '已获取' : '获取验证码'}</button></div></div>{feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}</form>
-      : <div className="personal-closure-complete"><DialogIllustration kind="paymentSuccess" /><h3>账号注销完成。</h3><p>您的账号已正式注销，账号相关数据已按规则清除，无法恢复，感谢您曾经的使用。</p></div>}
+      : <div className="personal-closure-complete"><DialogIllustration kind="paymentSuccess" /><h3>注销申请已提交</h3><p>注销申请已提交，正在审核中，预计7个工作日内完成。审核期间账号冻结，暂时无法登录</p></div>}
   </DialogPanel>
 }
 

@@ -46,7 +46,7 @@
 
 /* 登录入口 */
 .gc-login-page { position: relative; display: grid; width: 100%; min-height: 100%; place-items: center; background: var(--prototype-canvas, #f3f4f6); padding: 48px; color: var(--prototype-text, #1f2937); font-family: "Segoe UI", Arial, sans-serif; }
-.gc-login-layout { display: grid; width: min(1280px, 100%); min-height: 680px; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--prototype-border, #e5e7eb); border-radius: 8px; background: var(--prototype-surface, #fff); box-shadow: 0 1px 3px rgba(17, 24, 39, .06); }
+.gc-login-layout { position: relative; display: grid; width: min(1280px, 100%); min-height: 680px; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--prototype-border, #e5e7eb); border-radius: 8px; background: var(--prototype-surface, #fff); box-shadow: 0 1px 3px rgba(17, 24, 39, .06); }
 .gc-login-brand { display: flex; flex-direction: column; justify-content: center; padding: 72px; background: var(--prototype-border, #e5e7eb); }
 .gc-login-brand-mark { display: grid; width: 56px; height: 56px; place-items: center; border: 1px solid var(--prototype-text-subtle, #9ca3af); border-radius: 8px; background: var(--prototype-surface-muted, #f9fafb); color: var(--prototype-text-secondary, #374151); }
 .gc-login-brand-copy { max-width: 440px; margin-top: 24px; }
@@ -89,7 +89,9 @@
 .gc-login-agreement input:focus-visible + .gc-login-checkbox { outline: 2px solid var(--prototype-text-muted, #6b7280); outline-offset: 2px; }
 .gc-login-agreement button { border: 0; padding: 0; background: transparent; color: var(--prototype-text-secondary, #374151); font: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .gc-login-dialog-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; background: rgba(31, 41, 55, .32); padding: 24px; }
+.gc-login-layout > .gc-login-agreement-overlay { display: contents; }
 .gc-login-agreement-overlay > .windows-dialog-overlay { position: fixed; z-index: 1000; inset: 0; }
+.gc-login-layout > .gc-login-agreement-overlay > .windows-dialog-overlay { position: absolute; }
 .gc-login-dialog { width: min(480px, 100%); border: 1px solid var(--prototype-border, #e5e7eb); border-radius: 8px; background: var(--prototype-surface, #fff); padding: 24px; box-shadow: 0 8px 24px rgba(17, 24, 39, .12); }
 .gc-login-dialog header { display: flex; align-items: center; justify-content: space-between; }
 .gc-login-dialog h2 { margin: 0; font-size: 18px; font-weight: 600; }
@@ -544,7 +546,7 @@
 .client-sidebar-footer { display: inline-flex; align-items: center; gap: 8px; }
 .game-companion-client .windows-client-frame__sidebar { position: relative; z-index: 21; overflow: visible; }
 .game-companion-client .windows-sidebar { max-height: 100%; }
-.game-companion-client .windows-sidebar__items { min-height: 0; flex: 1 1 auto; overflow-y: auto; }
+.game-companion-client .windows-sidebar__items { min-width: 0; min-height: 0; flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; }
 .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) { min-height: 46px; }
 .client-profile-quick--sidebar { display: block; width: 100%; }
 .client-sidebar-account { display: flex; width: 100%; min-height: 64px; align-items: center; gap: 10px; border: 0; border-radius: 6px; padding: 8px; background: transparent; color: var(--client-text); font: inherit; text-align: left; cursor: pointer; }
@@ -2398,7 +2400,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .woodpecker-form { display: grid; gap: 20px; }
 .woodpecker-form__fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
 .woodpecker-form__fieldset legend, .woodpecker-form__field > span, .woodpecker-form__field > label, .woodpecker-attachments > div:first-child { margin-bottom: 10px; font-size: 14px; }
-.woodpecker-form__fieldset legend > span, .woodpecker-form__field b { margin-right: 6px; color: #4b5563; font-weight: 600; }
+.woodpecker-form__fieldset legend > span, .woodpecker-form__field b { margin-right: 6px; color: #c9362b; font-weight: 600; }
 .woodpecker-choice-row { display: flex; gap: 10px; }
 .woodpecker-choice-row label { display: inline-flex; min-height: 38px; align-items: center; gap: 7px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; color: var(--client-muted); cursor: pointer; }
 .woodpecker-choice-row label.is-selected { border-color: #6b7280; background: #f3f4f6; color: var(--client-text); }
@@ -2742,3 +2744,56 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 
 /* 灰阶模式覆盖客户端中的图片、图标和状态色，保持画布与工作台独立。 */
 [data-prototype-palette="grayscale"] .game-companion-client { filter: grayscale(1); }
+
+/* 客户端导航折叠 */
+.game-companion-client .windows-sidebar { position: relative; }
+.game-companion-client .windows-sidebar__footer { padding-inline: 8px; }
+.game-companion-client .client-sidebar-toggle { display: flex; width: 32px; height: 32px; flex: 0 0 auto; align-items: center; justify-content: center; align-self: center; border: 0; padding: 0; background: transparent; color: #777e88; cursor: pointer; }
+.game-companion-client .client-sidebar-toggle:hover { color: var(--client-text); background: transparent; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-toggle { position: absolute; right: 12px; bottom: 32px; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account { padding-right: 40px; }
+.game-companion-client.is-sidebar-collapsed .windows-client-frame__sidebar { width: 80px; min-width: 80px; flex-basis: 80px; }
+.game-companion-client.is-sidebar-collapsed .windows-sidebar { padding-inline: 12px; }
+.game-companion-client.is-sidebar-collapsed .windows-sidebar__item { position: relative; justify-content: center; padding-inline: 0; }
+.game-companion-client.is-sidebar-collapsed .windows-sidebar__label { display: none; }
+.game-companion-client.is-sidebar-collapsed .windows-sidebar__badge { position: absolute; top: 0; right: 0; margin: 0; }
+.game-companion-client.is-sidebar-collapsed .windows-sidebar__footer { padding-inline: 0; }
+.game-companion-client.is-sidebar-collapsed .client-sidebar-account { justify-content: center; padding-inline: 0; }
+
+.game-companion-client.is-sidebar-collapsed .client-sidebar-account__details { display: none; }
+.game-companion-client.is-sidebar-collapsed .voice-minimized-float span, .game-companion-client.is-sidebar-collapsed .voice-minimized-float small { display: none; }
+.game-companion-client.is-sidebar-collapsed .match-panel { left: 80px; }
+
+.game-companion-client.is-sidebar-collapsed .voice-minimized-float,
+[data-prototype-palette="high-fidelity"] .game-companion-client.is-sidebar-collapsed .voice-minimized-float { display: grid; width: 44px; height: 44px; grid-template-columns: 1fr; place-items: center; margin: 0 auto 4px; padding: 0; }
+.game-companion-client.is-sidebar-collapsed .voice-minimized-float > svg,
+.game-companion-client.is-sidebar-collapsed .voice-minimized-float__icon { grid-row: auto; }
+
+.woodpecker-reason-select, .woodpecker-user-picker { position: relative; min-width: 0; }
+.woodpecker-reason-select .directory-select__trigger { height: 40px; background: #f2f3f9; }
+.woodpecker-user-menu { right: 0; min-width: 0; }
+.woodpecker-user-option { display: flex; align-items: center; gap: 10px; }
+.woodpecker-user-option small { margin-left: auto; color: #86909c; }
+.woodpecker-user-menu .woodpecker-user-not-found { margin: 0; padding: 10px; }
+
+/* 俱乐部吸顶时收拢资料，让陪玩列表保留更多空间。 */
+.companion-directory-sentinel { height:1px; margin-bottom:-1px; pointer-events:none; }
+.club-detail-page .companion-directory-sticky.is-compact .club-profile-card { flex-direction:row; align-items:center; gap:12px; padding:8px 12px; }
+.club-detail-page .is-compact .club-profile-card__main { display:contents; }
+.club-detail-page .is-compact .club-profile-card__body { min-width:0; flex:1 1 auto; }
+.club-detail-page .is-compact .club-profile-card__main > .client-avatar { width:36px; height:36px; flex:0 0 36px; font-size:12px; }
+.club-detail-page .is-compact .club-profile-card__body h1 { overflow:hidden; font-size:16px; line-height:24px; text-overflow:ellipsis; white-space:nowrap; }
+.club-detail-page .is-compact .club-profile-card__body :is(.client-badge, .club-profile-card__subline, p), .club-detail-page .is-compact .club-profile-card__tools > .client-icon-button { display:none; }
+.club-detail-page .is-compact .club-profile-card__tools { order:2; margin-left:0; }
+.club-detail-page .is-compact .club-profile-card__tools .client-icon-button { width:28px; height:28px; min-height:28px; }
+.club-detail-page .is-compact .club-profile-card__actions { min-width:0; flex:0 0 auto; justify-content:flex-end; gap:8px; border:0; padding:0; }
+.club-detail-page .is-compact :is(.club-profile-card__primary-actions, .club-profile-card__secondary-actions, .club-profile-card__community-actions) { gap:4px; border:0; margin:0; padding:0; }
+.club-detail-page .is-compact .club-profile-card__actions .client-button { min-width:0; min-height:28px; height:28px; gap:4px; padding:0 10px; font-size:14px; line-height:20px; white-space:nowrap; }
+.club-detail-page .is-compact .club-profile-card__actions .client-button svg { width:14px; height:14px; }
+
+/* 吸顶时返回按钮与俱乐部操作共享一行。 */
+.club-detail-page:has(.companion-directory-sticky.is-compact) .club-detail-page__heading { width:32px; }
+.club-detail-page:has(.companion-directory-sticky.is-compact) .club-detail-page__heading h1 { display:none; }
+.club-detail-page .companion-directory-sticky.is-compact { top:-24px; }
+.club-detail-page .companion-directory-sticky.is-compact .club-profile-card { padding-left:52px; }
+.club-detail-page .companion-directory-sticky.is-compact .club-profile-card { border-color:transparent; background:transparent; box-shadow:none; }

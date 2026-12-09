@@ -1774,7 +1774,7 @@
 }
 
 /* 消息、语音及资料更多操作菜单使用一致的液态玻璃浮层。 */
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .voice-mode-menu, .voice-more-menu, .companion-profile-card__menu) {
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .voice-mode-menu, .voice-more-menu, .companion-profile-card__menu, .mention-picker) {
   border:1px solid rgb(255 255 255 / 85%);
   border-radius:12px;
   padding:6px;
@@ -1783,9 +1783,9 @@
   backdrop-filter:blur(20px) saturate(135%);
   -webkit-backdrop-filter:blur(20px) saturate(135%);
 }
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .voice-mode-menu, .voice-more-menu, .companion-profile-card__menu) button { border-radius:8px; }
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .voice-mode-menu, .voice-more-menu, .companion-profile-card__menu) button:hover:not(:disabled) { background:rgb(255 222 93 / 25%); }
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .voice-mode-menu, .voice-more-menu, .companion-profile-card__menu) button:focus-visible { outline:2px solid #695a35; outline-offset:-2px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .voice-mode-menu, .voice-more-menu, .companion-profile-card__menu, .mention-picker) button { border-radius:8px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .voice-mode-menu, .voice-more-menu, .companion-profile-card__menu, .mention-picker) button:hover:not(:disabled) { background:rgb(255 222 93 / 25%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .voice-mode-menu, .voice-more-menu, .companion-profile-card__menu, .mention-picker) button:focus-visible { outline:2px solid #695a35; outline-offset:-2px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-mode-menu button svg { color:#806100; }
 [data-prototype-palette="high-fidelity"] .game-companion-client :is(.message-context-menu, .voice-channel-context-menu, .companion-profile-card__menu) button.is-danger:not(:disabled) { color:#bd3930; }
 
@@ -2021,3 +2021,8 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-service-level .client-voice-button.workbench-level-voice__bubble.is-playing .client-voice-button__duration { display:inline; white-space:nowrap; }
 
 [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-voice-panel__actions > .client-button.client-button--primary.yb-glass-button--primary:disabled { background:#e5e6eb; box-shadow:none; color:#69717e; opacity:1; }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .mention-picker button[aria-selected="true"] { background:rgb(255 222 93 / 25%); }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .club-detail-page .is-compact .club-profile-card__body .club-card__name-row .client-badge { display:none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .club-detail-page .is-compact .club-profile-card__actions .client-button.client-button { min-width:0; min-height:28px; height:28px; padding:0 10px; font-size:14px; line-height:20px; }

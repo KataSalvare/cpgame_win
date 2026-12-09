@@ -114,9 +114,11 @@ export interface WindowsSidebarProps {
   heading?: string
   footer?: ReactNode
   className?: string
+  collapsed?: boolean
+  toggle?: ReactNode
 }
 
-export function WindowsSidebar({ items, activeId, onSelect, heading, footer, className = '' }: WindowsSidebarProps) {
+export function WindowsSidebar({ items, activeId, onSelect, heading, footer, className = '', collapsed = false, toggle }: WindowsSidebarProps) {
   const groups = [...new Set(items.map((item) => item.group ?? ''))]
   return <nav className={`windows-sidebar ${className}`.trim()} aria-label={heading ?? '主导航'}>
     {heading && <div className="windows-sidebar__heading">{heading}</div>}
@@ -131,13 +133,15 @@ export function WindowsSidebar({ items, activeId, onSelect, heading, footer, cla
           type="button"
           key={item.id}
           className={`windows-sidebar__item${item.variant === 'primary' ? ' windows-sidebar__item--primary' : ''}${activeId === item.id ? ' is-active' : ''}`}
+          title={collapsed ? item.label : undefined}
           aria-current={activeId === item.id ? 'page' : undefined}
           aria-label={item.badge && item.badge > 0 ? `${item.label}，${item.badge} 条未读消息` : undefined}
           onClick={() => onSelect(item.id)}
-        >{item.icon && <span className="windows-sidebar__icon" aria-hidden="true">{item.icon}</span>}<span>{item.label}</span>{item.badge !== undefined && item.badge > 0 && <span className="windows-sidebar__badge" aria-hidden="true">{item.badge > 99 ? '99+' : item.badge}</span>}</button>)}
+        >{item.icon && <span className="windows-sidebar__icon" aria-hidden="true">{item.icon}</span>}<span className="windows-sidebar__label">{item.label}</span>{item.badge !== undefined && item.badge > 0 && <span className="windows-sidebar__badge" aria-hidden="true">{item.badge > 99 ? '99+' : item.badge}</span>}</button>)}
       </section>)}
     </div>
     {footer && <div className="windows-sidebar__footer">{footer}</div>}
+    {toggle}
   </nav>
 }
 

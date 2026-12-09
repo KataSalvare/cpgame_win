@@ -246,9 +246,6 @@
 .exam-submission-url input,.exam-submission-field textarea { min-width:0; min-height:36px; flex:1; border:1px solid var(--client-border); border-radius:6px; padding:8px 10px; color:var(--client-text); font:inherit; font-size:14px; }
 .exam-submission-url input[aria-invalid=true] { border-color:var(--prototype-text-secondary,#374151); }
 .exam-submission-url button,.exam-submission-add-url { justify-self:start; border:0; background:transparent; color:var(--prototype-text-secondary,#374151); font:inherit; font-size:12px; cursor:pointer; }
-.exam-submission-result { display:flex; gap:18px; border:0; margin:0; padding:0; font-size:14px; }
-.exam-submission-result legend { margin-bottom:8px; font-weight:600; }
-.exam-submission-result label { display:flex; align-items:center; gap:6px; }
 
 .game-companion-client .workbench-page:has(.workbench-overview-columns){height:100%;min-height:0;box-sizing:border-box}
 .workbench-overview-columns{display:grid;flex:1 1 0;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:stretch}

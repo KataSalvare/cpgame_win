@@ -40,6 +40,18 @@ const talentCategories = [
 
 export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion, onChatWithCompanion, searchable = false, showTalentCategoryFilter = false, companionSource = companions, stickyHeader }: Props) {
   const logic = useCompanionDirectoryLogic(clubId, companionSource)
+  const [headerCompact, setHeaderCompact] = useState(false)
+  const stickySentinelRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const sentinel = stickySentinelRef.current
+    const scrollRoot = sentinel?.closest('.windows-client-frame__main')
+    if (!sentinel || !scrollRoot || !stickyHeader) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setHeaderCompact(!entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0))
+    }, { root: scrollRoot, rootMargin: '-48px 0px 0px 0px', threshold: 0 })
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [stickyHeader, pageState])
   const [talentCategory, setTalentCategory] = useState<(typeof talentCategories)[number]['id']>('all')
   const visibleCompanions = showTalentCategoryFilter && talentCategory !== 'all'
     ? logic.visibleCompanions.filter(person => person.talentCategories?.includes(talentCategory))
@@ -57,7 +69,8 @@ export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion
   }
 
   return <section className="club-members-section" aria-label="陪玩列表">
-    <div className={stickyHeader || showTalentCategoryFilter ? 'companion-directory-sticky' : undefined}>
+    {stickyHeader && <div ref={stickySentinelRef} className="companion-directory-sentinel" aria-hidden="true" />}
+    <div className={stickyHeader || showTalentCategoryFilter ? `companion-directory-sticky${headerCompact ? ' is-compact' : ''}` : undefined}>
     {stickyHeader}
     <div className={`companion-directory-filters${showTalentCategoryFilter ? ' companion-directory-filters--talents' : ''}`}>
     {showTalentCategoryFilter && <CategoryTabs variant="filter" label="陪玩分类筛选" items={talentCategories} value={talentCategory} onChange={setTalentCategory} className="talent-category-filter" />}
