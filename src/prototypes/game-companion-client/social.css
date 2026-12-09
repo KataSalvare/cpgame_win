@@ -33,6 +33,7 @@
 .conversation-row__title{display:flex;min-width:0;align-items:center;gap:5px}
 .conversation-row__title>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conversation-row__title>svg{flex:0 0 auto;color:var(--client-muted)}
+.conversation-row__meta>.conversation-row__muted{color:var(--client-muted,#6b7280)}
 .conversation-group-tag--support{border-color:#efbd24;background:#fff4c2;color:#765300;font-weight:600}
 .conversation-row__copy strong{overflow:hidden;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
 .conversation-row__copy small{overflow:hidden;color:var(--client-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
@@ -1102,3 +1103,7 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .group-settings-member-profile .client-user-level-badge { position:relative; z-index:1; min-width:32px; min-height:18px; margin-top:-13px; border:1px solid #ffc044; border-radius:999px; padding:0 5px; background:linear-gradient(180deg,#ffedaa,#ffba30); color:#6e3900; box-shadow:0 1px 3px rgb(128 75 0 / 20%); }
 [data-prototype-palette="high-fidelity"] .game-companion-client .group-settings-member-profile .client-user-level-badge::before { margin-right:2px; color:#d67c00; content:'◆'; font-size:9px; }
 .group-admin-label--high-fidelity { display:none; }
+
+[data-prototype-palette] .conversation-row .social-unread-count.conversation-unread--muted { width:8px; min-width:8px; height:8px; padding:0; border-radius:50%; background:#c9362b; }
+
+.conversation-row .conversation-row__unread { position:absolute; z-index:1; top:-4px; right:-6px; }

@@ -199,10 +199,12 @@ export const initialConversations: SocialConversation[] = [
     ],
   },
   {
-    id: 'group-ordinary', kind: 'group', title: '普通用户群', initials: '普', members: ['friend-1', 'friend-2', 'friend-3', ...groupMemberExtraIds['group-ordinary']], unread: 0, ownerId: 'friend-3', adminIds: ['friend-1'], joinApprovalRequired: false,
+    id: 'group-ordinary', kind: 'group', title: '普通用户群', initials: '普', members: ['friend-1', 'friend-2', 'friend-3', ...groupMemberExtraIds['group-ordinary']], unread: 2, muted: true, ownerId: 'friend-3', adminIds: ['friend-1'], joinApprovalRequired: false,
     messages: [
       { id: 'ordinary-1', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '昨天 12:12', kind: 'text', content: '晚上还有人一起玩吗？' },
       { id: 'ordinary-2', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 12:13', kind: 'text', content: '我可以，晚点进房间。' },
+      { id: 'ordinary-3', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '现在', kind: 'text', content: '好，等你一起。' },
+      { id: 'ordinary-4', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '现在', kind: 'text', content: '我一会儿就到。' },
     ],
   },
   { id: 'direct-friend-2', kind: 'direct', title: '青柠汽水', initials: '柠', members: ['friend-2'], unread: 0, messages: [{ id: 'cmsg-1', senderId: 'friend-2', senderName: '青柠汽水', initials: '柠', time: '昨天 12:12', kind: 'text', content: '下次一起玩呀。' }] },
