@@ -1679,7 +1679,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .game-companion-client .premium-topup-dialog { padding:24px; }
 .game-companion-client .premium-topup-dialog > .transaction-agreement { margin-bottom:0; }
 .game-companion-client .premium-topup-dialog > footer { gap:11px; padding-top:20px; }
-.game-companion-client [data-overlay="premium-card-purchase-confirm"] .grayscale-confirmation-dialog__extra > .transaction-agreement { margin-bottom:0; }
+.game-companion-client [data-overlay="premium-card-purchase-confirm"] .grayscale-confirmation-dialog__extra > .transaction-agreement { justify-content:center; margin-bottom:0; }
 .premium-topup-dialog > footer .client-button:disabled { border-color: var(--prototype-border, #e5e7eb); background: var(--prototype-canvas, #f3f4f6); color: var(--prototype-text-subtle, #9ca3af); cursor: not-allowed; }
 .game-companion-client .windows-titlebar__actions { margin-right: 8px; }
 .game-companion-client .windows-titlebar { padding-left: 24px; }

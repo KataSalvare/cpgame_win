@@ -1917,7 +1917,7 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-level-title { display:inline; color:#242730; font-size:14px; font-weight:600; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-level-disclosure { display:none; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-service-level-actions { flex-wrap:wrap; justify-content:flex-end; gap:10px; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-level-voice__entry { min-height:32px; border:0; border-radius:999px; background:var(--yb-glass-secondary); box-shadow:var(--yb-glass-secondary-shadow); color:#35322a; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page .client-button.workbench-level-voice__entry { height:36px; min-height:36px; border:0; border-radius:999px; background:var(--yb-glass-secondary); box-shadow:var(--yb-glass-secondary-shadow); color:#35322a; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-service-options, [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-service-options[hidden] { display:grid; gap:6px; margin-top:12px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-service-option { grid-template-columns:minmax(0,1fr) auto auto; gap:12px; min-height:48px; border-radius:9px; padding:0 12px; background:#fff; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .workbench-service-option-price { color:#8c5c0c; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
@@ -2017,3 +2017,7 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page .checkout-cascader__column { gap: 2px; padding: 7px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page .checkout-cascader__option { min-height: 32px; padding: 5px 6px; line-height: 1.35; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .checkout-order-page :is(.checkout-cascader__option--service > strong, .checkout-cascader-result > strong) { color: #c9362b; }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-service-level .client-voice-button.workbench-level-voice__bubble.is-playing .client-voice-button__duration { display:inline; white-space:nowrap; }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-voice-panel__actions > .client-button.client-button--primary.yb-glass-button--primary:disabled { background:#e5e6eb; box-shadow:none; color:#69717e; opacity:1; }
