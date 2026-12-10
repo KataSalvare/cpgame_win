@@ -14,8 +14,6 @@ import {
   MAX_VOICE_CHANNEL_MEMBERS,
   voiceSubchannelIsFull,
   voiceSubchannelOpenSeats,
-  DEFAULT_VOICE_GROUP_CAPACITY,
-  MAX_VOICE_GROUP_MEMBERS,
   UNASSIGNED_VOICE_ROOM_ID,
   socialFriends,
   type ChatMessageKind,
@@ -528,8 +526,8 @@ export function useSocialLogic(initialConversationId?: string) {
     if (!activeVoiceRoom || !activeSubchannel) return
     if (activeVoiceRoom.channels.some((channel) => channel.members.some((member) => member.id === currentSocialUser.id))) return
     if (voiceSubchannelIsFull(activeSubchannel) || voiceRoomMemberCount(activeVoiceRoom) >= activeVoiceRoom.capacity) return
-    const self: VoiceMember = { ...currentSocialUser, role: activeVoiceRoom.currentRole, micOn: true, muted: false }
-    setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoom.id ? room : { ...room, channels: room.channels.map((channel) => channel.id === activeSubchannel.id ? { ...channel, members: [...channel.members, self], micQueueMemberIds: [...(channel.micQueueMemberIds ?? channel.members.filter((member) => member.micOn).map((member) => member.id)), self.id] } : channel) }))
+    const self: VoiceMember = { ...currentSocialUser, role: activeVoiceRoom.currentRole, micOn: !activeSubchannel.micApprovalRequired || activeVoiceRoom.currentRole !== 'member', muted: false }
+    setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoom.id ? room : { ...room, channels: room.channels.map((channel) => channel.id === activeSubchannel.id ? { ...channel, members: [...channel.members, self], micQueueMemberIds: [...(channel.micQueueMemberIds ?? channel.members.filter((member) => member.micOn).map((member) => member.id)), ...(self.micOn ? [self.id] : [])] } : channel) }))
   }
 
   const leaveVoice = () => {
@@ -554,16 +552,16 @@ export function useSocialLogic(initialConversationId?: string) {
     }) }))
   }
 
-  const setVoiceMemberMic = (memberId: string, micOn: boolean) => {
-    setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoomId ? room : { ...room, channels: room.channels.map((channel) => channel.id !== activeSubchannelId || !channel.members.some((member) => member.id === memberId) ? channel : updateMicQueue(channel, memberId, micOn)) }))
+  const setVoiceMemberMic = (memberId: string, micOn: boolean, roomId = activeVoiceRoomId, channelId = activeSubchannelId) => {
+    setVoiceRooms((rooms) => rooms.map((room) => room.id !== roomId ? room : { ...room, channels: room.channels.map((channel) => channel.id !== channelId || !channel.members.some((member) => member.id === memberId) ? channel : updateMicQueue(channel, memberId, micOn)) }))
   }
 
   const toggleSelfMute = () => {
     setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoomId ? room : { ...room, channels: room.channels.map((channel) => ({ ...channel, members: channel.members.map((member) => member.id === currentSocialUser.id ? { ...member, muted: !member.muted } : member) })) }))
   }
 
-  const createVoiceRoom = (name: string, capacity = DEFAULT_VOICE_GROUP_CAPACITY) => {
-    if (!Number.isInteger(capacity) || capacity < 1 || capacity > MAX_VOICE_GROUP_MEMBERS) return
+  const createVoiceRoom = (name: string) => {
+    const capacity = Number.MAX_SAFE_INTEGER
     const roomId = createId('room')
     const channelId = createId('channel')
     const room: VoiceRoom = { id: roomId, name: name.trim(), capacity, currentRole: 'owner', channels: [{ id: channelId, name: getNextVoiceChannelName(voiceRooms), isDefault: !voiceRooms.some((item) => item.channels.some((channel) => channel.isDefault)), capacity: Math.min(MAX_VOICE_CHANNEL_MEMBERS, capacity), messageFrequencySeconds: 5, micQueueDurationSeconds: 60, privacy: '公开', password: '', members: [{ ...currentSocialUser, role: 'owner', micOn: true, muted: false }] }] }
@@ -574,12 +572,7 @@ export function useSocialLogic(initialConversationId?: string) {
 
   const renameVoiceRoom = (name: string) => setVoiceRooms((rooms) => rooms.map((room) => room.id === activeVoiceRoomId ? { ...room, name: name.trim() } : room))
 
-  const updateVoiceRoom = (name: string, roomId = activeVoiceRoomId, capacity?: number) => setVoiceRooms((rooms) => rooms.map((room) => {
-    if (room.id !== roomId) return room
-    const nextCapacity = capacity ?? room.capacity
-    if (!Number.isInteger(nextCapacity) || nextCapacity < Math.max(voiceRoomMemberCount(room), ...room.channels.map((channel) => channel.capacity ?? 0)) || nextCapacity > MAX_VOICE_GROUP_MEMBERS) return room
-    return { ...room, name: name.trim(), capacity: nextCapacity }
-  }))
+  const updateVoiceRoom = (name: string, roomId = activeVoiceRoomId) => setVoiceRooms((rooms) => rooms.map((room) => room.id === roomId ? { ...room, name: name.trim() } : room))
 
   const moveVoiceRoom = (sourceRoomId: string, targetRoomId: string, insertAfter: boolean) => {
     const sourceRoom = voiceRooms.find((room) => room.id === sourceRoomId)
@@ -680,7 +673,7 @@ export function useSocialLogic(initialConversationId?: string) {
     const targetRoomId = roomId ?? activeVoiceRoomId
     const isUngrouped = targetRoomId === UNASSIGNED_VOICE_ROOM_ID
     const targetRoom = voiceRooms.find((room) => room.id === targetRoomId) ?? (isUngrouped ? createUnassignedVoiceRoom() : undefined)
-    const capacityLimit = isUngrouped ? MAX_VOICE_CHANNEL_MEMBERS : targetRoom?.capacity ?? 0
+    const capacityLimit = MAX_VOICE_CHANNEL_MEMBERS
     if (!targetRoom || (details.capacity !== null && (!Number.isInteger(details.capacity) || details.capacity < 1 || details.capacity > capacityLimit)) || !Number.isSafeInteger(details.messageFrequencySeconds) || details.messageFrequencySeconds < 0 || !Number.isSafeInteger(details.micQueueDurationSeconds) || details.micQueueDurationSeconds < 1) return
     const channelId = createId('channel')
     const newChannel = { ...details, id: channelId, name: details.name.trim(), isDefault: !voiceRooms.some((room) => room.channels.some((channel) => channel.isDefault)), password: details.privacy === '私密' ? details.password : '', members: [] }
@@ -693,7 +686,7 @@ export function useSocialLogic(initialConversationId?: string) {
 
   const updateSubchannel = (roomId: string | undefined, channelId: string, details: Omit<VoiceSubchannel, 'id' | 'members'>) => {
     const targetRoom = voiceRooms.find((item) => item.id === (roomId ?? activeVoiceRoomId))
-    if (!targetRoom || (details.capacity !== null && (!Number.isInteger(details.capacity) || details.capacity < 1 || details.capacity > targetRoom.capacity)) || !Number.isSafeInteger(details.messageFrequencySeconds) || details.messageFrequencySeconds < 0 || !Number.isSafeInteger(details.micQueueDurationSeconds) || details.micQueueDurationSeconds < 1) return
+    if (!targetRoom || (details.capacity !== null && (!Number.isInteger(details.capacity) || details.capacity < 1 || details.capacity > MAX_VOICE_CHANNEL_MEMBERS)) || !Number.isSafeInteger(details.messageFrequencySeconds) || details.messageFrequencySeconds < 0 || !Number.isSafeInteger(details.micQueueDurationSeconds) || details.micQueueDurationSeconds < 1) return
     const targetChannel = targetRoom.channels.find((item) => item.id === channelId)
     if (!targetChannel || (details.capacity !== null && details.capacity < targetChannel.members.length)) return
     setVoiceRooms((rooms) => rooms.map((room) => room.id !== targetRoom.id ? room : { ...room, channels: room.channels.map((channel) => channel.id === channelId ? { ...channel, ...details, name: details.name.trim(), password: details.privacy === '私密' ? details.password : '' } : channel) }))

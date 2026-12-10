@@ -1118,3 +1118,7 @@
 .mention-text--received{color:#c9362b;font-weight:600}
 .social-message__text .mention-text--received{display:inline-block;padding:1px 5px;border-radius:999px;background:#0668f9;color:#fff;font-weight:400;line-height:1.45;vertical-align:baseline}
 .mention-text--sent{color:#2f66c5;font-weight:600}
+
+.voice-mic-approval { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.voice-mic-approval > span { display: grid; gap: 4px; }
+.voice-mic-approval small { color: var(--client-muted); font-size: 12px; }

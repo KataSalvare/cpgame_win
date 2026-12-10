@@ -12,6 +12,7 @@ export type WalletTransaction = {
   date: string
   amount: number
   relatedOrderId?: string
+  settlementAmount?: number
 }
 
 export type PendingBeanSettlementEntry = {
@@ -123,7 +124,7 @@ export const walletEntries = {
     { id: 'diamond-003', title: '购买尊享卡', type: '购买尊享卡', date: '2026-10-19 22:05', amount: -240 },
   ],
   beans: [
-    { id: 'bean-001', title: '订单分账', type: '订单分账', date: '2026-10-23 09:10', amount: 20 },
+    { id: 'bean-001', title: '订单分账', type: '订单分账', date: '2026-10-23 09:10', amount: 90, settlementAmount: 100 },
     { id: 'bean-002', title: '礼物分账', type: '礼物分账', date: '2026-10-22 18:44', amount: -300 },
     { id: 'bean-003', title: '人工冻结', type: '人工冻结', date: '2026-10-20 14:12', amount: 500 },
   ],

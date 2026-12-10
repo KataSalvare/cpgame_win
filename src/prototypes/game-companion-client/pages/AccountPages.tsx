@@ -221,7 +221,7 @@ export function WalletLedgerPanel({ entries, pendingEntries }: { entries: readon
   const hasPendingTab = pendingEntries !== undefined
   return <div className="client-content account-page wallet-ledger-panel">
     {hasPendingTab && <CategoryTabs className="wallet-ledger-category-tabs" label="糖豆明细类型" items={[{ id: 'available', label: '可提现糖豆' }, { id: 'pending', label: '待结算糖豆' }, { id: 'withdrawals', label: '提现记录' }]} value={activeTab} onChange={setActiveTab} />}
-    {activeTab === 'available' ? <><CategoryTabs variant="filter" className="wallet-ledger-category-tabs wallet-ledger-filter-tabs" label="收支类型筛选" items={(['全部', '收入', '支出'] as const).map(item => ({ id: item, label: item }))} value={filter} onChange={setFilter} />{filteredEntries.length ? <TransactionList entries={filteredEntries} /> : <div className="account-empty-inline"><History size={22} /><strong>{entries.length ? `暂无${filter}记录` : '暂无收支记录'}</strong></div>}</> : activeTab === 'pending' ? <PendingBeanSettlementList entries={pendingEntries ?? []} /> : <BeanWithdrawalList />}
+    {activeTab === 'available' ? <><CategoryTabs variant="filter" className="wallet-ledger-category-tabs wallet-ledger-filter-tabs" label="收支类型筛选" items={(['全部', '收入', '支出'] as const).map(item => ({ id: item, label: item }))} value={filter} onChange={setFilter} />{filteredEntries.length ? <TransactionList entries={filteredEntries} showSettlement={hasPendingTab} /> : <div className="account-empty-inline"><History size={22} /><strong>{entries.length ? `暂无${filter}记录` : '暂无收支记录'}</strong></div>}</> : activeTab === 'pending' ? <PendingBeanSettlementList entries={pendingEntries ?? []} /> : <BeanWithdrawalList />}
   </div>
 }
 
@@ -487,9 +487,9 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
   </div>
 }
 
-function TransactionList({ entries }: { entries: readonly WalletTransaction[] }) {
+function TransactionList({ entries, showSettlement = false }: { entries: readonly WalletTransaction[]; showSettlement?: boolean }) {
   return <div className="wallet-transaction-list">{entries.map((entry) => <article className="wallet-transaction" key={entry.id}>
-    <header><span>{entry.type}</span><strong className={entry.amount > 0 ? 'is-income' : ''}>{entry.amount > 0 ? '+' : ''}{entry.amount.toLocaleString()}</strong></header>
+    <header><span className="wallet-transaction__type">{entry.type}{showSettlement && entry.settlementAmount != null && <small>糖豆结算 {entry.settlementAmount.toLocaleString()} · 预扣税 {(entry.settlementAmount * 0.1).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}</small>}</span><strong className={entry.amount > 0 ? 'is-income' : ''}>{entry.amount > 0 ? '+' : ''}{(showSettlement && entry.settlementAmount != null ? entry.settlementAmount * 0.9 : entry.amount).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}</strong></header>
     <dl><div><dt>流水号</dt><dd>{entry.id}</dd></div><div><dt>关联订单号</dt><dd>{entry.relatedOrderId ?? '—'}</dd></div><div><dt>时间</dt><dd>{entry.date}</dd></div></dl>
   </article>)}</div>
 }

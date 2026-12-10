@@ -7,14 +7,14 @@ import type { ClientOrder } from '../data/accountMockData'
 import { groupMembersMockData } from '../data/groupMembersMockData'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  BatteryCharging, BellOff, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Flame, Globe2, Headphones, MessageSquareText,
+  BatteryCharging, BellOff, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Globe2, Headphones, MessageSquareText,
   Gift, ImagePlus, LockKeyhole, Maximize2, MessageCircle, Mic, MicOff, MoreHorizontal, Pencil,
   PhoneOff, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users,
   Volume2, VolumeX, Copy, X,
 } from 'lucide-react'
 import { DialogPanel, NotificationToast } from '@/components/WindowsClient'
 import { ConfirmationDialog } from '@/prototypes/game-companion-client/components/ConfirmationDialog'
-import { currentSocialUser, initialSupportQueue, DEFAULT_VOICE_GROUP_CAPACITY, MAX_VOICE_CHANNEL_MEMBERS, MAX_VOICE_GROUP_MEMBERS, UNASSIGNED_VOICE_ROOM_ID, socialFriends, voiceSubchannelIsFull, voiceSubchannelOpenSeats, type ChatMessageKind, type SocialFriend, type SocialMessage, type VoiceMember, type VoiceRole, type VoiceSubchannel } from '../data/socialMockData'
+import { currentSocialUser, initialSupportQueue, MAX_VOICE_CHANNEL_MEMBERS, MAX_VOICE_GROUP_MEMBERS, UNASSIGNED_VOICE_ROOM_ID, socialFriends, voiceSubchannelIsFull, voiceSubchannelOpenSeats, type ChatMessageKind, type SocialFriend, type SocialMessage, type VoiceMember, type VoiceRole, type VoiceSubchannel } from '../data/socialMockData'
 import { clubs, companions, gifts } from '../data/mockData'
 import { PageStatePanel } from '../components/PageStatePanel'
 import type { useSocialLogic } from '../hooks/useSocialLogic'
@@ -49,7 +49,7 @@ type VoiceMemberAction = 'mute' | 'remove' | 'block' | 'role'
 type GroupManagementAction = { type: 'admin'; memberId: string; memberName: string; makeAdmin: boolean } | { type: 'remove'; memberId: string; memberName: string } | { type: 'admin-batch'; members: { id: string; name: string }[]; makeAdmin: boolean } | { type: 'remove-batch'; members: { id: string; name: string }[] } | { type: 'leave' | 'dissolve' }
 type ConversationActionType = 'pin' | 'read' | 'clear' | 'delete'
 type ConversationAction = { type: 'clear' | 'delete'; conversation: NonNullable<SocialLogic['selectedConversation']> }
-type VoiceMode = '自由模式' | '主持人模式' | '麦序模式'
+type VoiceMode = '自由模式' | '麦序模式'
 const getMicQueueMembers = (channel?: VoiceSubchannel | null) => {
   if (!channel) return []
   const activeIds = channel.members.filter((member) => member.micOn).map((member) => member.id)
@@ -658,12 +658,12 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const [roomDialog, setRoomDialog] = useState<'create' | 'edit' | null>(null)
   const [roomDialogTargetId, setRoomDialogTargetId] = useState<string | undefined>()
   const [roomName, setRoomName] = useState('')
-  const [roomCapacity, setRoomCapacity] = useState(DEFAULT_VOICE_GROUP_CAPACITY)
   const [channelDialog, setChannelDialog] = useState<{ mode: 'create' | 'edit'; id?: string; roomId?: string } | null>(null)
   const [channelName, setChannelName] = useState('')
   const [channelCapacity, setChannelCapacity] = useState('')
   const [channelMessageFrequency, setChannelMessageFrequency] = useState('')
   const [channelMicQueueDuration, setChannelMicQueueDuration] = useState('')
+  const [channelMicApproval, setChannelMicApproval] = useState(false)
   const [channelPrivacy, setChannelPrivacy] = useState<VoiceSubchannel['privacy']>('公开')
   const [channelPassword, setChannelPassword] = useState('')
   const [privateRoomPasswordTarget, setPrivateRoomPasswordTarget] = useState<{ roomId: string; channelId: string } | null>(null)
@@ -693,7 +693,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const [voiceModes, setVoiceModes] = useState<Record<string, VoiceMode>>({})
   const [micQueueCountdown, setMicQueueCountdown] = useState<{ memberId: string; seconds: number } | null>(null)
   const [voiceModeOpen, setVoiceModeOpen] = useState(false)
-  const [pendingMicRequest, setPendingMicRequest] = useState<{ channelId: string; member: VoiceMember } | null>(null)
+  const [pendingMicRequests, setPendingMicRequests] = useState<{ channelId: string; member: VoiceMember }[]>(() => (logic.activeSubchannel?.members ?? []).filter(member => member.id !== currentSocialUser.id && !member.micOn).map(member => ({ channelId: logic.activeSubchannel!.id, member })))
   const [feedback, setFeedback] = useState('')
   const [ownerIdCopyFeedback, setOwnerIdCopyFeedback] = useState('')
   const [leaveDialogOpen, setLeaveDialogOpen] = useState(false)
@@ -934,13 +934,11 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   }
   const channelDialogRoom = logic.voiceRooms.find((item) => item.id === channelDialog?.roomId)
   const channelDialogIsUngrouped = channelDialogRoom?.isUngrouped || channelDialog?.roomId === UNASSIGNED_VOICE_ROOM_ID
-  const channelCapacityLimit = channelDialogIsUngrouped ? MAX_VOICE_CHANNEL_MEMBERS : channelDialogRoom?.capacity ?? 0
+  const channelCapacityLimit = MAX_VOICE_CHANNEL_MEMBERS
   const channelCapacityValue = channelCapacity.trim() === '' ? null : Number(channelCapacity)
   const channelDialogCanSave = Boolean(channelDialog && channelName.trim() && (channelDialog.mode !== 'create' || channelImageDataUrl) && (channelCapacityValue === null || Number.isSafeInteger(channelCapacityValue) && channelCapacityValue >= Math.max(1, channelDialog.mode === 'edit' ? channelDialogRoom?.channels.find((item) => item.id === channelDialog.id)?.members.length ?? 1 : 1) && channelCapacityValue <= channelCapacityLimit) && (channelMessageFrequency.trim() === '' || Number.isSafeInteger(Number(channelMessageFrequency)) && Number(channelMessageFrequency) >= 1) && (channelMicQueueDuration.trim() === '' || Number.isSafeInteger(Number(channelMicQueueDuration)) && Number(channelMicQueueDuration) >= 1) && (channelPrivacy !== '私密' || /^\d{4}$/.test(channelPassword)))
   const members = channel?.members ?? []
   const roomMemberCount = room?.channels.reduce((total, item) => total + item.members.length, 0) ?? 0
-  const roomDialogMemberCount = logic.voiceRooms.find((item) => item.id === roomDialogTargetId)?.channels.reduce((total, item) => total + item.members.length, 0) ?? 0
-  const roomDialogMinCapacity = Math.max(roomDialogMemberCount, ...((logic.voiceRooms.find((item) => item.id === roomDialogTargetId)?.channels ?? []).map((item) => item.capacity ?? 0)), 1)
   const roomClub = ownerSource === 'club' ? clubs.find((club) => club.id === room?.clubId) ?? clubs[0] : undefined
   const roomOwner = ownerSource === 'personal' ? undefined : room?.ownerType === 'personal' ? socialFriends.find((friend) => friend.id === room.ownerId) : undefined
   const roomOwnerId = roomClub?.id ?? roomOwner?.profileId ?? currentSocialUser.profileId
@@ -956,7 +954,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const voiceMode = channel ? voiceModes[channel.id] ?? '自由模式' : '自由模式'
   const queueMembers = getMicQueueMembers(channel)
   const activeStageMembers = voiceMode === '麦序模式' ? queueMembers : members.filter((member) => member.micOn)
-  const activeMicRequest = pendingMicRequest?.channelId === channel?.id ? pendingMicRequest.member : null
+  const activeMicRequests = pendingMicRequests.filter(request => request.channelId === channel?.id && members.some(member => member.id === request.member.id && !member.micOn))
   const normalizedMemberSearch = memberSearch.trim().toLocaleLowerCase()
   const filteredMembers = members.filter((member) => member.name.toLocaleLowerCase().includes(normalizedMemberSearch))
   const contextRoom = channelContextMenu ? logic.voiceRooms.find((item) => item.id === channelContextMenu.roomId) : undefined
@@ -1038,12 +1036,12 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     setInvitees([])
     setInviteSearch('')
   }
-  const openCreateRoom = () => { setRoomName(''); setRoomCapacity(DEFAULT_VOICE_GROUP_CAPACITY); setRoomDialogTargetId(undefined); setRoomDialog('create') }
-  const openEditRoom = (targetRoom = room) => { if (!targetRoom) return; setRoomName(targetRoom.name); setRoomCapacity(targetRoom.capacity); setRoomDialogTargetId(targetRoom.id); setRoomDialog('edit') }
+  const openCreateRoom = () => { setRoomName(''); setRoomDialogTargetId(undefined); setRoomDialog('create') }
+  const openEditRoom = (targetRoom = room) => { if (!targetRoom) return; setRoomName(targetRoom.name); setRoomDialogTargetId(targetRoom.id); setRoomDialog('edit') }
   const saveRoom = () => {
-    if (!roomName.trim() || !Number.isInteger(roomCapacity) || roomCapacity < (roomDialog === 'edit' ? roomDialogMinCapacity : 1) || roomCapacity > MAX_VOICE_GROUP_MEMBERS) return
-    if (roomDialog === 'create') logic.createVoiceRoom(roomName, roomCapacity)
-    else logic.updateVoiceRoom(roomName, roomDialogTargetId, roomCapacity)
+    if (!roomName.trim()) return
+    if (roomDialog === 'create') logic.createVoiceRoom(roomName)
+    else logic.updateVoiceRoom(roomName, roomDialogTargetId)
     setRoomDialog(null)
   }
   const openChannelDialog = (mode: 'create' | 'edit', id?: string, roomId = room?.id) => {
@@ -1054,6 +1052,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     setChannelCapacity(targetChannel?.capacity == null ? '' : String(targetChannel.capacity))
     setChannelMessageFrequency(targetChannel ? String(targetChannel.messageFrequencySeconds || '') : '')
     setChannelMicQueueDuration(targetChannel ? String(targetChannel.micQueueDurationSeconds) : '')
+    setChannelMicApproval(targetChannel?.micApprovalRequired ?? false)
     setChannelPrivacy(targetChannel?.privacy ?? '公开')
     setChannelPassword(targetChannel?.password ?? '')
     setChannelImageDataUrl(targetChannel?.imageDataUrl ?? '')
@@ -1073,10 +1072,9 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
       setFeedback('房间名称不能重复。')
       return
     }
-    const targetRoom = logic.voiceRooms.find((item) => item.id === channelDialog.roomId)
-    const capacityLimit = channelDialog.roomId === UNASSIGNED_VOICE_ROOM_ID || targetRoom?.isUngrouped ? MAX_VOICE_CHANNEL_MEMBERS : targetRoom?.capacity ?? 0
+    const capacityLimit = MAX_VOICE_CHANNEL_MEMBERS
     if ((capacity !== null && (capacity < Math.max(1, editingChannel?.members.length ?? 1) || capacity > capacityLimit))) return
-    const details = { name: channelName, imageDataUrl: channelImageDataUrl || undefined, capacity, messageFrequencySeconds, micQueueDurationSeconds, privacy: channelPrivacy, password: channelPassword }
+    const details = { name: channelName, imageDataUrl: channelImageDataUrl || undefined, capacity, messageFrequencySeconds, micQueueDurationSeconds, micApprovalRequired: channelMicApproval, privacy: channelPrivacy, password: channelPassword }
     if (channelDialog.mode === 'create') logic.createSubchannel(details, channelDialog.roomId)
     else if (channelDialog.id) logic.updateSubchannel(channelDialog.roomId, channelDialog.id, details)
     setChannelDialog(null)
@@ -1097,7 +1095,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   }
   const toggleRole = (member: VoiceMember) => setMemberAction({ type: 'role', member })
   const memberActionLabel = !memberAction ? '' : memberAction.type === 'mute'
-    ? memberAction.member.muted ? '解除静音' : '静音'
+    ? memberAction.member.muted ? '解除静麦' : '静麦'
     : memberAction.type === 'remove' ? '移出房间'
       : memberAction.type === 'role' ? memberAction.member.role === 'admin' ? '撤销管理员' : '设为管理员'
         : '拉黑'
@@ -1114,7 +1112,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
       }
     }
     if (type === 'role') logic.setVoiceMemberRole(member.id, member.role === 'admin' ? 'member' : 'admin')
-    setFeedback(type === 'block' ? `已拉黑「${member.name}」，并从语音房成员中移除。` : type === 'role' ? member.role === 'admin' ? `已撤销「${member.name}」的管理员身份。` : `已将「${member.name}」设为管理员。` : `已${memberActionLabel}「${member.name}」。`)
+    setFeedback(type === 'mute' ? member.muted ? '用户已解除静麦' : '用户已静麦' : type === 'block' ? `已拉黑「${member.name}」，并从语音房成员中移除。` : type === 'role' ? member.role === 'admin' ? `已撤销「${member.name}」的管理员身份。` : `已将「${member.name}」设为管理员。` : `已${memberActionLabel}「${member.name}」。`)
     setMemberAction(null)
   }
 
@@ -1259,7 +1257,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         </div>}
         <div className="voice-room-list">{searchableVoiceRooms.map((item) => <section className={`voice-room-group${item.isUngrouped ? ' is-ungrouped-rooms' : ''}${selectedVoiceChannel.roomId === item.id ? ' is-active' : ''}${draggedVoiceChannel && item.id !== draggedVoiceChannel.roomId && item.currentRole !== 'member' ? ' is-channel-drop-target' : ''}${draggedVoiceGroupId && draggedVoiceGroupId !== item.id && !item.isUngrouped && item.currentRole !== 'member' ? ' is-group-drop-target' : ''}${draggedVoiceGroupId === item.id ? ' is-group-dragging' : ''}`} key={item.id} onDragOver={(event) => { if (item.isUngrouped && event.dataTransfer.types.includes('application/x-voice-room-channel') && draggedVoiceChannel?.roomId !== item.id) event.preventDefault() }} onDrop={(event) => { if (item.isUngrouped && event.dataTransfer.types.includes('application/x-voice-room-channel')) { event.preventDefault(); moveDraggedVoiceChannel(item.id) } }}>
           {!item.isUngrouped && <div className="voice-room-heading-row" onContextMenu={(event) => openRoomContextMenu(event, item.id)} onDragOver={(event) => { if (event.dataTransfer.types.includes('application/x-voice-room-group') && draggedVoiceGroupId !== item.id && item.currentRole !== 'member') event.preventDefault(); else if (event.dataTransfer.types.includes('application/x-voice-room-channel') && item.currentRole !== 'member' && draggedVoiceChannel?.roomId !== item.id) event.preventDefault() }} onDrop={(event) => { if (event.dataTransfer.types.includes('application/x-voice-room-group')) { event.preventDefault(); event.stopPropagation(); const bounds = event.currentTarget.getBoundingClientRect(); moveDraggedVoiceGroup(item.id, event.clientY >= bounds.top + bounds.height / 2); return } if (event.dataTransfer.types.includes('application/x-voice-room-channel')) { event.preventDefault(); event.stopPropagation(); moveDraggedVoiceChannel(item.id) } }}>
-            <button type="button" className="voice-room-heading" draggable={!userPerspective && !item.isUngrouped && item.currentRole !== 'member'} onDragStart={(event) => { if (userPerspective || item.isUngrouped || item.currentRole === 'member') { event.preventDefault(); return } event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('application/x-voice-room-group', item.id); setDraggedVoiceGroupId(item.id) }} onDragEnd={() => setDraggedVoiceGroupId(null)} aria-expanded={!collapsedRoomIds.includes(item.id)} onClick={() => setCollapsedRoomIds((ids) => ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id])}><ChevronRight size={14} className={`voice-room-chevron${collapsedRoomIds.includes(item.id) ? '' : ' is-expanded'}`} /><span>{item.isUngrouped ? <Volume2 size={15} /> : <Users size={15} />}</span><strong>{item.name}</strong><small className="voice-room-heading__count">{item.isUngrouped ? `${item.channels.length} 个房间` : `${item.channels.reduce((total, roomChannel) => total + roomChannel.members.length, 0)}/${item.capacity}`}</small></button>
+            <button type="button" className="voice-room-heading" draggable={!userPerspective && !item.isUngrouped && item.currentRole !== 'member'} onDragStart={(event) => { if (userPerspective || item.isUngrouped || item.currentRole === 'member') { event.preventDefault(); return } event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('application/x-voice-room-group', item.id); setDraggedVoiceGroupId(item.id) }} onDragEnd={() => setDraggedVoiceGroupId(null)} aria-expanded={!collapsedRoomIds.includes(item.id)} onClick={() => setCollapsedRoomIds((ids) => ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id])}><ChevronRight size={14} className={`voice-room-chevron${collapsedRoomIds.includes(item.id) ? '' : ' is-expanded'}`} /><span>{item.isUngrouped ? <Volume2 size={15} /> : <Users size={15} />}</span><strong>{item.name}</strong></button>
             {!userPerspective && !item.isUngrouped && <button type="button" className="voice-create-child-channel" aria-label={`在${item.name}创建房间`} title="新增房间" onClick={() => openChannelDialog('create', undefined, item.id)}><Plus size={13} /></button>}
             {!userPerspective && !item.isUngrouped && <button type="button" className="windows-icon-button voice-tree-manage" aria-label={`编辑${item.name}分组`} title="编辑分组" onClick={() => openEditRoom(item)}><Pencil size={13} /></button>}
           </div>}
@@ -1285,7 +1283,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
             <div className="voice-mic-mode"><SlidersHorizontal size={14} /><select value={micMode} onChange={(event) => setMicMode(event.target.value)} aria-label="语音感应选项"><option>语音感应</option><option value="按键发言">按键发言（{pushToTalkShortcut}）</option></select><details className="voice-mic-mode__glass" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}><summary aria-label="语音感应选项">{micMode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : micMode}<ChevronDown size={14} /></summary><div className="voice-mic-mode__options">{['语音感应', '按键发言'].map((mode) => <button type="button" key={mode} className={micMode === mode ? 'is-selected' : ''} onClick={(event) => { setMicMode(mode); event.currentTarget.closest('details')?.removeAttribute('open') }}>{mode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : mode}{micMode === mode && <Check size={14} />}</button>)}</div></details></div>
             {!userPerspective && <button type="button" className={`voice-quick-action voice-quick-action--icon${recording ? ' is-active' : ''}`} ref={recordingEntryButton} onClick={requestRoomRecording} disabled={!logic.isInVoice} aria-label={recording ? '停止录音' : '录音'} data-tooltip={recording ? '停止录音' : '录音'}><Circle size={15} />{recording && <i />}</button>}
             <div className="voice-device-control">
-              <button type="button" className={`voice-quick-action voice-quick-action--icon${logic.isInVoice && logic.isSelfMuted ? ' is-active' : ''}`} onClick={logic.toggleSelfMute} disabled={!logic.isInVoice} aria-label={logic.isSelfMuted ? '取消麦克风静音' : '麦克风静音'}>{logic.isSelfMuted ? <MicOff size={15} /> : <Mic size={15} />}</button>
+              <button type="button" className={`voice-quick-action voice-quick-action--icon${logic.isInVoice && logic.isSelfMuted ? ' is-active' : ''}`} onClick={logic.toggleSelfMute} disabled={!logic.isInVoice} aria-label={logic.isSelfMuted ? '解除静麦' : '静麦'}>{logic.isSelfMuted ? <MicOff size={15} /> : <Mic size={15} />}</button>
               <div className="voice-volume-popover"><label><output>{micInputVolume}</output><input type="range" min="0" max="100" value={micInputVolume} onChange={(event) => setMicInputVolume(Number(event.target.value))} aria-label="麦克风音量" /></label></div>
             </div>
             <div className={`voice-device-control${volumePopover === 'speaker' ? ' is-open' : ''}`}>
@@ -1293,18 +1291,18 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
               <div className="voice-volume-popover"><label><output>{outputVolume}</output><input type="range" min="0" max="100" value={outputVolume} onChange={(event) => setOutputVolume(Number(event.target.value))} aria-label="扬声器音量" /></label></div>
             </div>
           </div>
-          <div className="voice-device-panel__join"><span>{logic.isInVoice ? logic.isMicOn ? '麦克风已开启' : '当前在听' : '正在浏览房间'}</span><button type="button" onClick={logic.isInVoice ? logic.toggleMic : logic.joinVoice} disabled={!logic.isInVoice && (voiceSubchannelIsFull(channel!) || roomMemberCount >= (room?.capacity ?? MAX_VOICE_GROUP_MEMBERS))} aria-label={logic.isInVoice ? logic.isMicOn ? '下麦' : '上麦' : '加入语音'}>{logic.isInVoice ? logic.isMicOn ? <><MicOff size={14} />下麦</> : <><Mic size={14} />上麦</> : <><Headphones size={14} />加入语音</>}</button></div>
+          <div className="voice-device-panel__join"><span>{logic.isInVoice ? logic.isMicOn ? '麦克风已开启' : '当前在听' : '正在浏览房间'}</span><button type="button" onClick={() => { if (!logic.isInVoice) logic.joinVoice(); else if (!logic.isMicOn && channel?.micApprovalRequired && !canManage) { const self = channel.members.find(member => member.id === currentSocialUser.id); if (self) setPendingMicRequests(current => current.some(request => request.channelId === channel.id && request.member.id === self.id) ? current : [...current, { channelId: channel.id, member: self }]); setFeedback('已提交上麦申请。') } else logic.toggleMic() }} disabled={!logic.isInVoice && (voiceSubchannelIsFull(channel!) || roomMemberCount >= (room?.capacity ?? MAX_VOICE_GROUP_MEMBERS))} aria-label={logic.isInVoice ? logic.isMicOn ? '下麦' : '上麦' : '加入语音'}>{logic.isInVoice ? logic.isMicOn ? <><MicOff size={14} />下麦</> : <><Mic size={14} />上麦</> : <><Headphones size={14} />加入语音</>}</button></div>
         </section>
       </aside>
 
       <section className="voice-stage" aria-label="语音房麦位">
         <header className="voice-stage__header">
-          <div className="voice-stage__room-identity"><AvatarMark initials={channel?.name.slice(0, 1) ?? '房'} imageUrl={channel?.imageDataUrl} size="md" /><div className="voice-stage__room-copy"><strong className="voice-stage__room-name">{channel?.name ?? '语音房'}</strong><div className="voice-stage__room-meta"><span>ID：{channel?.id ?? '—'}</span><span>{members.length}/{channel?.capacity ?? '不限'} 人</span><span><Flame size={12} />热度 {channel?.heat ?? 0}</span></div></div></div>
+          <div className="voice-stage__room-identity"><AvatarMark initials={channel?.name.slice(0, 1) ?? '房'} imageUrl={channel?.imageDataUrl} size="md" /><div className="voice-stage__room-copy"><strong className="voice-stage__room-name">{channel?.name ?? '语音房'}</strong><div className="voice-stage__room-meta"><span>ID：{channel?.id ?? '—'}</span><span>{members.length}/{channel?.capacity ?? '不限'} 人</span></div></div></div>
           <div className="voice-stage__header-actions">
             <button type="button" className="voice-support-call" aria-label={customerServicePerspective ? `呼叫通知，${callNotificationCount} 条待处理` : undefined} onClick={customerServicePerspective ? onOpenCallNotifications : () => setSupportDialogOpen(true)}><Headphones size={14} />{customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'}{customerServicePerspective && callNotificationCount > 0 && <span className="voice-support-call__count" aria-hidden="true">{callNotificationCount > 99 ? '99+' : callNotificationCount}</span>}</button>
             <div className="voice-mode-control" ref={voiceModeMenuRef}>
             {userPerspective ? <span className="voice-mode-trigger voice-mode-trigger--readonly">{voiceMode}</span> : <button type="button" className="voice-mode-trigger" aria-haspopup="menu" aria-expanded={voiceModeOpen} onClick={() => setVoiceModeOpen((open) => !open)}><span>{voiceMode}</span><ChevronDown size={14} /></button>}
-            {voiceModeOpen && <div className="voice-mode-menu" role="menu" aria-label="选择房间模式">{(['自由模式', '主持人模式', '麦序模式'] as const).map((mode) => <button type="button" role="menuitemradio" aria-checked={voiceMode === mode} className={voiceMode === mode ? 'is-selected' : ''} key={mode} onClick={() => { if (channel) { setVoiceModes((current) => ({ ...current, [channel.id]: mode })); const requester = mode === '主持人模式' && canManage ? channel.members.find((member) => member.id !== currentSocialUser.id && !member.micOn) : undefined; setPendingMicRequest(requester ? { channelId: channel.id, member: requester } : null) } setVoiceModeOpen(false) }}>{mode}{voiceMode === mode && <Check size={14} />}</button>)}</div>}
+            {voiceModeOpen && <div className="voice-mode-menu" role="menu" aria-label="选择房间模式">{(['自由模式', '麦序模式'] as const).map((mode) => <button type="button" role="menuitemradio" aria-checked={voiceMode === mode} className={voiceMode === mode ? 'is-selected' : ''} key={mode} onClick={() => { if (channel) { setVoiceModes((current) => ({ ...current, [channel.id]: mode })) } setVoiceModeOpen(false) }}>{mode}{voiceMode === mode && <Check size={14} />}</button>)}</div>}
             </div>
             <div className="voice-more-control" ref={moreFeaturesRef}>
               <button type="button" className="voice-more-trigger" aria-label="更多功能" data-tooltip="更多功能" aria-haspopup="menu" aria-expanded={moreFeaturesOpen} onClick={() => { setMoreFeaturesOpen((open) => !open); setVoiceModeOpen(false) }}><MoreHorizontal size={16} /></button>
@@ -1316,7 +1314,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
             </div>
           </div>
         </header>
-        {voiceMode === '主持人模式' && activeMicRequest && <div className="voice-mic-request" role="status"><div><AvatarMark initials={activeMicRequest.initials} size="sm" /><span className="voice-mic-request__copy"><strong>{activeMicRequest.name}</strong> 请求上麦</span></div><div><button type="button" onClick={() => setPendingMicRequest(null)}>拒绝</button><button type="button" className="is-primary" onClick={() => { logic.setVoiceMemberMic(activeMicRequest.id, true); setPendingMicRequest(null); setFeedback(`已同意 ${activeMicRequest.name} 上麦。`) }}>同意</button></div></div>}
+        {voiceMode === '麦序模式' && channel?.micApprovalRequired && canManage && activeMicRequests.map(({ member }) => <div className="voice-mic-request" role="status" key={member.id}><div><AvatarMark initials={member.initials} size="sm" /><span className="voice-mic-request__copy"><strong>{member.name}</strong> 请求上麦</span></div><div><button type="button" onClick={() => setPendingMicRequests(current => current.filter(request => request.channelId !== channel?.id || request.member.id !== member.id))}>拒绝</button><button type="button" className="is-primary" onClick={() => { logic.setVoiceMemberMic(member.id, true); setPendingMicRequests(current => current.filter(request => request.channelId !== channel?.id || request.member.id !== member.id)); setFeedback(`已同意 ${member.name} 上麦。`) }}>同意</button></div></div>)}
         <div className="voice-member-grid">{Array.from({ length: voiceMode === '麦序模式' ? channel?.capacity ?? activeStageMembers.length : activeStageMembers.length }, (_, index) => {
           const member = activeStageMembers[index]
           return <div className={`voice-seat${member ? ' is-occupied' : ''}`} key={member?.id ?? `seat-${index}`}>
@@ -1325,7 +1323,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
               <strong><UserNameWithLevel name={`${member.name}${member.id === currentSocialUser.id ? '（我）' : ''}`} identityId={member.id} /></strong>
               {member.role !== 'member' && !(userPerspective && member.id === currentSocialUser.id) && <span className="voice-role-label">{roleLabel(member.role)}</span>}
               {voiceMode === '麦序模式' && index === 0 && micQueueCountdown?.memberId === member.id && <span className="voice-seat__countdown" role="timer" aria-label={`麦序剩余${micQueueCountdown.seconds}秒`}>{micQueueCountdown.seconds}秒</span>}
-              {canManage && member.id !== currentSocialUser.id && <div className="voice-seat__management"><button type="button" onClick={() => setMemberAction({ type: 'mute', member })}>{member.muted ? '解除静音' : '静音'}</button><button type="button" onClick={() => setMemberAction({ type: 'remove', member })}>移出</button><button type="button" onClick={() => setMemberAction({ type: 'block', member })}>拉黑</button><button type="button" onClick={() => room && channel && openSingleMoveDialogFor(member, room.id, channel.id)}>移动至其他房间</button>{isOwner && member.role !== 'owner' && <button type="button" onClick={() => toggleRole(member)}>{member.role === 'admin' ? '撤销管理员' : '设为管理员'}</button>}</div>}
+              {canManage && member.id !== currentSocialUser.id && <div className="voice-seat__management"><button type="button" onClick={() => setMemberAction({ type: 'mute', member })}>{member.muted ? '解除静麦' : '静麦'}</button><button type="button" onClick={() => setMemberAction({ type: 'remove', member })}>移出</button><button type="button" onClick={() => setMemberAction({ type: 'block', member })}>拉黑</button><button type="button" onClick={() => room && channel && openSingleMoveDialogFor(member, room.id, channel.id)}>移动至其他房间</button>{isOwner && member.role !== 'owner' && <button type="button" onClick={() => toggleRole(member)}>{member.role === 'admin' ? '撤销管理员' : '设为管理员'}</button>}</div>}
             </> : <><span className="voice-seat__empty"><Mic size={18} /></span><span>空麦位 {index + 1}</span></>}
           </div>
         })}</div>
@@ -1423,9 +1421,8 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
       </label>
       {privateRoomPasswordError && <p id="voice-private-room-password-error" className="voice-private-room-password-error" role="alert">{privateRoomPasswordError}</p>}
     </DialogPanel>}
-    {roomDialog && <DialogPanel overlayId="voice-room-dialog" title={roomDialog === 'create' ? '创建分组' : '编辑分组'} description={roomDialog === 'create' ? '创建后自动添加一个公开房间。' : undefined} onClose={() => setRoomDialog(null)} width={500} className="voice-group-dialog" footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setRoomDialog(null)}>取消</button><button type="button" className="client-button client-button--primary" onClick={saveRoom} disabled={!roomName.trim() || !Number.isInteger(roomCapacity) || roomCapacity < (roomDialog === 'edit' ? roomDialogMinCapacity : 1) || roomCapacity > MAX_VOICE_GROUP_MEMBERS}>{roomDialog === 'create' ? '创建分组' : '保存'}</button></>}>
+    {roomDialog && <DialogPanel overlayId="voice-room-dialog" title={roomDialog === 'create' ? '创建分组' : '编辑分组'} onClose={() => setRoomDialog(null)} width={500} className="voice-group-dialog" footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setRoomDialog(null)}>取消</button><button type="button" className="client-button client-button--primary" onClick={saveRoom} disabled={!roomName.trim()}>{roomDialog === 'create' ? '创建分组' : '保存'}</button></>}>
       <label className="social-form-field">分组名称<input value={roomName} onChange={(event) => setRoomName(event.target.value)} maxLength={24} placeholder="输入分组名称" /></label>
-      <label className="social-form-field">分组最大人数（含所有房间）<input type="number" inputMode="numeric" min={roomDialog === 'edit' ? roomDialogMinCapacity : 1} max={MAX_VOICE_GROUP_MEMBERS} step={1} value={roomCapacity} onChange={(event) => setRoomCapacity(Number(event.target.value))} aria-label="分组最大人数，包含分组内所有房间" /></label>
     </DialogPanel>}
     {deleteVoiceRoomId && <ConfirmationDialog overlayId="delete-voice-group-dialog" title={`删除「${deletingVoiceRoom?.name ?? '分组'}」`} confirmLabel="确认删除" confirmDisabled={!canDeleteVoiceGroup} onCancel={() => setDeleteVoiceRoomId(null)} onConfirm={() => { const removed = logic.deleteVoiceRoom(deleteVoiceRoomId, deleteVoiceRoomWithChannels); setFeedback(removed ? deleteVoiceRoomWithChannels ? '分组及房间已删除，成员已移入其他房间。' : '分组已删除，房间已移至未分组。' : '其他房间没有足够的空位，无法删除。'); setDeleteVoiceRoomId(null) }}>
       <fieldset className="voice-delete-group-options" aria-label="删除范围"><label><input type="radio" name="voice-delete-group-scope" checked={!deleteVoiceRoomWithChannels} onChange={() => setDeleteVoiceRoomWithChannels(false)} /><span><strong>仅删除分组</strong><small>保留房间</small></span></label><label><input type="radio" name="voice-delete-group-scope" checked={deleteVoiceRoomWithChannels} onChange={() => setDeleteVoiceRoomWithChannels(true)} /><span><strong>删除分组及房间</strong><small>删除当前分组下的全部房间，房间内成员从被删除的房间内移出</small></span></label></fieldset>
@@ -1434,7 +1431,8 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
 
     {memberContextMenu && <div ref={memberMenuRef} className="voice-channel-context-menu voice-member-context-menu" role="menu" aria-label={`${memberContextMenu.member.name}成员操作`} style={{ left: memberContextMenu.x, top: memberContextMenu.y }} onContextMenu={(event) => event.preventDefault()}>
       <div className="voice-member-context-menu__title"><AvatarMark initials={memberContextMenu.member.initials} size="sm" /><strong><UserNameWithLevel name={memberContextMenu.member.name} identityId={memberContextMenu.member.id} /></strong></div>
-      <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { setMemberAction({ type: 'mute', member: memberContextMenu.member }); setMemberContextMenu(null) }}><MicOff size={15} />{memberContextMenu.member.muted ? '解除静音' : '静音'}</button>
+      <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.micOn || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { logic.setVoiceMemberMic(memberContextMenu.member.id, true, memberContextMenu.roomId, memberContextMenu.channelId); setPendingMicRequests(current => current.filter(request => request.channelId !== memberContextMenu.channelId || request.member.id !== memberContextMenu.member.id)); setFeedback(`已将「${memberContextMenu.member.name}」报上麦。`); setMemberContextMenu(null) }}><Mic size={15} />报上麦</button>
+      <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { setMemberAction({ type: 'mute', member: memberContextMenu.member }); setMemberContextMenu(null) }}><MicOff size={15} />{memberContextMenu.member.muted ? '解除静麦' : '静麦'}</button>
       <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { setMemberAction({ type: 'remove', member: memberContextMenu.member }); setMemberContextMenu(null) }}><X size={15} />移出房间</button>
       <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { setMemberAction({ type: 'block', member: memberContextMenu.member }); setMemberContextMenu(null) }}><Flag size={15} />拉黑</button>
       {isOwner && memberContextMenu.member.id !== currentSocialUser.id && <button type="button" role="menuitem" onClick={() => { setMemberAction({ type: 'role', member: memberContextMenu.member }); setMemberContextMenu(null) }}><Users size={15} />{memberContextMenu.member.role === 'admin' ? '撤销管理员' : '设为管理员'}</button>}
@@ -1449,6 +1447,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         <label className="social-form-field">人数上限<input type="number" min={1} max={channelCapacityLimit} value={channelCapacity} onChange={(event) => setChannelCapacity(event.target.value)} placeholder="控制进入房间的人数上限，置空表示不限制。" aria-label="人数上限，置空表示不限制" /></label>
         <label className="social-form-field voice-frequency-field">发言频控（秒）<input type="number" min={1} step={1} value={channelMessageFrequency} onChange={(event) => setChannelMessageFrequency(event.target.value)} placeholder="控制房间内连续发言的频率，置空表示不限制。" aria-label="发言频控秒数，置空表示不限制" /></label>
         <label className="social-form-field">麦序时长（秒）<input type="number" min={1} step={1} value={channelMicQueueDuration} onChange={(event) => setChannelMicQueueDuration(event.target.value)} placeholder="控制房间内麦序模式的发言时长，置空表示默认值60秒。" aria-label="麦序时长秒数，置空表示默认值60秒" /></label>
+        <div className="voice-mic-approval"><span><strong>上麦申请</strong><small>设置房间内成员上麦是否需要房主/管理员同意。</small></span><button type="button" role="switch" aria-label="上麦申请" aria-checked={channelMicApproval} className={`group-settings-toggle${channelMicApproval ? ' is-on' : ''}`} onClick={() => setChannelMicApproval(current => !current)}><span /></button></div>
         <fieldset className="voice-privacy-choice"><legend>房间权限</legend><div className="voice-privacy-choice__options"><label><input type="radio" name="channelPrivacy" checked={channelPrivacy === '公开'} onChange={() => { setChannelPrivacy('公开'); setChannelPassword('') }} /><Globe2 size={17} /><span><strong>公开房间</strong></span></label><label><input type="radio" name="channelPrivacy" checked={channelPrivacy === '私密'} onChange={() => setChannelPrivacy('私密')} /><LockKeyhole size={17} /><span><strong>私密房间</strong><small>需设置4位数字密码</small></span></label></div></fieldset>
         {channelPrivacy === '私密' && <label className="social-form-field"><span>房间密码<span className="social-required-mark" aria-hidden="true">*</span></span><input type="text" inputMode="numeric" value={channelPassword} onChange={(event) => setChannelPassword(event.target.value.replace(/\D/g, '').slice(0, 4))} maxLength={4} pattern="[0-9]{4}" placeholder="请设置房间密码，4位数字" autoComplete="new-password" required aria-invalid={Boolean(channelPassword) && !/^\d{4}$/.test(channelPassword)} /></label>}
       </div>
