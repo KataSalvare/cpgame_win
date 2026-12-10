@@ -57,7 +57,7 @@ export function WorkbenchOrderActionDialog({ logic: w }: { logic: WorkbenchLogic
         w.setOrderAction(null)
       }}>
       {action.action === '免单' ? <>
-        <div className="order-purchased-quantity"><span>已购数量</span><strong>{order.duration} {order.durationUnit}</strong></div>
+        <div className="order-purchased-quantity"><span>服务数量</span><strong>{order.duration} {order.durationUnit}</strong></div>
         <div className="workbench-waiver-field">
           <span>免单数量</span>
           <div className="checkout-duration__controls order-early-end-quantity__controls">

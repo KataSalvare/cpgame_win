@@ -42,6 +42,8 @@ export type OrderTimeSegment = {
   id: string
   startAt: string | null
   endAt: string | null
+  companionName?: string
+  companionId?: string
   category?: '免单' | '提前结束' | '售后'
   amount?: number | null
 }
@@ -70,6 +72,7 @@ export type ClientOrder = {
   premiumCardId?: string
   remark: string
   status: OrderStatus
+  isTransferred?: boolean
   review?: OrderReview
   earlyEndPending?: boolean
   earlyEndCompletedQuantity?: number
@@ -132,6 +135,7 @@ export const walletEntries = {
 }
 
 export const initialOrders: ClientOrder[] = [
+  { id: 'GC-20261030-0002', companionId: 'companion-001', companionName: '林间晚风', companionInitials: '晚风', serviceItemName: '组队开黑', serviceName: '默契排位', levelName: '进阶场', gameName: '无畏契约', duration: 2, durationUnit: '局', unitPrice: 160, amount: 320, paymentSource: 'wallet', remark: '', status: '已暂停', isTransferred: true, createdAt: '2026-10-30 10:20', serviceSegments: [{ id: 'transfer-1', companionName: '折光', companionId: 'companion-006', startAt: '2026-10-30 10:30', endAt: '2026-10-30 11:00' }, { id: 'transfer-2', companionName: '林间晚风', companionId: 'companion-001', startAt: '2026-10-30 11:05', endAt: '2026-10-30 11:35' }], afterSalesSegments: [] },
   { id: 'GC-20261018-0051', companionId: 'companion-006', companionName: '折光', companionInitials: '折光', serviceItemName: '组队开黑', serviceName: '战术陪练', levelName: '标准场', gameName: '无畏契约', duration: 1, durationUnit: '小时', unitPrice: 190, amount: 190, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '已完成', createdAt: '2026-10-18 17:32', serviceSegments: [{ id: 'service-1', startAt: '2026-10-18 17:45', endAt: '2026-10-18 18:15' }, { id: 'service-2', startAt: '2026-10-18 18:20', endAt: '2026-10-18 18:50' }], afterSalesSegments: [{ id: 'GC-20261018-0051-waiver', startAt: null, endAt: '2026-10-18 18:02', category: '免单' }, { id: 'GC-20261018-0051-early-end', startAt: null, endAt: '2026-10-18 18:28', category: '提前结束' }, { id: 'GC-20261018-0051-after-sales', startAt: null, endAt: '2026-10-19 09:15', category: '售后' }] },
   { id: 'GC-20261029-0001', companionId: 'companion-002', companionName: '北纬三十度', companionInitials: '北纬', serviceItemName: '组队开黑', serviceName: '团队上分', levelName: '团队场', gameName: '无畏契约', duration: 1, durationUnit: '小时', unitPrice: 140, amount: 140, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '待支付', createdAt: '2026-10-29 10:20', serviceSegments: [{ id: 'service-1', startAt: null, endAt: null }], afterSalesSegments: [] },
   { id: 'GC-20261022-0182', companionId: 'companion-001', companionName: '林间晚风', companionInitials: '晚风', serviceItemName: '组队开黑', serviceName: '默契排位', levelName: '进阶场', gameName: '无畏契约', duration: 2, durationUnit: '小时', unitPrice: 160, amount: 324, tipAmount: 20, discountAmount: 16, paymentSource: 'premium-card', premiumCardId: 'premium-001-a', remark: '', status: '待接单', createdAt: '2026-10-22 20:16', servedDurationMinutes: 0, earlyEndRefundAmount: 50, serviceSegments: [{ id: 'service-1', startAt: null, endAt: null }], afterSalesSegments: [] },

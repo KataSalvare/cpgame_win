@@ -1,3 +1,4 @@
+import { OrderServiceRecords } from '../components/OrderServiceRecords'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { TableActionLabel } from '../components/TableActionLabel'
 import alipayIcon from '../assets/payment/alipay.svg'
@@ -500,13 +501,13 @@ function OrderCard({ order, selected, diamondBalance, onSelect, onReorder, onUpd
     : order.status === '待支付' ? ['支付', '取消订单']
     : order.status === '待用户确认' ? ['联系客服', '完成订单']
     : order.status === '待接单' || order.status === '待服务' ? ['取消订单']
-    : order.status === '已暂停' ? ['提前结束']
+    : order.status === '已暂停' ? (order.isTransferred ? [] : ['提前结束'])
     : order.status === '服务中' && !order.earlyEndPending ? ['确认完成', '续单', '提前结束']
     : order.status === '已完成' ? ['联系客服', '再次下单', order.review ? '查看评价' : '评价']
     : []
   return <article className={`order-item${selected ? ' is-selected' : ''}`}>
     <button type="button" className="order-item__main" aria-pressed={selected} aria-label={`查看订单 ${order.id}，${order.companionName}，所属俱乐部 ${getOrderClubName(order)}，${order.gameName} ${order.serviceName}，${order.duration} ${order.durationUnit}，${order.amount.toLocaleString()} 金豆，${displayedStatus}`} onClick={onSelect}>
-      <span className="order-item__info"><strong>{order.id}</strong><small>{order.createdAt}</small></span>
+      <span className="order-item__info"><strong className="order-number">{order.isTransferred && <span className="order-transfer-tag" aria-label="转单">转</span>}{order.id}</strong><small>{order.createdAt}</small></span>
       <span className="order-item__companion"><AvatarMark initials={order.companionInitials} size="sm" /><span className="order-item__companion-copy"><strong><UserNameWithLevel name={order.companionName} identityId={order.companionId} /></strong><small>{getOrderClubName(order)}</small></span></span>
       <span className="order-item__service"><strong>{order.gameName} · {order.serviceName}</strong><small>{order.levelName} · {order.durationUnit}服务</small></span>
       <span className="order-item__duration">{order.duration} {order.durationUnit}</span>
@@ -745,7 +746,7 @@ export function OrderDetailPanel({ order, companion, diamondBalance, onContact, 
     <div className="order-detail-scroll">
       <section className="order-detail-status-card">
         <strong className="order-detail-status-card__status">{order.earlyEndPending ? '待陪玩确认' : order.status === '待用户确认' ? '待确认' : order.status}</strong>
-        <OrderNumberCopy orderId={order.id} />
+        <OrderNumberCopy orderId={order.id} isTransferred={order.isTransferred} />
         <span className="order-detail-status-card__created">创建时间 {order.createdAt}</span>
         {countdownDuration !== null && <span className="order-detail-countdown" role="timer" aria-label={`${order.status === '待支付' ? '支付' : '确认'}倒计时 ${formatOrderCountdown(remainingSeconds, order.status === '待用户确认')}`}><Clock3 size={13} />{order.status === '待支付' ? '支付倒计时' : '确认倒计时'}<strong>{formatOrderCountdown(remainingSeconds, order.status === '待用户确认')}</strong></span>}
       </section>
@@ -762,7 +763,7 @@ export function OrderDetailPanel({ order, companion, diamondBalance, onContact, 
       </section>
       <section className="order-detail-section order-detail-remark"><div className="order-detail-section__heading"><span className="client-eyebrow">订单备注</span></div><p>{order.remark || '无'}</p></section>
 
-      <OrderTimeSection title="服务记录" icon={<Clock3 size={15} />} emptyLabel="暂无服务记录" segments={order.serviceSegments} />
+      <OrderServiceRecords records={order.serviceSegments.map(segment => ({ ...segment, companionName: segment.companionName ?? order.companionName, companionId: segment.companionId ?? order.companionId }))} />
       <OrderAfterSalesRecords records={order.afterSalesSegments.flatMap(segment => {
         const time = segment.endAt ?? segment.startAt
         return time ? [{ id: segment.id, time, category: segment.category ?? '售后' as const, amount: segment.amount ?? null }] : []
@@ -770,7 +771,7 @@ export function OrderDetailPanel({ order, companion, diamondBalance, onContact, 
     </div>
 
     <div className="order-detail-actions" aria-label="订单操作">
-      {!order.earlyEndPending && orderActions[order.status].map((item) => { const action = item === '评价' && order.review ? '查看评价' : item; return <button type="button" key={action} className={`client-button ${action === '确认完成' || action === '支付' ? 'client-button--primary' : 'client-button--secondary'}`} onClick={() => action === '再次下单' ? onReorder() : action === '联系客服' ? onOpenSupport() : setActiveAction(action)}><TableActionLabel action={action} /></button> })}
+      {!order.earlyEndPending && orderActions[order.status].filter(item => !order.isTransferred || item !== '提前结束').map((item) => { const action = item === '评价' && order.review ? '查看评价' : item; return <button type="button" key={action} className={`client-button ${action === '确认完成' || action === '支付' ? 'client-button--primary' : 'client-button--secondary'}`} onClick={() => action === '再次下单' ? onReorder() : action === '联系客服' ? onOpenSupport() : setActiveAction(action)}><TableActionLabel action={action} /></button> })}
     </div>
 
     {activeAction && <OrderActionDialog order={order} action={activeAction} clubName={getOrderClubName(order)} diamondBalance={diamondBalance} onClose={() => setActiveAction(null)} onOpenRecharge={() => { setActiveAction(null); onOpenRecharge() }} onUpdateStatus={onUpdateStatus} onPayPendingOrder={onPayPendingOrder} onRequestEarlyEnd={onRequestEarlyEnd} onRenewOrder={onRenewOrder} onSaveReview={onSaveReview} />}
@@ -784,20 +785,4 @@ function formatOrderCountdown(seconds: number, showHours: boolean) {
   return showHours
     ? [hours, minutes, remainingSeconds].map((value) => String(value).padStart(2, '0')).join(':')
     : [minutes, remainingSeconds].map((value) => String(value).padStart(2, '0')).join(':')
-}
-
-function OrderTimeSection({ title, icon, emptyLabel, segments }: {
-  title: string
-  icon: React.ReactNode
-  emptyLabel: string
-  segments: ClientOrder['serviceSegments']
-}) {
-  return <section className="order-detail-section order-detail-time-section">
-    <div className="order-detail-section__heading"><span className="client-eyebrow">{title}</span>{icon}</div>
-    {segments.length === 0 ? <p className="order-detail-empty-record">{emptyLabel}</p> : <div className="order-time-list">{segments.map((segment, index) => <article className="order-time-item" key={segment.id}>
-      <strong>第 {index + 1} 段服务</strong>
-      <div><span>开始时间</span><time>{segment.startAt ?? '待开始'}</time></div>
-      <div><span>结束时间</span><time>{segment.endAt ?? '待结束'}</time></div>
-    </article>)}</div>}
-  </section>
 }

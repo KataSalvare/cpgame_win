@@ -35,7 +35,7 @@ export function WorkbenchOrdersPanel({ logic: w, filter, onFilterChange, query, 
         const displayedStatus = o.earlyEndRequested ? '待陪玩确认' : o.status
         return <article className={`order-item workbench-order-table-row${w.selectedOrder?.id === o.id ? ' is-selected' : ''}`} key={o.id}>
           <button type="button" className="order-item__main" aria-label={`查看订单 ${o.id}，${o.player}，${displayedStatus}`} onClick={() => onSelectOrder(o.id)}>
-            <span className="order-item__info"><strong>{o.id}</strong><small>{o.createdAt}</small></span>
+            <span className="order-item__info"><strong className="order-number">{o.isTransferred && <span className="order-transfer-tag" aria-label="转单">转</span>}{o.id}</strong><small>{o.createdAt}</small></span>
             <span className="order-item__companion"><AvatarMark initials={o.playerInitials} size="sm" /><span className="order-item__companion-copy"><strong><UserNameWithLevel name={o.player} identityId={o.player} /></strong></span></span>
             <span className="order-item__service"><strong>{game?.name} · {service?.playName}</strong><small>{service?.levelName} · {service?.name}</small></span>
             <span className="order-item__duration">{o.duration} {o.durationUnit}</span>
