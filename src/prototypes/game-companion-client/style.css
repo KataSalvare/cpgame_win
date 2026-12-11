@@ -2025,9 +2025,11 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .help-center-empty { padding: 32px; text-align: center; }
 .global-search-overlay { position: absolute; z-index: 60; inset: 40px 0 0; display: flex; justify-content: center; align-items: flex-start; overflow: auto; padding: 40px 24px 24px; background: rgb(31 41 55 / 24%); }
 .global-search-panel { display: flex; width: min(880px, 100%); max-height: min(760px, 100%); min-height: 360px; flex-direction: column; overflow: hidden; border: 1px solid var(--client-border); border-radius: 8px; background: var(--prototype-surface, #fff); box-shadow: 0 12px 32px rgb(17 24 39 / 16%); }
-.global-search-input { display: flex; min-height: 60px; flex: 0 0 auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--client-border); padding: 0 20px; color: var(--client-muted); }
+.global-search-input { display: flex; min-height: 72px; flex: 0 0 auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--client-border); padding: 12px 20px; color: var(--client-muted); }
+.global-search-field { display: flex; min-width: 0; height: 44px; flex: 1; align-items: center; gap: 12px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; background: var(--prototype-surface, #fff); cursor: text; }
+.global-search-field:focus-within { border-color: #4e5969; box-shadow: 0 0 0 2px rgb(78 89 105 / 20%); }
 .global-search-input input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--client-text); background: transparent; font: inherit; font-size: 15px; }
-.global-search-input input::placeholder { color: var(--prototype-text-subtle, #9ca3af); }
+.global-search-input input::placeholder { color: #9ca3af; opacity: 1; }
 .global-search-escape { border: 1px solid var(--client-border); border-radius: 4px; padding: 2px 6px; background: var(--prototype-surface, #fff); color: var(--client-muted); font: inherit; font-size: 12px; cursor: pointer; }
 .global-search-content { min-height: 0; flex: 1; overflow: auto; padding: 20px 24px 24px; }
 .global-search-content--results { padding-top: 12px; }

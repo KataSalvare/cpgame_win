@@ -53,7 +53,7 @@ const updateMicQueue = (channel: VoiceSubchannel, memberId: string, micOn: boole
   return { ...channel, micQueueMemberIds, members: channel.members.map((member) => member.id === memberId ? { ...member, micOn } : member) }
 }
 
-export function useSocialLogic(initialConversationId?: string) {
+export function useSocialLogic(initialConversationId?: string, initialVoiceServer: 'personal' | 'club' = 'personal') {
   const [activeFixedFeed, setActiveFixedFeed] = useState<FixedMessageFeed | null>(null)
   const [groupJoinRequests, setGroupJoinRequests] = useState(initialGroupJoinRequests)
   const resolveGroupJoinRequest = (requestId: string, status: 'approved' | 'rejected') => {
@@ -84,6 +84,8 @@ export function useSocialLogic(initialConversationId?: string) {
   const [activeVoiceRoomId, setActiveVoiceRoomId] = useState(initialVoiceRooms[0].id)
   const [activeSubchannelId, setActiveSubchannelId] = useState(initialVoiceRooms[0].channels[0].id)
   const [roomMessagesByRoom, setRoomMessagesByRoom] = useState(initialRoomMessagesByRoom)
+  const voiceServerSnapshots = useRef<Partial<Record<'personal' | 'club', { rooms: VoiceRoom[]; messages: Record<string, SocialMessage[]> }>>>({})
+  const voiceServer = useRef(initialVoiceServer)
   const roomMessageLastSentAt = useRef<Record<string, number>>({})
   const [voiceInvitations, setVoiceInvitations] = useState(initialVoiceInvitations)
   const [draggedMemberId, setDraggedMemberId] = useState<string | null>(null)
@@ -535,6 +537,23 @@ export function useSocialLogic(initialConversationId?: string) {
     setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoom.id ? room : { ...room, channels: room.channels.map((channel) => ({ ...channel, members: channel.members.filter((member) => member.id !== currentSocialUser.id) })) }))
   }
 
+  const switchVoiceServer = (target: 'personal' | 'club') => {
+    if (target === voiceServer.current) return
+    const withoutSelf = (rooms: VoiceRoom[]) => rooms.map((room) => ({ ...room, channels: room.channels.map((channel) => ({ ...channel, members: channel.members.filter((member) => member.id !== currentSocialUser.id) })) }))
+    voiceServerSnapshots.current[voiceServer.current] = { rooms: withoutSelf(voiceRooms), messages: roomMessagesByRoom }
+    const snapshot = voiceServerSnapshots.current[target]
+    const rooms = withoutSelf(snapshot?.rooms ?? initialVoiceRooms)
+    const targetRoom = rooms.find((room) => room.channels.some((channel) => channel.isDefault)) ?? rooms.find((room) => room.channels.length > 0)
+    const targetChannel = targetRoom?.channels.find((channel) => channel.isDefault) ?? targetRoom?.channels[0]
+    if (!targetRoom || !targetChannel) return
+    const self: VoiceMember = { ...currentSocialUser, role: targetRoom.currentRole, micOn: true, muted: false }
+    setVoiceRooms(rooms.map((room) => room.id !== targetRoom.id ? room : { ...room, channels: room.channels.map((channel) => channel.id !== targetChannel.id ? channel : { ...channel, members: [...channel.members, self] }) }))
+    setRoomMessagesByRoom(snapshot?.messages ?? initialRoomMessagesByRoom)
+    setActiveVoiceRoomId(targetRoom.id)
+    setActiveSubchannelId(targetChannel.id)
+    voiceServer.current = target
+  }
+
   const disconnectVoiceAndSelectSubchannel = (roomId: string, channelId: string) => {
     if (!voiceRooms.some((room) => room.id === roomId && room.channels.some((channel) => channel.id === channelId))) return false
     setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoomId ? room : { ...room, channels: room.channels.map((channel) => ({ ...channel, members: channel.members.filter((member) => member.id !== currentSocialUser.id) })) }))
@@ -789,7 +808,7 @@ export function useSocialLogic(initialConversationId?: string) {
     voiceRooms, activeVoiceRoom, activeSubchannel, activeVoiceRoomId, activeSubchannelId, visibleVoiceRooms, nextVoiceChannelName: getNextVoiceChannelName(voiceRooms),
     roomMessages, voiceInvitations, totalUnread, isMicOn, isSelfMuted, isInVoice,
     setActiveSubchannelId: switchSubchannel, selectVoiceRoom, selectVoiceSubchannel, sendRoomMessage, sendRoomGiftMessage, recallRoomMessage, moveMember, moveVoiceMember, moveMembers, setDraggedMemberId, draggedMemberId,
-    joinVoice, leaveVoice, disconnectVoiceAndSelectSubchannel, toggleMic, setVoiceMemberMic, toggleSelfMute, createVoiceRoom, renameVoiceRoom, updateVoiceRoom, moveVoiceRoom, setDefaultVoiceSubchannel, moveVoiceSubchannel, deleteVoiceRoom, createSubchannel,
+    joinVoice, leaveVoice, switchVoiceServer, disconnectVoiceAndSelectSubchannel, toggleMic, setVoiceMemberMic, toggleSelfMute, createVoiceRoom, renameVoiceRoom, updateVoiceRoom, moveVoiceRoom, setDefaultVoiceSubchannel, moveVoiceSubchannel, deleteVoiceRoom, createSubchannel,
     deleteSubchannel, removeVoiceMember, setVoiceMemberMuted, blockVoiceMember, setVoiceMemberRole, inviteFriendsToRoom,
     updateSubchannel,
     acceptVoiceInvitation, ignoreVoiceInvitation,

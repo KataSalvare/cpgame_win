@@ -126,8 +126,10 @@ export function GlobalSearchPanel({ clubs, rooms, users, onClose, onOpenClub, on
   return <div className="global-search-overlay" data-overlay="game-companion-global-search" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <section className="global-search-panel" role="dialog" aria-modal="true" aria-label="全局搜索" onMouseDown={(event) => event.stopPropagation()}>
       <form className="global-search-input" onSubmit={(event) => { event.preventDefault(); rememberQuery() }}>
-        <Search size={18} aria-hidden="true" />
-        <input autoFocus type="search" value={query} onChange={(event) => { setQuery(event.target.value); selectFirstMatchingTab(event.target.value) }} placeholder="搜索语音房、俱乐部或用户昵称 / ID" aria-label="搜索语音房、俱乐部或用户" />
+        <label className="global-search-field">
+          <Search size={18} aria-hidden="true" />
+          <input autoFocus type="search" value={query} onChange={(event) => { setQuery(event.target.value); selectFirstMatchingTab(event.target.value) }} placeholder="搜索语音房、俱乐部或用户昵称 / ID" aria-label="搜索语音房、俱乐部或用户" />
+        </label>
         <button type="button" className="global-search-escape" onClick={onClose}>Esc</button>
       </form>
 
