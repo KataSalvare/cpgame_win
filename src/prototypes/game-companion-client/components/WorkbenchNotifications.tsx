@@ -106,10 +106,10 @@ export function WorkbenchNotifications({ logic: w, mode, voiceCallNotifications,
     </header>
     <div className="workbench-notification-center__toolbar"><div className="workbench-notification-center__tabs" role="tablist" aria-label="通知类型">
       <button id="workbench-important-tab" type="button" role="tab" aria-selected={activeTab === 'important'} aria-controls="workbench-important-panel" onClick={() => { setActiveTab('important'); setPage(1) }}>重要</button>
-      <button id="workbench-system-tab" type="button" role="tab" aria-selected={activeTab === 'system'} aria-controls="workbench-system-panel" onClick={() => { setActiveTab('system'); setPage(1) }}>系统通知</button>
+      <button id="workbench-system-tab" type="button" role="tab" aria-selected={activeTab === 'system'} aria-controls="workbench-system-panel" onClick={() => { setActiveTab('system'); setPage(1) }}>动态通知</button>
     </div><div className="workbench-notification-center__toolbar-actions"><button type="button" aria-label="一键忽略" title="一键忽略" onClick={clearAllNotifications}><BrushCleaning size={16} /></button><button type="button" aria-label="关闭客户端通知面板" title="关闭" onClick={onClose}><X size={16} /></button></div></div>
     <section id={activeTab === 'important' ? 'workbench-important-panel' : 'workbench-system-panel'} className="workbench-notification-center__content" role="tabpanel" aria-labelledby={activeTab === 'important' ? 'workbench-important-tab' : 'workbench-system-tab'}>
-      {cards.length ? cards.slice((currentPage - 1) * 5, currentPage * 5) : <p className="workbench-notification-center__empty">{activeTab === 'important' ? '暂无重要通知' : '暂无系统通知'}</p>}
+      {cards.length ? cards.slice((currentPage - 1) * 5, currentPage * 5) : <p className="workbench-notification-center__empty">{activeTab === 'important' ? '暂无重要通知' : '暂无动态通知'}</p>}
     </section>
     <nav className="workbench-notification-center__pagination" aria-label="通知分页"><button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>上一页</button><span>{currentPage} / {pageCount}</span><button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>下一页</button></nav>
   </div>

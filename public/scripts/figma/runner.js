@@ -145,6 +145,59 @@
   function freezeVisibleLayoutForCapture(container) {
     if (!container) return () => {};
 
+    // Mixed inline text and mention pills can overlap after Figma imports the
+    // paragraph. Preserve each rendered line and pill at its measured position.
+    const mentionMessages = Array.from(container.querySelectorAll('.social-message__text:has(.mention-text--received), .social-message__text:has(.mention-text--sent)'))
+      .flatMap((message) => {
+        const bounds = message.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return [];
+        const style = message.getAttribute('style');
+        const color = getComputedStyle(message).color;
+        const copies = [];
+        const mentions = [];
+        const place = (copy, rect) => {
+          Object.assign(copy.style, { position: 'absolute', left: `${rect.left - bounds.left - message.clientLeft}px`, top: `${rect.top - bounds.top - message.clientTop}px`, margin: '0' });
+          copies.push(copy);
+        };
+        Array.from(message.childNodes).forEach((node) => {
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            const rect = node.getBoundingClientRect();
+            const copy = node.cloneNode(true);
+            place(copy, rect);
+            Object.assign(copy.style, { width: `${rect.width}px`, height: `${rect.height}px`, boxSizing: 'border-box', whiteSpace: 'nowrap', visibility: 'visible' });
+            mentions.push({ node, style: node.getAttribute('style') });
+          } else if (node.nodeType === Node.TEXT_NODE && node.textContent) {
+            const range = document.createRange();
+            let start = 0;
+            while (start < node.length) {
+              range.setStart(node, start);
+              range.setEnd(node, start + 1);
+              const first = range.getBoundingClientRect();
+              let end = start + 1;
+              while (end < node.length) {
+                range.setEnd(node, end + 1);
+                if (range.getClientRects().length > 1) break;
+                end++;
+              }
+              range.setEnd(node, end);
+              const rect = range.getBoundingClientRect();
+              if (rect.width && first.height) {
+                const copy = document.createElement('span');
+                copy.textContent = node.textContent.slice(start, end);
+                place(copy, rect);
+                Object.assign(copy.style, { color, whiteSpace: 'pre', lineHeight: 'normal' });
+              }
+              start = end;
+            }
+          }
+        });
+        message.style.position = 'relative';
+        message.style.color = 'transparent';
+        mentions.forEach(({ node }) => { node.style.visibility = 'hidden'; });
+        copies.forEach((copy) => message.appendChild(copy));
+        return [{ message, style, mentions, copies }];
+      });
+
     // Materialize the guide's nested scale as actual layout sizes. Figma's
     // importer does not consistently apply transforms or CSS zoom to children.
     const frameworkSamples = Array.from(container.querySelectorAll('.framework-preview-scale > .game-companion-client'))
@@ -687,6 +740,15 @@
     });
 
     return () => {
+      mentionMessages.forEach(({ message, style, mentions, copies }) => {
+        copies.forEach((copy) => copy.remove());
+        mentions.forEach(({ node, style: originalStyle }) => {
+          if (originalStyle === null) node.removeAttribute('style');
+          else node.setAttribute('style', originalStyle);
+        });
+        if (style === null) message.removeAttribute('style');
+        else message.setAttribute('style', style);
+      });
       groupMembers.forEach(({ profile, profileStyle, items }) => {
         items.forEach(({ element, copy, style }) => {
           copy.remove();
@@ -889,6 +951,31 @@
     };
   }
 
+  function liftServerMenuForCapture(container) {
+    const frame = container?.querySelector('.windows-client-frame');
+    const menu = frame?.querySelector('.voice-server-menu');
+    if (!frame || !menu) return () => {};
+    const rect = menu.getBoundingClientRect();
+    if (!rect.width || !rect.height) return () => {};
+    const frameRect = frame.getBoundingClientRect();
+    const style = menu.getAttribute('style');
+    const copy = menu.cloneNode(true);
+    Object.assign(copy.style, {
+      position: 'absolute', inset: 'auto',
+      left: `${rect.left - frameRect.left - frame.clientLeft}px`,
+      top: `${rect.top - frameRect.top - frame.clientTop}px`,
+      width: `${rect.width}px`, height: `${rect.height}px`,
+      boxSizing: 'border-box', zIndex: '1000',
+    });
+    menu.style.visibility = 'hidden';
+    frame.appendChild(copy);
+    return () => {
+      copy.remove();
+      if (style === null) menu.removeAttribute('style');
+      else menu.setAttribute('style', style);
+    };
+  }
+
   async function waitForImages(container) {
     const images = container 
       ? Array.from(container.querySelectorAll("img") || [])
@@ -1041,6 +1128,7 @@
       const restoreDialogs = liftDrawerDialogsForCapture(container);
       const restoreTitlebarOverlays = liftTitlebarOverlaysForCapture(container);
       const restoreServicePicker = liftServicePickerForCapture(container);
+      const restoreServerMenu = liftServerMenuForCapture(container);
       const restoreVisibleLayout = freezeVisibleLayoutForCapture(container);
       try {
         const result = await window.figma.captureForDesign({
@@ -1050,6 +1138,7 @@
         return result;
       } finally {
         restoreVisibleLayout();
+        restoreServerMenu();
         restoreServicePicker();
         restoreTitlebarOverlays();
         restoreDialogs();

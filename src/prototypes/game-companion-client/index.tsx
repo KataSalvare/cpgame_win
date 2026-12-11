@@ -6,7 +6,7 @@ import { SideDrawer as RightDrawer } from '@/themes/grayscale-prototype/componen
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronsLeft, ChevronsRight, Gamepad2, Headphones, Search } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, Gamepad2, Gift, Headphones, Search } from 'lucide-react'
 import voiceActiveHeadphones from './assets/voice-active-headphones.webp'
 import { MenuIcon } from './components/MenuIcon'
 import { DialogPanel, NotificationToast, WindowsClientFrame, WindowsSidebar, WindowsTitleBar } from '@/components/WindowsClient'
@@ -66,6 +66,7 @@ import { useWorkbenchLogic } from './hooks/useWorkbenchLogic'
 import clubAdminDashboardReference from './assets/club-admin-dashboard-reference.webp'
 import quickMatchGamepad from './assets/quick-match-gamepad.webp'
 import platformLogo from './assets/platform-logo.webp'
+import inviteGift from './assets/invite-gift.webp'
 
 const clientNoticeCycleStorageKey = 'game-companion-client-notice-cycle'
 
@@ -160,6 +161,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
   useEffect(() => { if (!giftToast) return; const timer = window.setTimeout(() => setGiftToast(0), 3000); return () => window.clearTimeout(timer) }, [giftToast])
   const [matchPanelOpen, setMatchPanelOpen] = useState(() => props.entryView === 'quick-match' || props.entryView === 'quick-match-in-progress')
   const [hideMatchClubSelector, setHideMatchClubSelector] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('matchSource') === 'club')
+  const [inviteOpen, setInviteOpen] = useState(false)
   const [globalSearchOpen, setGlobalSearchOpen] = useState(() => props.entryView === 'global-search')
   const [personalCenterRequest, setPersonalCenterRequest] = useState<{
     entryView: string | undefined
@@ -527,7 +529,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
 
   return <WindowsClientFrame
     className={`game-companion-client${isMatching ? ' is-matching' : ''}${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}
-    titleBar={<WindowsTitleBar title="超速电竞" leading={<img className="client-platform-logo" src={platformLogo} alt="" />} onClose={requestWindowClose} actions={<><button type="button" className="client-titlebar-search" onClick={() => { setGlobalSearchOpen(true); navigateToClientOverlay('global-search') }} aria-label="全局搜索" title="搜索语音房、俱乐部和用户"><Search size={15} /><span>搜索语音房、俱乐部或用户</span></button><UpdateEntry onOpen={() => { setUpdateReminderClosed(false); navigateToClientOverlay('update-reminder') }} /><ScreenRecordingFeature autoOpen={props.entryView === 'screen-recording'} onOpen={() => navigateToClientOverlay('screen-recording')} onClose={() => closeClientOverlay('screen-recording')} /><button type="button" className="client-titlebar-support" onClick={() => { setHelpCenterOpen(true); navigateToClientOverlay('help-center') }} aria-label="帮助中心" data-tooltip="帮助中心"><MenuIcon name="help" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { if (navigation.page !== 'system-settings') { setSelectedSearchUser(null); navigateToSystemSettings() } }} aria-label="系统设置" data-tooltip="系统设置"><MenuIcon name="settings" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { setPlatformSupportOpen(true); navigateToClientOverlay('platform-support') }} aria-label="平台客服" data-tooltip="平台客服"><MenuIcon name="support" size={19} /></button><button type="button" className="workbench-notice-button" aria-label="客户端通知" data-tooltip="客户端通知" aria-expanded={noticeMode !== 'closed'} aria-controls="workbench-notifications" onClick={toggleClientNotifications}><MenuIcon name="notification" size={19} /><span className="workbench-notice-count">{pendingNotificationCount}</span></button></>} />}
+    titleBar={<WindowsTitleBar title="超速电竞" leading={<img className="client-platform-logo" src={platformLogo} alt="" />} onClose={requestWindowClose} actions={<><button type="button" className="client-titlebar-search" onClick={() => { setGlobalSearchOpen(true); navigateToClientOverlay('global-search') }} aria-label="全局搜索" title="搜索语音房、俱乐部和用户"><Search size={15} /><span>搜索语音房、俱乐部或用户</span></button><button type="button" className="client-titlebar-invite" onClick={() => setInviteOpen(true)}><img src={inviteGift} alt="" /><Gift className="client-titlebar-invite-static" size={21} aria-hidden="true" /><span>邀请</span></button><UpdateEntry onOpen={() => { setUpdateReminderClosed(false); navigateToClientOverlay('update-reminder') }} /><ScreenRecordingFeature autoOpen={props.entryView === 'screen-recording'} onOpen={() => navigateToClientOverlay('screen-recording')} onClose={() => closeClientOverlay('screen-recording')} /><button type="button" className="client-titlebar-support" onClick={() => { setHelpCenterOpen(true); navigateToClientOverlay('help-center') }} aria-label="帮助中心" data-tooltip="帮助中心"><MenuIcon name="help" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { if (navigation.page !== 'system-settings') { setSelectedSearchUser(null); navigateToSystemSettings() } }} aria-label="系统设置" data-tooltip="系统设置"><MenuIcon name="settings" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { setPlatformSupportOpen(true); navigateToClientOverlay('platform-support') }} aria-label="平台客服" data-tooltip="平台客服"><MenuIcon name="support" size={19} /></button><button type="button" className="workbench-notice-button" aria-label="客户端通知" data-tooltip="客户端通知" aria-expanded={noticeMode !== 'closed'} aria-controls="workbench-notifications" onClick={toggleClientNotifications}><MenuIcon name="notification" size={19} /><span className="workbench-notice-count">{pendingNotificationCount}</span></button></>} />}
     sidebar={<WindowsSidebar
       collapsed={sidebarCollapsed}
       toggle={<button type="button" className="client-sidebar-toggle" aria-label={sidebarCollapsed ? '展开菜单' : '折叠菜单'} title={sidebarCollapsed ? '展开菜单' : '折叠菜单'} aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}>{sidebarCollapsed ? <ChevronsRight size={20} strokeWidth={1.7} /> : <ChevronsLeft size={20} strokeWidth={1.7} />}</button>}
@@ -608,6 +610,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       }} onUpdateStatus={account.updateOrderStatus} onPayPendingOrder={account.payPendingOrder} /></RightDrawer> : undefined}
     rightPanelWidth="var(--client-profile-drawer-width)"
     overlayLayer={<>
+      {inviteOpen && <DialogPanel overlayId="client-invite" title="邀请" width={560} className="client-invite-dialog" onClose={() => setInviteOpen(false)}><div className="client-invite-webview">webview加载H5页面</div></DialogPanel>}
       <ClubGroupApplicationDialog group={clubGroupApplication} onClose={() => setClubGroupApplication(null)} onApply={(group, reason) => { social.applyToClubGroup(group.id, reason); setClubGroupApplicationNotice(`已提交加入「${group.name}」的申请`) }} />
       {clubGroupApplicationNotice && <FeedbackToast message={clubGroupApplicationNotice} variant="success" onDismiss={() => setClubGroupApplicationNotice('')} />}
       {props.entryView === 'update-reminder' && !updateReminderClosed && <DialogPanel overlayId="client-update-reminder" className="client-update-reminder-dialog" title="更新提醒" onClose={() => { setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }} width={440} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => { setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }}>稍后提醒</button><button type="button" className="client-button client-button--primary" onClick={() => { try { sessionStorage.setItem('game-companion-update-download-start', String(Date.now())); sessionStorage.removeItem('game-companion-update-ready-shown') } catch { /* Storage may be unavailable. */ } setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }}>立即更新</button></>}>

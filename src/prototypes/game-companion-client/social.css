@@ -391,7 +391,7 @@
 .voice-destination-results .checkout-cascader__option>span{display:flex;min-width:0;flex-direction:column;gap:2px}
 .voice-destination-result__main{width:100%}
 .voice-destination-result__top{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:8px}
-.voice-destination-result__top strong{font-weight:500}
+.voice-destination-result__top strong{min-width:0;overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
 .voice-destination-result__top>span{color:var(--client-muted);white-space:nowrap}
 .voice-destination-results .checkout-cascader__option small{color:var(--client-muted);font-size:12px}
 .voice-destination-results .checkout-cascader__option:hover:not(:disabled),.voice-destination-results .checkout-cascader__option.is-selected{background:var(--prototype-surface-muted,#f3f4f6)}
