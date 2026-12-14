@@ -4,7 +4,9 @@ import { clubs, companions, games, servicesByCompanion, type Service } from '../
 
 export type WorkOrderAction = '接受' | '拒绝' | '开始服务' | '继续服务' | '完成服务' | '免单' | '同意提前结束' | '拒绝提前结束'
 export type WorkOrder = { id: string; player: string; playerId: string; playerInitials: string; playerGender: '女' | '男'; playerAge: number; serviceId: string; clubName: string; status: string; isTransferred?: boolean; amount: number; tipAmount: number; discountAmount: number; paymentSource: '金豆钱包' | '尊享卡'; remark?: string; createdAt: string; duration: number; durationUnit: '小时' | '局'; unitPrice: number; startedAt?: string; completionRequestedAt?: string; completedQuantity?: number; earlyEndRequested?: boolean; earlyEndSubmittedQuantity?: number; serviceSegmentMinutes?: number[]; serviceRecords?: OrderServiceRecord[]; waivedQuantity?: number; afterSalesRecords?: { id: string; recordedAt: string; category: '免单' | '提前结束' | '售后'; amount?: number | null }[]; deadline?: number }
-const services = (servicesByCompanion['companion-001'] ?? []).filter((s, i, all) => all.findIndex(other => other.gameId === s.gameId && other.playName === s.playName && other.levelName === s.levelName) === i).flatMap(s => [{ ...s, name: '组队开黑' }, { ...s, id: `${s.id}-coaching`, name: '技巧指导' }])
+const coreServices = (servicesByCompanion['companion-001'] ?? []).filter((s, i, all) => all.findIndex(other => other.gameId === s.gameId && other.playName === s.playName && other.levelName === s.levelName) === i).flatMap(s => [{ ...s, name: '组队开黑' }, { ...s, id: `${s.id}-coaching`, name: '技巧指导' }])
+const extraGameServices = games.filter(game => !['all', 'valorant', 'pubg'].includes(game.id)).flatMap(game => coreServices.filter(service => service.gameId === 'valorant').slice(0, 4).map(service => ({ ...service, id: `${service.id}-${game.id}`, gameId: game.id })))
+const services = [...coreServices, ...extraGameServices]
 const levelKey = (service: { gameId: string; playName: string; levelName: string }) => JSON.stringify([service.gameId, service.playName, service.levelName])
 const initialServiceIds = services.filter(s => s.canAcceptOrders).map(s => s.id)
 const workbenchClubName = clubs.find(club => club.id === companions.find(companion => companion.id === 'companion-001')?.clubId)?.name ?? '所属俱乐部'
@@ -23,14 +25,20 @@ const buildServiceGroups = (items: WorkbenchService[]) => games.filter(game => i
 const applicationTemplates = Object.values(servicesByCompanion).flat().filter((service, index, all) => all.findIndex(other => other.playName === service.playName && other.levelName === service.levelName && other.unit === service.unit) === index)
 const serviceApplicationOptions: WorkbenchService[] = games.filter(game => game.id !== 'all').flatMap(game => applicationTemplates.map((template, index) => ({ ...template, id: `apply-${game.id}-${index}`, gameId: game.id, name: template.unit === '局' ? '按局服务' : '按小时服务', canAcceptOrders: false })))
 export function useWorkbenchLogic(initialSelectedOrderId: string | null = null) {
-  const [serviceApplications, setServiceApplications] = useState<WorkbenchService[]>([])
+  const [serviceApplications, setServiceApplications] = useState<WorkbenchService[]>(() => {
+    const sample = serviceApplicationOptions.find(option => option.gameId === 'valorant' && option.playName === '基础教学' && option.levelName === '入门场')
+    return sample ? [{ ...sample, id: 'service-application-pending-demo', applicationStatus: '待审核', canAcceptOrders: false }] : []
+  })
   const allWorkbenchServices: WorkbenchService[] = [...services, ...serviceApplications]
   const serviceGroups = buildServiceGroups(allWorkbenchServices)
-  const [serviceSelections, setServiceSelections] = useState<string[]>(initialServiceIds)
+  const [minimumServices, setMinimumServices] = useState<Record<string, string>>({})
   const [enabledLevelKeys, setEnabledLevelKeys] = useState<string[]>(() => [...new Set(services.filter(s => initialServiceIds.includes(s.id)).map(levelKey))])
   const [expandedLevelKeys, setExpandedLevelKeys] = useState<string[]>([])
   const [selectedServiceGameId, setSelectedServiceGameId] = useState(serviceGroups[0]?.id ?? '')
-  const enabled = services.filter(s => serviceSelections.includes(s.id) && enabledLevelKeys.includes(levelKey(s))).map(s => s.id)
+  const enabled = services.filter(s => {
+    const minimum = services.find(item => item.id === minimumServices[levelKey(s)]) ?? services.find(item => levelKey(item) === levelKey(s))
+    return enabledLevelKeys.includes(levelKey(s)) && (!minimum || (s.unit === minimum.unit && s.price >= minimum.price))
+  }).map(s => s.id)
   const [automatic, setAutomatic] = useState(false)
   const [requests, setRequests] = useState(services.slice(0, 3).map((s, i) => ({ id: `M-${i+1}`, player: ['小宇', '晚风玩家', '星河'][i], playerInitials: ['宇', '晚风', '星河'][i], playerGender: (['男', '女', '男'] as const)[i], playerAge: [22, 26, 25][i], audition: i % 2 === 0 ? '试音' : '不试音', matchPrice: 150, quantity: 2, quantityUnit: s.unit, tipAmount: [100, 0, 100][i], serviceId: s.id, note: ['想练团队配合和沟通，可以先简单磨合。', '熟悉基础操作，希望重点练习对局思路。', '想提升地图点位理解，节奏可以稍快。'][i], status: '待响应' })))
   const [orders, setOrders] = useState<WorkOrder[]>(() => {
@@ -88,11 +96,11 @@ export function useWorkbenchLogic(initialSelectedOrderId: string | null = null) 
       return items.map(r => r.id === next?.id ? { ...r, status: '已加入候选名单' } : r)
     })
   }
-  const applyService = (optionId: string) => {
-    const option = serviceApplicationOptions.find(item => item.id === optionId)
+  const applyService = (gameId: string, playName: string, levelName: string) => {
+    const option = serviceApplicationOptions.find(item => item.gameId === gameId && item.playName === playName && item.levelName === levelName)
     if (!option) return false
-    if (allWorkbenchServices.some(item => item.gameId === option.gameId && item.playName === option.playName && item.levelName === option.levelName && item.unit === option.unit)) {
-      setFeedback('这项服务已在列表中，无需重复申请')
+    if (allWorkbenchServices.some(item => item.gameId === option.gameId && item.playName === option.playName && item.levelName === option.levelName)) {
+      setFeedback('该玩法等级已在列表中，无需重复申请')
       return false
     }
     const application: WorkbenchService = { ...option, id: `service-application-${Date.now()}`, applicationStatus: '待审核', canAcceptOrders: false }
@@ -160,7 +168,7 @@ export function useWorkbenchLogic(initialSelectedOrderId: string | null = null) 
     setFeedback(`已同意提前结束，确认完成 ${quantity} ${order.durationUnit}，等待玩家确认`)
     return true
   }
-  return { selectedOrderId, setSelectedOrderId, selectedOrder: orders.find(o => o.id === selectedOrderId) ?? null, orderAction, setOrderAction, services: allWorkbenchServices, serviceGroups, serviceApplicationOptions, applyService, selectedServiceGameId, setSelectedServiceGameId, serviceSelections, enabledLevelKeys, expandedLevelKeys, enabled, automatic, requests, orders, feedback, setFeedback, activeMatch, cancelMatch, respond, toggleAutomatic, updateOrder, resumeOrder, rejectOrder, recordOrderWaiver,
+  return { selectedOrderId, setSelectedOrderId, selectedOrder: orders.find(o => o.id === selectedOrderId) ?? null, orderAction, setOrderAction, services: allWorkbenchServices, serviceGroups, serviceApplicationOptions, applyService, selectedServiceGameId, setSelectedServiceGameId, minimumServices, setMinimumService: (key: string, id: string) => setMinimumServices(items => ({ ...items, [key]: id })), enabledLevelKeys, expandedLevelKeys, enabled, automatic, requests, orders, feedback, setFeedback, activeMatch, cancelMatch, respond, toggleAutomatic, updateOrder, resumeOrder, rejectOrder, recordOrderWaiver,
     rejectEarlyEnd, agreeEarlyEnd,
     toggleLevel: (key: string) => {
       const opening = !enabledLevelKeys.includes(key)
@@ -170,11 +178,6 @@ export function useWorkbenchLogic(initialSelectedOrderId: string | null = null) 
     toggleLevelExpanded: (key: string) => {
       if (!enabledLevelKeys.includes(key) && !serviceApplications.some(service => levelKey(service) === key)) return
       setExpandedLevelKeys(items => items.includes(key) ? items.filter(x => x !== key) : [...items, key])
-    },
-    toggleService: (id: string) => {
-      const service = services.find(s => s.id === id)
-      if (!service || !enabledLevelKeys.includes(levelKey(service))) return
-      setServiceSelections(items => items.includes(id) ? items.filter(x => x !== id) : [...items, id])
     },
     serviceLabel: (id: string) => { const s = services.find(s => s.id === id); return s ? `${games.find(g => g.id === s.gameId)?.name} · ${s.playName} · ${s.levelName} · ${s.name}` : '游戏服务' },
     pending: requests.filter(r => r.status === '待响应').length + orders.filter(o => o.status === '待接单').length,

@@ -2265,9 +2265,11 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .assessment-content dd { margin: 0; font-weight: 600; }
 .assessment-content > label { display: block; margin-bottom: 8px; font-size: 14px; }
 .assessment-content > h3 { font-size: 15px; margin: 28px 0 12px; }
-.assessment-service-picker { width: 680px; }
-.assessment-service-picker .checkout-service-picker__panel { width: 680px; }
-.assessment-cascader.checkout-cascader { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.assessment-field-label { display: block; margin-bottom: 8px; font-size: 14px; }
+.assessment-level-picker { width: min(680px, 100%); }
+.assessment-level-picker .checkout-service-picker__trigger { width: 100%; }
+.assessment-level-picker .checkout-service-picker__panel { width: 100%; }
+.assessment-cascader.checkout-cascader { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .assessment-examiners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .assessment-examiners article { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--client-border); border-radius: 6px; }
 .assessment-examiners article > .client-avatar { overflow: hidden; border-radius: 50%; }
@@ -2803,10 +2805,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .wallet-transaction__type { display: grid; gap: 4px; }
 .wallet-transaction__type small { color: var(--client-muted); font-size: 12px; font-weight: 400; }
 
-.game-companion-client .windows-titlebar__actions .client-titlebar-invite { position: absolute; left: 636px; top: 0; height: 40px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 0; background: transparent; color: var(--client-text, #1f2937); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.client-titlebar-invite img { width: 30px; height: 30px; object-fit: contain; }
-.client-titlebar-invite span { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 16px; font-weight: 900; font-style: italic; letter-spacing: 1px; color: #a8440d; -webkit-text-stroke: 0.35px #fff2b4; text-shadow: 0 1px 0 #ffe990, 0 2px 2px rgb(145 65 10 / 28%); }
-.client-titlebar-invite-static { display: none; }
+ .game-companion-client .windows-titlebar__actions .client-titlebar-invite { position: absolute; left: 636px; top: 0; height: 40px; display: inline-flex; align-items: center; padding: 0 8px; border: 0; background: transparent; cursor: pointer; }
+.client-titlebar-invite picture, .client-titlebar-invite img { display: block; width: 69px; height: 30px; }
 .client-titlebar-invite:focus-visible { outline: 2px solid #374151; outline-offset: -2px; border-radius: 6px; }
 .client-invite-webview { display: grid; min-height: 480px; place-items: center; background: #e5e7eb; color: #d32727; font-size: 30px; }
-@media (prefers-reduced-motion: reduce) { .client-titlebar-invite img { display: none; } .client-titlebar-invite-static { display: block; } }
