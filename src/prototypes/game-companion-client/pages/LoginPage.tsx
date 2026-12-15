@@ -219,7 +219,7 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
           </div>
         )}
 
-        <div className="gc-login-agreement">
+        {!completingProfile && <div className="gc-login-agreement">
           <label>
             <input type="checkbox" checked={accepted} onChange={(event) => { setAccepted(event.target.checked); setError('') }} />
             <span className="gc-login-checkbox" aria-hidden="true">{accepted && <Check size={12} />}</span>
@@ -228,7 +228,7 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
           <button type="button" onClick={() => onOpenAgreement('用户协议')}>《用户协议》</button>
           <span>和</span>
           <button type="button" onClick={() => onOpenAgreement('隐私协议')}>《隐私协议》</button>
-        </div>
+        </div>}
       </section>
     </main>
   )

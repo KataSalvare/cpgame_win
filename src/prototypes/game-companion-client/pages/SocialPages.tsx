@@ -47,7 +47,7 @@ type SocialLogic = ReturnType<typeof useSocialLogic>
 type VoiceRoomOption = SocialLogic['voiceRooms'][number]
 type VoiceMemberAction = 'mute' | 'remove' | 'block' | 'role'
 type GroupManagementAction = { type: 'admin'; memberId: string; memberName: string; makeAdmin: boolean } | { type: 'remove'; memberId: string; memberName: string } | { type: 'admin-batch'; members: { id: string; name: string }[]; makeAdmin: boolean } | { type: 'remove-batch'; members: { id: string; name: string }[] } | { type: 'leave' | 'dissolve' }
-type ConversationActionType = 'pin' | 'read' | 'clear' | 'delete'
+type ConversationActionType = 'pin' | 'mute' | 'read' | 'clear' | 'delete'
 type ConversationAction = { type: 'clear' | 'delete'; conversation: NonNullable<SocialLogic['selectedConversation']> }
 type VoiceMode = '自由模式' | '麦序模式'
 const getMicQueueMembers = (channel?: VoiceSubchannel | null) => {
@@ -323,7 +323,7 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
   const openConversationMenu = (event: ReactMouseEvent<HTMLButtonElement>, item: NonNullable<SocialLogic['selectedConversation']>) => {
     event.preventDefault()
     setContextMessage(null)
-    setContextPoint(getMessageMenuPoint(event, 196, 160))
+    setContextPoint(getMessageMenuPoint(event, 196, 200))
     setContextConversation(item)
   }
   const requestConversationAction = (type: ConversationAction['type']) => {
@@ -336,6 +336,12 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
     if (type === 'pin') {
       logic.setConversationPinned(contextConversation.id, !contextConversation.pinned)
       setGlobalNotice(contextConversation.pinned ? '已取消置顶' : '会话已置顶')
+      setContextConversation(null)
+      return
+    }
+    if (type === 'mute') {
+      logic.setConversationMuted(contextConversation.id, !contextConversation.muted)
+      setGlobalNotice(contextConversation.muted ? '已关闭消息免打扰' : '已开启消息免打扰')
       setContextConversation(null)
       return
     }
@@ -479,7 +485,7 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
         onUpdateAvatar={(avatarDataUrl) => logic.updateGroupAvatar(conversation.id, avatarDataUrl)}
         onOpenProfile={showFriendProfile}
         onSetJoinApproval={(required) => logic.setGroupJoinApproval(conversation.id, required)}
-        onSetMuted={(muted) => logic.setGroupMuted(conversation.id, muted)}
+        onSetMuted={(muted) => logic.setConversationMuted(conversation.id, muted)}
         onSetPinned={(pinned) => logic.setConversationPinned(conversation.id, pinned)}
         onOpenMemberDialog={setGroupMemberDialog}
         onLeave={() => setGroupManagementAction({ type: 'leave' })}
@@ -1794,6 +1800,7 @@ function MessageContextMenu({ point, canRecall = false, canReport = true, onClos
 function ConversationContextMenu({ conversation, point, onClose, onAction }: { conversation: NonNullable<SocialLogic['selectedConversation']>; point: { x: number; y: number }; onClose: () => void; onAction: (action: ConversationActionType) => void }) {
   return <><button type="button" className="message-context-backdrop" aria-label="关闭会话菜单" onClick={onClose} /><div className="message-context-menu conversation-context-menu" role="menu" aria-label={`${conversation.title}会话操作`} style={{ left: point.x, top: point.y }} onContextMenu={(event) => event.preventDefault()}>
     <button type="button" role="menuitem" onClick={() => onAction('pin')}><Pin size={15} />{conversation.pinned ? '取消置顶' : '置顶'}</button>
+    <button type="button" role="menuitem" onClick={() => onAction('mute')}><BellOff size={15} />{conversation.muted ? '关闭免打扰' : '消息免打扰'}</button>
     <button type="button" role="menuitem" onClick={() => onAction('read')}><CheckCheck size={15} />标为已读</button>
     <span className="message-context-menu__divider" />
     <button type="button" role="menuitem" onClick={() => onAction('clear')}><Eraser size={15} />清空消息</button>
