@@ -2809,3 +2809,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .client-titlebar-invite picture, .client-titlebar-invite img { display: block; width: 69px; height: 30px; }
 .client-titlebar-invite:focus-visible { outline: 2px solid #374151; outline-offset: -2px; border-radius: 6px; }
 .client-invite-webview { display: grid; min-height: 480px; place-items: center; background: #e5e7eb; color: #d32727; font-size: 30px; }
+
+.wallet-copy { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.wallet-copy:hover { text-decoration: underline; }
+.wallet-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

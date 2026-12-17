@@ -8,7 +8,7 @@ import { NoticeDialog } from '@/themes/grayscale-prototype/components/NoticeDial
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 import { GenderAgeBadge } from '../components/GenderAgeBadge'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, ArrowUpFromLine, ChevronDown, ChevronRight, Clock3, Coins, CreditCard, Gift, History, ImagePlus, MessageCircle, Search, Star, Ticket, WalletCards, X, Plus, BadgeCheck, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ArrowUpFromLine, ChevronDown, ChevronRight, Clock3, Coins, Copy, CreditCard, Gift, History, ImagePlus, MessageCircle, Search, Star, Ticket, WalletCards, X, Plus, BadgeCheck, Trash2 } from 'lucide-react'
 import { BalanceRefreshButton } from '../components/BalanceRefreshButton'
 import { AvatarMark } from '../components/AvatarMark'
 import { UserNameWithLevel } from '../components/UserNameWithLevel'
@@ -228,14 +228,14 @@ export function WalletLedgerPanel({ entries, pendingEntries }: { entries: readon
 function BeanWithdrawalList() {
   return mockBeanWithdrawalRecords.length ? <div className="wallet-transaction-list">{mockBeanWithdrawalRecords.map((record) => <article className="wallet-transaction" key={record.applicationNo}>
     <header><span>{record.status}</span><strong>¥ {(record.amount / 10).toFixed(2)}</strong></header>
-    <dl><div><dt>提现金额</dt><dd>{record.amount.toLocaleString()} 糖豆（¥ {(record.amount / 10).toFixed(2)}）</dd></div><div><dt>申请编号</dt><dd>{record.applicationNo}</dd></div><div><dt>提现时间</dt><dd>{record.time}</dd></div><div><dt>状态</dt><dd>{record.status}</dd></div><div><dt>提现账户</dt><dd>{record.account}</dd></div>{record.status === '驳回' && <div><dt>驳回原因</dt><dd>{record.rejectionReason ?? '—'}</dd></div>}</dl>
+    <dl><div><dt>提现金额</dt><dd>{record.amount.toLocaleString()} 糖豆（¥ {(record.amount / 10).toFixed(2)}）</dd></div><div><dt>申请编号</dt><dd><WalletNumberCopy value={record.applicationNo} label="申请编号" /></dd></div><div><dt>提现时间</dt><dd>{record.time}</dd></div><div><dt>状态</dt><dd>{record.status}</dd></div><div><dt>提现账户</dt><dd>{record.account}</dd></div>{record.status === '驳回' && <div><dt>驳回原因</dt><dd>{record.rejectionReason ?? '—'}</dd></div>}</dl>
   </article>)}</div> : <div className="account-empty-inline"><History size={22} /><strong>暂无提现记录</strong></div>
 }
 
 function PendingBeanSettlementList({ entries }: { entries: readonly PendingBeanSettlementEntry[] }) {
   return entries.length ? <div className="wallet-transaction-list pending-bean-settlement-list">{entries.map((entry) => <article className="wallet-transaction" key={entry.id}>
     <header><span>{entry.type}</span></header>
-    <dl><div><dt>订单号</dt><dd>{entry.orderId}</dd></div><div><dt>待结算金额</dt><dd>{entry.amount.toLocaleString()} 糖豆</dd></div><div><dt>创建时间</dt><dd>{entry.createdAt}</dd></div><div><dt>预期分账时间</dt><dd>{entry.expectedSettlementAt}</dd></div></dl>
+    <dl><div><dt>订单号</dt><dd><WalletNumberCopy value={entry.orderId} label="订单号" /></dd></div><div><dt>待结算金额</dt><dd>{entry.amount.toLocaleString()} 糖豆</dd></div><div><dt>创建时间</dt><dd>{entry.createdAt}</dd></div><div><dt>预期分账时间</dt><dd>{entry.expectedSettlementAt}</dd></div></dl>
   </article>)}</div> : <div className="account-empty-inline"><History size={22} /><strong>暂无待结算记录</strong></div>
 }
 
@@ -487,10 +487,23 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
   </div>
 }
 
+function WalletNumberCopy({ value, label }: { value: string; label: string }) {
+  const [feedback, setFeedback] = useState<'success' | 'error' | null>(null)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setFeedback('success')
+    } catch {
+      setFeedback('error')
+    }
+  }
+  return <><button type="button" className="wallet-copy" title={`点击复制${label}`} aria-label={`复制${label} ${value}`} onClick={() => void copy()}>{value}<Copy size={12} aria-hidden="true" /></button>{feedback && <FeedbackToast message={feedback === 'success' ? '复制成功' : '复制失败，请重试'} variant={feedback} onDismiss={() => setFeedback(null)} />}</>
+}
+
 function TransactionList({ entries, showSettlement = false }: { entries: readonly WalletTransaction[]; showSettlement?: boolean }) {
   return <div className="wallet-transaction-list">{entries.map((entry) => <article className="wallet-transaction" key={entry.id}>
     <header><span className="wallet-transaction__type">{entry.type}{showSettlement && entry.settlementAmount != null && <small>糖豆结算 {entry.settlementAmount.toLocaleString()} · 预扣税 {(entry.settlementAmount * 0.1).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}</small>}</span><strong className={entry.amount > 0 ? 'is-income' : ''}>{entry.amount > 0 ? '+' : ''}{(showSettlement && entry.settlementAmount != null ? entry.settlementAmount * 0.9 : entry.amount).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}</strong></header>
-    <dl><div><dt>流水号</dt><dd>{entry.id}</dd></div><div><dt>关联订单号</dt><dd>{entry.relatedOrderId ?? '—'}</dd></div><div><dt>时间</dt><dd>{entry.date}</dd></div></dl>
+    <dl><div><dt>流水号</dt><dd><WalletNumberCopy value={entry.id} label="流水号" /></dd></div><div><dt>关联订单号</dt><dd>{entry.relatedOrderId ? <WalletNumberCopy value={entry.relatedOrderId} label="关联订单号" /> : '—'}</dd></div><div><dt>时间</dt><dd>{entry.date}</dd></div></dl>
   </article>)}</div>
 }
 
