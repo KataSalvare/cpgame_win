@@ -1151,3 +1151,43 @@
 .voice-mic-approval { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .voice-mic-approval > span { display: grid; gap: 4px; }
 .voice-mic-approval small { color: var(--client-muted); font-size: 12px; }
+
+.voice-stage{min-width:0;overflow:hidden}
+.room-chat-panel{position:relative}
+.room-chat-resize{position:absolute;z-index:5;left:0;top:0;bottom:0;width:8px;cursor:col-resize;touch-action:none}
+.voice-leave-button{border:0;background:transparent;color:#f04438;box-shadow:none}
+.voice-leave-button:hover:not(:disabled),.voice-leave-button:focus-visible{background:#fff1f0;color:#d92d20}
+
+/* 语音区域根据自身宽度适配聊天面板拖动。 */
+.voice-stage{container-type:inline-size}
+.voice-mode-short{display:none}
+.voice-member-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.voice-members-drawer__list{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.voice-stage__header-actions{flex:0 0 auto}
+@container (max-width: 560px){
+  .voice-stage__header{gap:8px;padding:0 12px}
+  .voice-stage__room-meta{overflow:hidden}
+  .voice-support-call{width:32px;min-width:32px;padding:0}
+  .voice-support-call__label,.voice-mode-full{display:none}
+  .voice-mode-short{display:inline}
+  .voice-member-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,96px),1fr));grid-auto-rows:96px;gap:8px;padding:12px}
+  .voice-seat{min-height:0}
+  .voice-seat>strong,.voice-seat>.voice-role-label,.voice-seat__countdown,.voice-seat__management,.voice-seat:not(.is-occupied)>span:not(.voice-seat__empty){display:none}
+  .voice-members-drawer__list{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));padding:8px 12px 16px}
+  .voice-members-drawer__header{padding:8px 12px;gap:6px;flex-wrap:wrap}
+  .voice-members-drawer__header>div{white-space:nowrap}
+  .voice-members-drawer__search{min-width:80px;flex:1 1 100px;width:auto}
+}
+@container (max-width: 300px){
+  .voice-stage__header{flex-wrap:wrap}
+  .voice-stage__room-identity{flex:1 1 100%}
+  .voice-stage__header-actions{margin-left:auto}
+  .voice-members-drawer__search{order:3;flex-basis:100%}
+  .voice-members-drawer__header>button{margin-left:auto}
+}
+
+@container (max-width: 300px){
+  .voice-stage__header{flex-wrap:nowrap}
+  .voice-stage__room-identity{flex:1 1 auto;overflow:hidden}
+  .voice-stage__header-actions{position:relative;z-index:1;margin-left:0}
+}

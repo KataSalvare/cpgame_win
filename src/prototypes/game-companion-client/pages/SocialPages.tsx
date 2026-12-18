@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent as Rea
 import {
   BatteryCharging, BellOff, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Globe2, Headphones, MessageSquareText,
   Gift, ImagePlus, LockKeyhole, Maximize2, MessageCircle, Mic, MicOff, MoreHorizontal, Pencil,
-  PhoneOff, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users,
+  Power, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users,
   Volume2, VolumeX, Copy, X,
 } from 'lucide-react'
 import { DialogPanel, NotificationToast } from '@/components/WindowsClient'
@@ -1308,7 +1308,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
           {searchableVoiceRooms.length === 0 && <div className="social-empty-inline">{roomQuery ? '没有匹配的房间' : '暂无可发现的语音房'}</div>}
         </div>
         <section className="voice-device-panel" aria-label="语音设备控制">
-          <div className="voice-device-panel__heading"><span><i className={`voice-status-dot${logic.isInVoice ? ' is-connected' : ''}`} />{channel?.name ?? '未选择房间'}</span><button type="button" className="voice-leave-button" onClick={() => setLeaveDialogOpen(true)} disabled={!logic.isInVoice} aria-label="退出房间" data-tooltip="退出房间"><PhoneOff size={15} /></button></div>
+          <div className="voice-device-panel__heading"><span><i className={`voice-status-dot${logic.isInVoice ? ' is-connected' : ''}`} />{channel?.name ?? '未选择房间'}</span><button type="button" className="voice-leave-button" onClick={() => setLeaveDialogOpen(true)} disabled={!logic.isInVoice} aria-label="退出房间" data-tooltip="退出房间"><Power size={22} strokeWidth={2.7} /></button></div>
           <div className="voice-quick-actions" ref={voiceAudioControlsRef}>
             <div className="voice-mic-mode"><SlidersHorizontal size={14} /><select value={micMode} onChange={(event) => setMicMode(event.target.value)} aria-label="语音感应选项"><option>语音感应</option><option value="按键发言">按键发言（{pushToTalkShortcut}）</option></select><details className="voice-mic-mode__glass" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}><summary aria-label="语音感应选项">{micMode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : micMode}<ChevronDown size={14} /></summary><div className="voice-mic-mode__options">{['语音感应', '按键发言'].map((mode) => <button type="button" key={mode} className={micMode === mode ? 'is-selected' : ''} onClick={(event) => { setMicMode(mode); event.currentTarget.closest('details')?.removeAttribute('open') }}>{mode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : mode}{micMode === mode && <Check size={14} />}</button>)}</div></details></div>
             {!userPerspective && <button type="button" className={`voice-quick-action voice-quick-action--icon${recording ? ' is-active' : ''}`} ref={recordingEntryButton} onClick={requestRoomRecording} disabled={!logic.isInVoice} aria-label={recording ? '停止录音' : '录音'} data-tooltip={recording ? '停止录音' : '录音'}><Circle size={15} />{recording && <i />}</button>}
@@ -1329,9 +1329,9 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         <header className="voice-stage__header">
           <div className="voice-stage__room-identity"><AvatarMark initials={channel?.name.slice(0, 1) ?? '房'} imageUrl={channel?.imageDataUrl} size="md" /><div className="voice-stage__room-copy"><strong className="voice-stage__room-name">{channel?.name ?? '语音房'}</strong><div className="voice-stage__room-meta"><span>ID：{channel?.id ?? '—'}</span><span>{members.length}/{channel?.capacity ?? '不限'} 人</span></div></div></div>
           <div className="voice-stage__header-actions">
-            <button type="button" className="voice-support-call" aria-label={customerServicePerspective ? `呼叫通知，${callNotificationCount} 条待处理` : undefined} onClick={customerServicePerspective ? onOpenCallNotifications : () => setSupportDialogOpen(true)}><Headphones size={14} />{customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'}{customerServicePerspective && callNotificationCount > 0 && <span className="voice-support-call__count" aria-hidden="true">{callNotificationCount > 99 ? '99+' : callNotificationCount}</span>}</button>
+            <button type="button" className="voice-support-call" aria-label={customerServicePerspective ? `呼叫通知，${callNotificationCount} 条待处理` : supportQueued ? `排队中，第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'} title={customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'} onClick={customerServicePerspective ? onOpenCallNotifications : () => setSupportDialogOpen(true)}><Headphones size={14} /><span className="voice-support-call__label">{customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'}</span>{customerServicePerspective && callNotificationCount > 0 && <span className="voice-support-call__count" aria-hidden="true">{callNotificationCount > 99 ? '99+' : callNotificationCount}</span>}</button>
             <div className="voice-mode-control" ref={voiceModeMenuRef}>
-            {userPerspective ? <span className="voice-mode-trigger voice-mode-trigger--readonly">{voiceMode}</span> : <button type="button" className="voice-mode-trigger" aria-haspopup="menu" aria-expanded={voiceModeOpen} onClick={() => setVoiceModeOpen((open) => !open)}><span>{voiceMode}</span><ChevronDown size={14} /></button>}
+            {userPerspective ? <span className="voice-mode-trigger voice-mode-trigger--readonly"><span className="voice-mode-full">{voiceMode}</span><span className="voice-mode-short">{voiceMode.replace('模式', '')}</span></span> : <button type="button" className="voice-mode-trigger" aria-haspopup="menu" aria-expanded={voiceModeOpen} onClick={() => setVoiceModeOpen((open) => !open)}><span className="voice-mode-full">{voiceMode}</span><span className="voice-mode-short">{voiceMode.replace('模式', '')}</span><ChevronDown size={14} /></button>}
             {voiceModeOpen && <div className="voice-mode-menu" role="menu" aria-label="选择房间模式">{(['自由模式', '麦序模式'] as const).map((mode) => <button type="button" role="menuitemradio" aria-checked={voiceMode === mode} className={voiceMode === mode ? 'is-selected' : ''} key={mode} onClick={() => { if (channel) { setVoiceModes((current) => ({ ...current, [channel.id]: mode })) } setVoiceModeOpen(false) }}>{mode}{voiceMode === mode && <Check size={14} />}</button>)}</div>}
             </div>
             <div className="voice-more-control" ref={moreFeaturesRef}>
@@ -1631,6 +1631,30 @@ export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, 
 
 function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, onToggleCollapsed, onOpenProfile, onAvatarContextMenu, onOpenGift, members = [], userPerspective = false }: { messages: SocialMessage[]; onRecallMessage: (messageId: string) => boolean; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => boolean; collapsed?: boolean; onToggleCollapsed?: () => void; onOpenProfile?: (memberId: string) => void; onAvatarContextMenu?: (event: ReactMouseEvent, member: VoiceMember) => void; onOpenGift: (anchor: HTMLButtonElement) => void; members?: VoiceMember[]; userPerspective?: boolean }) {
   const [draft, setDraft] = useState('')
+  const [chatWidth, setChatWidth] = useState<number | null>(null)
+  const panelRef = useRef<HTMLElement>(null)
+  const resizeState = useRef<{ pointerId: number; startX: number; startWidth: number; scale: number; minWidth: number; maxWidth: number } | null>(null)
+  const resizeChat = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const panel = panelRef.current
+    const stage = panel?.parentElement?.querySelector<HTMLElement>('.voice-stage')
+    if (!panel || !stage || event.button !== 0) return
+    event.preventDefault()
+    const handle = event.currentTarget
+    handle.setPointerCapture(event.pointerId)
+    const scale = panel.getBoundingClientRect().width / panel.offsetWidth
+    const startX = event.clientX
+    const startWidth = panel.offsetWidth
+    const minWidth = parseFloat(getComputedStyle(panel).getPropertyValue('--client-profile-drawer-width')) || 400
+    const maxWidth = Math.max(minWidth, startWidth + stage.offsetWidth - 260)
+    resizeState.current = { pointerId: event.pointerId, startX, startWidth, scale, minWidth, maxWidth }
+  }
+  const moveChatResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = resizeState.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { resizeState.current = null; return }
+    setChatWidth(Math.max(drag.minWidth, Math.min(drag.maxWidth, drag.startWidth + (drag.startX - event.clientX) / drag.scale)))
+  }
+  const endChatResize = () => { resizeState.current = null }
   const messagesRef = useRef<HTMLDivElement>(null)
   const latestMessageId = messages.at(-1)?.id
   useEffect(() => {
@@ -1653,7 +1677,8 @@ function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, o
   const send = () => { if (draft.trim() && submitMessage('text', draft.trim(), undefined, replyTarget ? replySnapshot(replyTarget) : undefined)) { setDraft(''); setReplyTarget(null) } }
   const sendQuickReply = (text: string) => { if (submitMessage('text', text, undefined, replyTarget ? replySnapshot(replyTarget) : undefined)) { setReplyTarget(null); setQuickRepliesOpen(false) } }
   const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send() } }
-  return <section className={`room-chat-panel${collapsed ? ' is-collapsed' : ''}`} aria-label="房间聊天">
+  return <section ref={panelRef} className={`room-chat-panel${collapsed ? ' is-collapsed' : ''}`} style={!collapsed && chatWidth !== null ? { width: chatWidth, flexBasis: chatWidth } : undefined} aria-label="房间聊天">
+    {!collapsed && <div className="room-chat-resize" role="separator" aria-label="调整聊天区域宽度" aria-orientation="vertical" onPointerDown={resizeChat} onPointerMove={moveChatResize} onPointerUp={endChatResize} onPointerCancel={endChatResize} onLostPointerCapture={endChatResize} />}
     <header><div><h2><MessageCircle size={16} />房间聊天</h2></div><button type="button" className="windows-icon-button" onClick={onToggleCollapsed} aria-label={collapsed ? "展开聊天面板" : "折叠聊天面板"} title={collapsed ? "展开聊天面板" : "折叠聊天面板"}>{collapsed ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}</button></header>
     <div className="room-chat-panel__announcement" role="note">官方倡导绿色互动，请勿发布违法、低俗、暴力、广告等内容，禁止违规交易，违规者将被封禁帐号。</div>
     <div className="room-chat-panel__messages" ref={messagesRef}>{messages.map((message) => {
