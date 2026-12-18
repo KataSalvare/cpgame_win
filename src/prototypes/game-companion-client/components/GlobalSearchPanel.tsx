@@ -67,7 +67,7 @@ export function GlobalSearchPanel({ clubs, rooms, users, onClose, onOpenClub, on
         })),
         ...(normalizedQuery === '11' ? [{
           id: 'search-room-11',
-          name: '房间A',
+          name: '房间名称一二三四五六',
           description: '北境战术俱乐部 · 4/8 人 · ID：VR-0011',
           targetRoomId: 'room-ranked',
         }] : []),

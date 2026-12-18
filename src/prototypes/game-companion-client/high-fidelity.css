@@ -311,7 +311,7 @@
   [data-prototype-palette="high-fidelity"] .game-companion-client .match-mini-card::after { animation: none; }
 }
 
-[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) { font-size: 18px; font-weight: 400; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) { font-size: 14px; font-weight: 400; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) .windows-sidebar__icon { width: 22px; flex: 0 0 22px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) .windows-sidebar__icon svg { width: 22px; height: 22px; }
 
@@ -2088,3 +2088,28 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-device-panel .voice-leave-button{background:linear-gradient(145deg,#fff,#f0f1f5);box-shadow:inset 0 1px 1px #fff,0 2px 5px rgb(45 48 58 / 18%)}
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-device-panel .voice-leave-button:hover:not(:disabled),[data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-device-panel .voice-leave-button:focus-visible{background:linear-gradient(145deg,#fff,#ffe9e6);box-shadow:inset 0 1px 1px #fff,0 3px 7px rgb(45 48 58 / 22%)}
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-device-panel .voice-leave-button:active:not(:disabled){box-shadow:inset 0 1px 3px rgb(45 48 58 / 18%)}
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friend{cursor:default}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friend .client-avatar{flex:0 0 36px;width:36px;height:36px}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friend .client-button{min-width:72px;min-height:32px;border:0;border-radius:999px;background:#f2f3f9;color:#1d2129}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friend .client-button:not(:disabled):hover{background:#e5e6eb}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friend .client-button:disabled{background:transparent;color:#86909c}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-share input{border:0;border-radius:10px;background:#f2f3f9;padding:0 12px}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-share .client-button{border:0;border-radius:999px;background:#ffd60a;color:#1d2129;padding:0 18px}
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-share p{color:#4e5969}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-share__controls .client-button.client-button--secondary{min-width:72px;min-height:40px;border:0;border-radius:999px;background:linear-gradient(145deg,#ffe982,#ffd60a);box-shadow:inset 0 1px 0 rgb(255 255 255 / 75%),0 2px 6px rgb(82 67 12 / 14%);color:#1d2129}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-share__controls .client-button:focus-visible{outline:2px solid #1d2129;outline-offset:2px}
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friends{gap:0;min-height:0;max-height:300px;padding:0}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friend{min-height:48px;padding:6px 10px;box-sizing:border-box}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friends .social-select-friend{min-height:48px;padding:6px 10px}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-search input{height:44px;min-height:44px;padding:0;font-size:14px;line-height:20px}
+[data-prototype-palette="high-fidelity"] .game-companion-client:not(.is-sidebar-collapsed) .windows-sidebar__item--primary { gap: 6px; padding-inline: 8px; font-size: 16px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client:not(.is-sidebar-collapsed) .windows-sidebar__item--primary .windows-sidebar__icon { width: 40px; flex-basis: 40px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client:not(.is-sidebar-collapsed) .voice-minimized-float { min-width: 0; padding: 8px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account > :is(.client-avatar, img) { border: 2px solid #fff; box-shadow: 0 1px 5px rgb(44 48 67 / 18%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-pricing-entry { min-height: 32px; height: 32px; padding-inline: 12px; }
+@container (max-width: 560px) {
+  [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-pricing-entry { width: 32px; min-width: 32px; padding: 0; }
+}

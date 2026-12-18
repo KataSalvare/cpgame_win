@@ -62,7 +62,8 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
 
   return <div ref={rootRef} className="client-profile-quick client-profile-quick--sidebar" onKeyDown={handleKeyDown}>
     <button type="button" className="client-sidebar-account" onClick={() => { if (open) dismiss(); else setOpen(true) }} aria-label={open ? '关闭个人快捷面板' : '打开个人快捷面板'} aria-haspopup="true" aria-expanded={open}>
-      {children}<span className="client-sidebar-account__details"><strong><UserNameWithLevel name={profile.nickname} identityId={profile.userId} /></strong><span>{profile.userId}</span></span>
+      {children}
+      <span className="client-sidebar-account__nickname">{profile.nickname}</span>
     </button>
     {open && <section className="client-profile-popover" aria-label="个人资料快捷面板">
       <div className="client-profile-popover__identity">

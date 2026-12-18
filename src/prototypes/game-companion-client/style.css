@@ -2754,7 +2754,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .game-companion-client .windows-sidebar__footer { padding-inline: 8px; }
 .game-companion-client .client-sidebar-toggle { display: flex; width: 32px; height: 32px; flex: 0 0 auto; align-items: center; justify-content: center; align-self: center; border: 0; padding: 0; background: transparent; color: #777e88; cursor: pointer; }
 .game-companion-client .client-sidebar-toggle:hover { color: var(--client-text); background: transparent; }
-.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-toggle { position: absolute; right: 12px; bottom: 32px; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-toggle { position: absolute; right: 12px; bottom: 24px; }
 .game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account { padding-right: 40px; }
 .game-companion-client.is-sidebar-collapsed .windows-client-frame__sidebar { width: 80px; min-width: 80px; flex-basis: 80px; }
 .game-companion-client.is-sidebar-collapsed .windows-sidebar { padding-inline: 12px; }
@@ -2813,3 +2813,28 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .wallet-copy { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .wallet-copy:hover { text-decoration: underline; }
 .wallet-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* 紧凑主导航 */
+.game-companion-client:not(.is-sidebar-collapsed) .windows-client-frame__sidebar { width: 180px; min-width: 180px; flex-basis: 180px; }
+.game-companion-client:not(.is-sidebar-collapsed) .windows-sidebar__footer { padding-inline: 0; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account { gap: 8px; padding: 8px 30px 8px 4px; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account > :is(.client-avatar, img) { width: 32px; height: 32px; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account__details strong,
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account__details .client-user-name__text { font-size: 14px; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account__details > span { font-size: 12px; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-toggle { right: 6px; }
+.game-companion-client:not(.is-sidebar-collapsed) .match-panel { left: 180px; }
+.game-companion-client:not(.is-sidebar-collapsed) .gift-animation { left: 180px; }
+.game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) { min-height: 40px; }
+.game-companion-client .windows-sidebar__group { gap: 2px; }
+.game-companion-client .windows-sidebar__group + .windows-sidebar__group { margin-top: 8px; padding-top: 8px; }
+
+.game-companion-client:not(.is-sidebar-collapsed) .windows-sidebar { padding-inline: 8px; }
+
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account { width: 48px; min-height: 48px; padding: 8px; }
+
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account { display: flex; width: calc(100% - 32px); height: 48px; min-height: 48px; align-items: center; gap: 8px; padding: 4px; border-radius: 8px; }
+.game-companion-client:not(.is-sidebar-collapsed) .client-sidebar-account > :is(.client-avatar, img) { width: 36px; height: 36px; border: 1px solid var(--client-border); border-radius: 50%; object-fit: cover; }
+.client-sidebar-account__nickname { overflow: hidden; color: var(--client-text); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.game-companion-client.is-sidebar-collapsed .client-sidebar-account__nickname { display: none; }
+.game-companion-client .client-sidebar-account:focus-visible { outline: 2px solid var(--client-text); outline-offset: 2px; }
