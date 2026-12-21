@@ -443,11 +443,12 @@
 .voice-quick-action.is-active{border-color:var(--prototype-text-muted, #6b7280);background:var(--prototype-border, #e5e7eb);color:var(--prototype-text, #1f2937)}
 .voice-quick-action:disabled,.voice-leave-button:disabled{cursor:not-allowed;opacity:.4}
 .voice-device-control{position:relative;display:flex;flex:0 0 30px;align-items:center;justify-content:center}
-.voice-volume-popover{position:absolute;z-index:60;bottom:calc(100% + 7px);left:50%;width:78px;transform:translate(-50%,4px);visibility:hidden;border:1px solid var(--client-border);border-radius:7px;padding:9px 6px;background:var(--prototype-surface,#fff);box-shadow:0 4px 12px rgba(17,24,39,.14);opacity:0;pointer-events:none;transition:opacity 120ms ease,transform 120ms ease,visibility 120ms ease}
+.voice-volume-popover{position:absolute;z-index:60;bottom:calc(100% + 7px);left:50%;width:78px;transform:translate(-50%,4px);visibility:hidden;border:1px solid var(--client-border);border-radius:7px;padding:9px 6px;background:var(--prototype-surface,#fff);box-shadow:0 4px 12px rgba(17,24,39,.14);opacity:0;transition:opacity 120ms ease 700ms,transform 120ms ease 700ms,visibility 120ms ease 700ms}
+.voice-volume-popover::after{content:"";position:absolute;top:100%;left:0;width:100%;height:8px}
 .voice-volume-popover label{display:flex;align-items:center;flex-direction:column;gap:7px;color:var(--client-muted);font-size:12px;white-space:nowrap}
 .voice-volume-popover output{color:var(--client-text);font-size:12px;font-variant-numeric:tabular-nums}
 .voice-volume-popover input{width:18px;height:106px;margin:0;accent-color:var(--prototype-primary,#374151);writing-mode:vertical-lr;direction:rtl;cursor:pointer}
-.voice-device-control:hover .voice-volume-popover,.voice-device-control:focus-within .voice-volume-popover,.voice-device-control.is-open .voice-volume-popover{transform:translate(-50%,0);visibility:visible;opacity:1;pointer-events:auto}
+.voice-device-control:hover .voice-volume-popover,.voice-device-control:focus-within .voice-volume-popover,.voice-device-control.is-open .voice-volume-popover{transform:translate(-50%,0);visibility:visible;opacity:1;pointer-events:auto;transition-delay:0s}
 .voice-mic-mode{display:flex;min-width:0;flex:1;align-items:center;gap:4px;color:var(--client-muted)}
 .voice-mic-mode select{width:100%;min-width:0;border:0;background:transparent;color:var(--prototype-text-secondary, #4b5563);font:inherit;font-size:12px;cursor:pointer}
 .voice-device-panel__join{justify-content:space-between;border-top:1px solid #f0f1f2;padding-top:7px;color:var(--client-muted);font-size:12px}
