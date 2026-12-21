@@ -1243,3 +1243,7 @@
 .room-chat-panel__messages .social-message.is-self .social-message__text { margin-left: 0; border-radius: 2px 9px 9px 9px; background: var(--prototype-surface-muted, #f9fafb); }
 [data-prototype-palette="high-fidelity"] .voice-page .room-chat-panel__messages .social-message.is-self :is(.social-message__text:not(.social-message__text--recalled), .social-message__voice) { background: #fff; }
 
+
+.mention-picker__header{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;color:var(--client-muted);font-size:13px}
+.mention-picker .mention-picker__header button{width:auto;min-height:30px;padding:4px 10px;color:var(--client-text)}
+.mention-picker__check{display:inline-flex;width:16px;height:16px;flex:0 0 16px;align-items:center;justify-content:center;border:1px solid var(--client-muted);border-radius:4px;font-size:12px}

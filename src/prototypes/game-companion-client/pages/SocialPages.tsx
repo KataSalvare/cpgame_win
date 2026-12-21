@@ -119,21 +119,34 @@ function MentionComposer({ value, onChange, onKeyDown, members, placeholder, lab
   const [cursor, setCursor] = useState(0)
   const [dismissed, setDismissed] = useState(false)
   const [active, setActive] = useState(0)
+  const [multiple, setMultiple] = useState(false)
+  const [selected, setSelected] = useState<MentionMember[]>([])
+  const [selectionRange, setSelectionRange] = useState({ start: 0, end: 0 })
   const match = value.slice(0, cursor).match(/@([^@\s]*)$/)
-  const query = match?.[1].toLocaleLowerCase() ?? ''
-  const options = [{ id: 'all', name: '所有人', initials: '全' }, ...members.filter((member) => member.id !== currentSocialUser.id)].filter((member) => member.name.toLocaleLowerCase().includes(query))
-  const open = Boolean(match && !dismissed)
-  const select = (member: MentionMember) => {
-    if (!match) return
+  const query = multiple ? '' : match?.[1].toLocaleLowerCase() ?? ''
+  const options = [...(multiple ? [] : [{ id: 'all', name: '所有人', initials: '全' }]), ...members.filter((member) => member.id !== currentSocialUser.id)].filter((member) => member.name.toLocaleLowerCase().includes(query))
+  const open = Boolean((multiple || match) && !dismissed)
+  const insert = (chosen: MentionMember[]) => {
+    if (!match || !chosen.length) return
     const start = cursor - match[0].length
-    const inserted = `@${member.name} `
+    const inserted = chosen.map((member) => `@${member.name} `).join('')
     onChange(value.slice(0, start) + inserted + value.slice(cursor))
     setDismissed(true)
+    setMultiple(false)
+    setSelected([])
+  }
+  const select = (member: MentionMember) => {
+    if (!multiple) { insert([member]); return }
+    const next = selected.some((item) => item.id === member.id) ? selected.filter((item) => item.id !== member.id) : [...selected, member]
+    const inserted = next.map((item) => `@${item.name} `).join('')
+    onChange(value.slice(0, selectionRange.start) + inserted + value.slice(selectionRange.end))
+    setSelectionRange({ start: selectionRange.start, end: selectionRange.start + inserted.length })
+    setSelected(next)
   }
   return <>
-    {open && <div className="mention-picker" role="listbox" aria-label="选择要提醒的成员">{options.length ? options.map((member, index) => <button type="button" role="option" aria-selected={index === active} key={member.id} onMouseDown={(event) => event.preventDefault()} onClick={() => select(member)}><AvatarMark initials={member.initials} size="sm" /><span>{member.name}</span></button>) : <div className="mention-picker__empty">没有匹配的成员</div>}</div>}
-    <textarea value={value} onChange={(event) => { onChange(event.target.value); setCursor(event.target.selectionStart); setDismissed(false); setActive(0) }} onClick={(event) => { setCursor(event.currentTarget.selectionStart); setDismissed(false) }} onKeyDown={(event) => {
-      if (open && event.key === 'Escape') { event.preventDefault(); setDismissed(true); return }
+    {open && <div className="mention-picker"><div className="mention-picker__header"><span>选择提醒的人</span><button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { if (multiple) { setMultiple(false); setDismissed(true) } else if (match) { setSelectionRange({ start: cursor - match[0].length, end: cursor }); setMultiple(true) } setSelected([]) }}>{multiple ? '完成' : '多选'}</button></div><div role="listbox" aria-label="选择要提醒的成员" aria-multiselectable={multiple}>{options.length ? options.map((member, index) => <button type="button" role="option" aria-selected={multiple ? selected.some((item) => item.id === member.id) : index === active} key={member.id} onMouseDown={(event) => event.preventDefault()} onClick={() => select(member)}>{multiple && <span className="mention-picker__check" aria-hidden="true">{selected.some((item) => item.id === member.id) ? '✓' : ''}</span>}<AvatarMark initials={member.initials} size="sm" /><span>{member.name}</span></button>) : <div className="mention-picker__empty">没有匹配的成员</div>}</div></div>}
+    <textarea value={value} onChange={(event) => { onChange(event.target.value); setCursor(event.target.selectionStart); setDismissed(false); setMultiple(false); setSelected([]); setActive(0) }} onClick={(event) => { setCursor(event.currentTarget.selectionStart); setDismissed(false); setMultiple(false); setSelected([]) }} onKeyDown={(event) => {
+      if (open && event.key === 'Escape') { event.preventDefault(); setDismissed(true); setMultiple(false); setSelected([]); return }
       if (open && options.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) { event.preventDefault(); setActive((index) => (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length); return }
       if (open && options.length && event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); select(options[Math.min(active, options.length - 1)]); return }
       onKeyDown(event)
