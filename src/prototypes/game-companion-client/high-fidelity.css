@@ -1622,7 +1622,7 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog > .windows-dialog-panel__header p { display: none; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog > .windows-dialog-panel__content { gap: 12px; padding: 20px 24px 16px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-search { margin: 0; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog > .windows-dialog-panel__footer { padding: 0 24px 24px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog > .windows-dialog-panel__footer { border: 0; padding: 16px 24px 24px; background: #fff; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .room-chat-panel > header h2 svg { display: none; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .room-chat-panel > header h2 { font-weight: 700; }
 
@@ -2101,7 +2101,7 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-share__controls .client-button.client-button--secondary{min-width:72px;min-height:40px;border:0;border-radius:999px;background:linear-gradient(145deg,#ffe982,#ffd60a);box-shadow:inset 0 1px 0 rgb(255 255 255 / 75%),0 2px 6px rgb(82 67 12 / 14%);color:#1d2129}
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-share__controls .client-button:focus-visible{outline:2px solid #1d2129;outline-offset:2px}
 
-[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friends{gap:0;min-height:0;max-height:300px;padding:0}
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friends{gap:0;min-height:0;max-height:240px;padding:0}
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friend{min-height:48px;padding:6px 10px;box-sizing:border-box}
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friends .social-select-friend{min-height:48px;padding:6px 10px}
 [data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-search input{height:44px;min-height:44px;padding:0;font-size:14px;line-height:20px}

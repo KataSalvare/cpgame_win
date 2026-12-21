@@ -1204,8 +1204,10 @@
 .voice-subchannel__collapse{opacity:0}
 .voice-subchannel__heading-row:hover .voice-subchannel__collapse,.voice-subchannel__heading-row:focus-within .voice-subchannel__collapse{opacity:1}
 
-.voice-subchannel__collapse{width:16px;flex-basis:16px}
-.voice-subchannel__heading{gap:4px;padding-left:2px}
+.voice-room-heading{gap:7px}
+.voice-subchannel__heading-row{gap:0}
+.voice-subchannel__collapse{width:28px;flex-basis:28px}
+.voice-subchannel__heading{gap:4px;padding-left:0}
 
 .voice-invite-friend{cursor:default}.voice-invite-friend>span:not(.client-avatar){display:grid;gap:3px;flex:1;min-width:0}.voice-invite-share{display:flex;width:100%;align-items:center;gap:8px}.voice-invite-share input{min-width:0;flex:1;padding:8px;border:1px solid var(--client-border);border-radius:6px;color:var(--client-text);background:var(--prototype-surface, #fff)}.voice-invite-share [role=status]{font-size:12px;white-space:nowrap}
 
@@ -1217,3 +1219,13 @@
 .voice-invite-search input{box-sizing:border-box;height:100%;min-height:36px;padding:0;border:0;line-height:20px;font-size:14px}
 
 .voice-minimized-wrapper{position:relative;width:100%}.voice-minimized-close{position:absolute;z-index:2;top:5px;right:5px;display:grid;width:24px;height:24px;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--client-muted);cursor:pointer}.voice-minimized-close:hover{background:var(--prototype-border,#e5e7eb);color:var(--client-text)}.voice-minimized-close:focus-visible{outline:2px solid var(--client-text);outline-offset:1px}.game-companion-client.is-sidebar-collapsed .voice-minimized-wrapper{width:44px;margin-inline:auto}.game-companion-client.is-sidebar-collapsed .voice-minimized-close{top:-5px;right:-5px;width:20px;height:20px;background:var(--prototype-surface,#fff)}
+
+/* 邀请列表独立滚动，分享区域始终保留在弹窗底部。 */
+.voice-invite-dialog{display:flex;max-height:90%;flex-direction:column;overflow:hidden}
+.voice-invite-dialog > .windows-dialog-panel__content{min-height:0;overflow:hidden}
+.voice-invite-dialog .voice-invite-friends{min-height:0;max-height:240px;overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aeb5c2 #f2f3f9}
+.voice-invite-dialog .voice-invite-friends::-webkit-scrollbar{width:6px}
+.voice-invite-dialog .voice-invite-friends::-webkit-scrollbar-track{border-radius:6px;background:#f2f3f9}
+.voice-invite-dialog .voice-invite-friends::-webkit-scrollbar-thumb{border-radius:6px;background:#aeb5c2}
+.voice-invite-dialog > .windows-dialog-panel__footer{flex:none;border:0;padding-top:16px;background:var(--prototype-surface, #fff)}
+
