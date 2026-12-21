@@ -693,7 +693,7 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
     const isUngrouped = targetRoomId === UNASSIGNED_VOICE_ROOM_ID
     const targetRoom = voiceRooms.find((room) => room.id === targetRoomId) ?? (isUngrouped ? createUnassignedVoiceRoom() : undefined)
     const capacityLimit = MAX_VOICE_CHANNEL_MEMBERS
-    if (!targetRoom || (details.capacity !== null && (!Number.isInteger(details.capacity) || details.capacity < 1 || details.capacity > capacityLimit)) || !Number.isSafeInteger(details.messageFrequencySeconds) || details.messageFrequencySeconds < 0 || !Number.isSafeInteger(details.micQueueDurationSeconds) || details.micQueueDurationSeconds < 1) return
+    if (!targetRoom || (details.capacity !== null && (!Number.isInteger(details.capacity) || details.capacity < 1 || details.capacity > capacityLimit)) || !Number.isSafeInteger(details.messageFrequencySeconds) || details.messageFrequencySeconds < 0 || (details.micQueueDurationSeconds !== null && (!Number.isSafeInteger(details.micQueueDurationSeconds) || details.micQueueDurationSeconds < 1))) return
     const channelId = createId('channel')
     const newChannel = { ...details, id: channelId, name: details.name.trim(), isDefault: !voiceRooms.some((room) => room.channels.some((channel) => channel.isDefault)), password: details.privacy === '私密' ? details.password : '', members: [] }
     setVoiceRooms((rooms) => rooms.some((room) => room.id === targetRoomId)
@@ -705,7 +705,7 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
 
   const updateSubchannel = (roomId: string | undefined, channelId: string, details: Omit<VoiceSubchannel, 'id' | 'members'>) => {
     const targetRoom = voiceRooms.find((item) => item.id === (roomId ?? activeVoiceRoomId))
-    if (!targetRoom || (details.capacity !== null && (!Number.isInteger(details.capacity) || details.capacity < 1 || details.capacity > MAX_VOICE_CHANNEL_MEMBERS)) || !Number.isSafeInteger(details.messageFrequencySeconds) || details.messageFrequencySeconds < 0 || !Number.isSafeInteger(details.micQueueDurationSeconds) || details.micQueueDurationSeconds < 1) return
+    if (!targetRoom || (details.capacity !== null && (!Number.isInteger(details.capacity) || details.capacity < 1 || details.capacity > MAX_VOICE_CHANNEL_MEMBERS)) || !Number.isSafeInteger(details.messageFrequencySeconds) || details.messageFrequencySeconds < 0 || (details.micQueueDurationSeconds !== null && (!Number.isSafeInteger(details.micQueueDurationSeconds) || details.micQueueDurationSeconds < 1))) return
     const targetChannel = targetRoom.channels.find((item) => item.id === channelId)
     if (!targetChannel || (details.capacity !== null && details.capacity < targetChannel.members.length)) return
     setVoiceRooms((rooms) => rooms.map((room) => room.id !== targetRoom.id ? room : { ...room, channels: room.channels.map((channel) => channel.id === channelId ? { ...channel, ...details, name: details.name.trim(), password: details.privacy === '私密' ? details.password : '' } : channel) }))

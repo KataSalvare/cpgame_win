@@ -763,8 +763,8 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const timerFirstMemberId = timerMode === '麦序模式' ? timerQueue[0]?.id : undefined
   const timerDuration = timerChannel?.micQueueDurationSeconds
   useEffect(() => {
-    if (!timerChannel?.id || !timerFirstMemberId) return
-    const duration = Math.max(1, timerDuration || 60)
+    if (!timerChannel?.id || !timerFirstMemberId || timerDuration === null || timerDuration === undefined) return
+    const duration = Math.max(1, timerDuration)
     const deadline = Date.now() + duration * 1000
     const intervalId = window.setInterval(() => {
       const secondsRemaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
@@ -1066,7 +1066,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     setChannelName(targetChannel?.name ?? '')
     setChannelCapacity(targetChannel?.capacity == null ? '' : String(targetChannel.capacity))
     setChannelMessageFrequency(targetChannel ? String(targetChannel.messageFrequencySeconds || '') : '')
-    setChannelMicQueueDuration(targetChannel ? String(targetChannel.micQueueDurationSeconds) : '')
+    setChannelMicQueueDuration(targetChannel ? String(targetChannel.micQueueDurationSeconds ?? '') : '60')
     setChannelMicApproval(targetChannel?.micApprovalRequired ?? false)
     setChannelPrivacy(targetChannel?.privacy ?? '公开')
     setChannelPassword(targetChannel?.password ?? '')
@@ -1076,9 +1076,9 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const saveChannel = () => {
     if (!channelName.trim() || !channelDialog) return
     const messageFrequencySeconds = channelMessageFrequency.trim() === '' ? 0 : Number(channelMessageFrequency)
-    const micQueueDurationSeconds = channelMicQueueDuration.trim() === '' ? 60 : Number(channelMicQueueDuration)
+    const micQueueDurationSeconds = channelMicQueueDuration.trim() === '' ? null : Number(channelMicQueueDuration)
     const capacity = channelCapacity.trim() === '' ? null : Number(channelCapacity)
-    if (!Number.isSafeInteger(messageFrequencySeconds) || messageFrequencySeconds < 0 || !Number.isSafeInteger(micQueueDurationSeconds) || micQueueDurationSeconds < 1 || (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 1))) return
+    if (!Number.isSafeInteger(messageFrequencySeconds) || messageFrequencySeconds < 0 || (micQueueDurationSeconds !== null && (!Number.isSafeInteger(micQueueDurationSeconds) || micQueueDurationSeconds < 1)) || (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 1))) return
     if (!channelName.trim() || (channelDialog.mode === 'create' && !channelImageDataUrl) || (channelPrivacy === '私密' && !/^\d{4}$/.test(channelPassword))) return
     const editingChannel = channelDialog.mode === 'edit'
       ? logic.voiceRooms.find((item) => item.id === channelDialog.roomId)?.channels.find((item) => item.id === channelDialog.id)
@@ -1353,7 +1353,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
               <button type="button" className="voice-seat__avatar" aria-label={`查看${member.name}陪玩详情`} onClick={() => openMemberProfile(member.id)}><AvatarMark initials={member.initials} size="lg" />{member.muted ? <span className="voice-seat__mic"><MicOff size={14} /></span> : member.micOn ? <span className="voice-seat__mic"><Mic size={14} /></span> : <span className="voice-seat__mic"><VolumeX size={14} /></span>}</button>
               <strong><UserNameWithLevel name={`${member.name}${member.id === currentSocialUser.id ? '（我）' : ''}`} identityId={member.id} /></strong>
               {member.role !== 'member' && !(userPerspective && member.id === currentSocialUser.id) && <span className="voice-role-label">{roleLabel(member.role)}</span>}
-              {voiceMode === '麦序模式' && index === 0 && micQueueCountdown?.memberId === member.id && <span className="voice-seat__countdown" role="timer" aria-label={`麦序剩余${micQueueCountdown.seconds}秒`}>{micQueueCountdown.seconds}秒</span>}
+              {voiceMode === '麦序模式' && timerDuration != null && index === 0 && micQueueCountdown?.memberId === member.id && <span className="voice-seat__countdown" role="timer" aria-label={`麦序剩余${micQueueCountdown.seconds}秒`}>{micQueueCountdown.seconds}秒</span>}
               {canManage && member.id !== currentSocialUser.id && <div className="voice-seat__management"><button type="button" onClick={() => { logic.setVoiceMemberMic(member.id, false); setFeedback(`已请「${member.name}」下麦。`) }}>请下麦</button><button type="button" onClick={() => setMemberAction({ type: 'mute', member })}>{member.muted ? '解除静麦' : '静麦'}</button><button type="button" onClick={() => setMemberAction({ type: 'remove', member })}>移出</button><button type="button" onClick={() => setMemberAction({ type: 'block', member })}>拉黑</button></div>}
             </> : <><span className="voice-seat__empty"><Mic size={18} /></span><span>空麦位 {index + 1}</span></>}
           </div>
@@ -1479,7 +1479,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         <div className="social-form-field"><span>房间图片<span className="social-required-mark" aria-hidden="true">*</span></span><label className="voice-room-image-upload" aria-required={channelDialog.mode === 'create' ? 'true' : undefined}>{channelImageDataUrl ? <img src={channelImageDataUrl} alt="房间图片预览" /> : <ImagePlus size={20} />}<span>{channelImageDataUrl ? '更换图片' : '上传图片'}</span><input type="file" accept="image/*" aria-label="上传房间图片（必填）" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setChannelImageDataUrl(reader.result) }; reader.readAsDataURL(file); input.value = '' }} /></label></div>
         <label className="social-form-field">人数上限<input type="number" min={1} max={channelCapacityLimit} value={channelCapacity} onChange={(event) => setChannelCapacity(event.target.value)} placeholder="控制进入房间的人数上限，置空表示不限制。" aria-label="人数上限，置空表示不限制" /></label>
         <label className="social-form-field voice-frequency-field">发言频控（秒）<input type="number" min={1} step={1} value={channelMessageFrequency} onChange={(event) => setChannelMessageFrequency(event.target.value)} placeholder="控制房间内连续发言的频率，置空表示不限制。" aria-label="发言频控秒数，置空表示不限制" /></label>
-        <label className="social-form-field">麦序时长（秒）<input type="number" min={1} step={1} value={channelMicQueueDuration} onChange={(event) => setChannelMicQueueDuration(event.target.value)} placeholder="控制房间内麦序模式的发言时长，置空表示默认值60秒。" aria-label="麦序时长秒数，置空表示默认值60秒" /></label>
+        <label className="social-form-field">麦序时长（秒）<input type="number" min={1} step={1} value={channelMicQueueDuration} onChange={(event) => setChannelMicQueueDuration(event.target.value)} placeholder="控制房间内麦序模式的发言时长，置空表示不限制。" aria-label="麦序时长秒数，置空表示不限制" /></label>
         <div className="voice-mic-approval"><span><strong>上麦申请</strong><small>设置房间内成员上麦是否需要房主/管理员同意。</small></span><button type="button" role="switch" aria-label="上麦申请" aria-checked={channelMicApproval} className={`group-settings-toggle${channelMicApproval ? ' is-on' : ''}`} onClick={() => setChannelMicApproval(current => !current)}><span /></button></div>
         <fieldset className="voice-privacy-choice"><legend>房间权限</legend><div className="voice-privacy-choice__options"><label><input type="radio" name="channelPrivacy" checked={channelPrivacy === '公开'} onChange={() => { setChannelPrivacy('公开'); setChannelPassword('') }} /><Globe2 size={17} /><span><strong>公开房间</strong></span></label><label><input type="radio" name="channelPrivacy" checked={channelPrivacy === '私密'} onChange={() => setChannelPrivacy('私密')} /><LockKeyhole size={17} /><span><strong>私密房间</strong><small>需设置4位数字密码</small></span></label></div></fieldset>
         {channelPrivacy === '私密' && <label className="social-form-field"><span>房间密码<span className="social-required-mark" aria-hidden="true">*</span></span><input type="text" inputMode="numeric" value={channelPassword} onChange={(event) => setChannelPassword(event.target.value.replace(/\D/g, '').slice(0, 4))} maxLength={4} pattern="[0-9]{4}" placeholder="请设置房间密码，4位数字" autoComplete="new-password" required aria-invalid={Boolean(channelPassword) && !/^\d{4}$/.test(channelPassword)} /></label>}

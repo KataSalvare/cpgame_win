@@ -80,7 +80,7 @@ export interface VoiceSubchannel {
   imageDataUrl?: string
   capacity: number | null
   messageFrequencySeconds: number
-  micQueueDurationSeconds: number
+  micQueueDurationSeconds: number | null
   micApprovalRequired?: boolean
   micQueueMemberIds?: string[]
   privacy: '公开' | '私密'
