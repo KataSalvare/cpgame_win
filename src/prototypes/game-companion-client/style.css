@@ -2842,3 +2842,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .client-profile-popover__logout { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: center; gap: 7px; border: 0; border-top: 1px solid rgb(134 144 156 / 20%); border-radius: 0 0 8px 8px; padding: 10px 12px 0; background: transparent; color: #c73535; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: color .15s, background .15s; }
 .client-profile-popover__logout:hover { background: rgb(255 255 255 / 45%); color: #a52525; }
 .client-profile-popover__logout:focus-visible { outline: 2px solid var(--client-primary); outline-offset: 2px; }
+
+.currency-info-button { display: inline-flex; align-items: center; justify-content: flex-start; vertical-align: middle; width: 28px; height: 28px; margin-left: 0; padding: 0 0 0 2px; border: 0; border-radius: 50%; background: transparent; color: var(--prototype-text-secondary, #6b7280); cursor: pointer; }
+.currency-info-button:hover { color: var(--prototype-text, #1f2937); }
+.currency-info-button:focus-visible { outline: 2px solid var(--prototype-text, #1f2937); outline-offset: 2px; }

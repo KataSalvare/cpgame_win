@@ -1,3 +1,4 @@
+import { CurrencyInfoButton } from '../components/CurrencyInfoButton'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { DialogIllustration } from '../components/DialogIllustration'
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
@@ -17,7 +18,7 @@ type PageState = 'normal' | 'loading' | 'empty' | 'error'
 type StateProps = { pageState: PageState; onRetry: () => void }
 
 function Heading({ eyebrow, title, description, children }: { eyebrow: string; title: string; description?: string; children?: React.ReactNode }) {
-  return <header className="client-page-heading account-page-heading"><div><span className="client-eyebrow">{eyebrow}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>{children}</header>
+  return <header className="client-page-heading account-page-heading"><div><span className="client-eyebrow">{eyebrow}</span><h1>{title}{title === '购买金豆' && <CurrencyInfoButton currency="金豆" />}</h1>{description && <p>{description}</p>}</div>{children}</header>
 }
 
 function StateView({ pageState, onRetry }: StateProps) {
@@ -107,7 +108,7 @@ export function RechargePage({ pageState, onRetry, diamondBalance, coupons, onBa
       <aside className="client-card store-summary-card"><h2>订单摘要</h2><div className="checkout-summary-line"><span>购买金豆</span><strong>{rechargeDiamonds.toLocaleString()} 金豆</strong></div><div className="checkout-summary-line"><span>购买金额</span><strong>¥{validRechargeAmount ? parsedRechargeAmount : 0}</strong></div><div className="checkout-summary-line"><span>优惠券</span><strong>{selectedCoupon ? `-¥${couponDiscount}` : '未使用'}</strong></div>{presentation === 'modal' && paymentMethods}<div className="checkout-total"><span>实付金额</span><strong>¥{amount}</strong></div><label className="transaction-agreement"><input type="checkbox" checked={agreementAccepted} onChange={(event) => setAgreementAccepted(event.target.checked)} /><span>我已阅读并同意《金豆购买协议》《金豆退款协议》</span></label><button type="button" className="client-button client-button--primary store-submit-button" disabled={!validRechargeAmount || !agreementAccepted} onClick={() => { setPaymentSeconds(300); setPaymentDeadline(Date.now() + 300000); setPaymentPending(true) }}>确认购买</button></aside>
     </div>
   </div>
-  return presentation === 'modal' ? <div className="store-overlay wallet-recharge-overlay" data-overlay="wallet-recharge-modal" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onBack() }}><section className={`store-benefit-dialog wallet-recharge-dialog${completed ? ' is-completed' : paymentPending ? ' is-payment' : ''}`} role="dialog" aria-modal="true" aria-label={completed ? '购买结果' : paymentPending ? '扫码支付' : '购买金豆'}><header><div><h2>{completed ? '购买结果' : paymentPending ? '扫码支付' : '购买金豆'}</h2></div><button type="button" className="client-icon-button" aria-label="关闭购买弹窗" onClick={onBack}><X size={17} /></button></header>{content}</section></div> : content
+  return presentation === 'modal' ? <div className="store-overlay wallet-recharge-overlay" data-overlay="wallet-recharge-modal" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onBack() }}><section className={`store-benefit-dialog wallet-recharge-dialog${completed ? ' is-completed' : paymentPending ? ' is-payment' : ''}`} role="dialog" aria-modal="true" aria-label={completed ? '购买结果' : paymentPending ? '扫码支付' : '购买金豆'}><header><div><h2>{completed ? '购买结果' : paymentPending ? '扫码支付' : '购买金豆'}{!paymentPending && <CurrencyInfoButton currency="金豆" />}</h2></div><button type="button" className="client-icon-button" aria-label="关闭购买弹窗" onClick={onBack}><X size={17} /></button></header>{content}</section></div> : content
 }
 
 function RechargeCouponSelect({ coupons, amount, selectedCoupon, discount, onChange }: { coupons: RechargeCoupon[]; amount: number; selectedCoupon: RechargeCoupon | null; discount: number; onChange: (id: string | null) => void }) {

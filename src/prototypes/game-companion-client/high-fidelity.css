@@ -2113,3 +2113,8 @@
 @container (max-width: 560px) {
   [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-pricing-entry { width: 32px; min-width: 32px; padding: 0; }
 }
+
+@container (max-width: 480px) {
+  [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-seat.is-occupied { gap: 4px; }
+  [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-seat__avatar .client-avatar--lg { width: 60px; height: 60px; }
+}

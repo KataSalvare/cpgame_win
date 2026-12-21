@@ -250,6 +250,7 @@ export const initialRoomMessagesByRoom: Record<string, SocialMessage[]> = {
   'room-ranked': [
     { id: 'room-entry', senderId: 'system-2', senderName: '系统', initials: '', time: '20:05:00', kind: 'text', content: '北夷 进入房间', systemNotice: true },
     { id: 'room-entry-order', senderId: 'system', senderName: '系统', initials: '', time: '20:05:00', kind: 'text', content: '南蛮 通过接单 进入房间', systemNotice: true },
+    { id: 'room-mention-demo', senderId: 'friend-2', senderName: '青柠汽水', initials: '柠', time: '20:05:01', kind: 'text', content: '@林小满 准备好了叫我一起。' },
     ...initialRoomMessages,
   ],
   'room-weekend': [{ id: 'weekend-msg-1', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '19:58:00', kind: 'text', content: '先在这里等两位队友。' }],
