@@ -237,22 +237,23 @@ export const initialVoiceRooms: VoiceRoom[] = [
 ]
 
 export const initialRoomMessages: SocialMessage[] = [
-  { id: 'room-msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:06', kind: 'text', content: '我先去房间B调一下灵敏度，等大家准备好了再一起组队开黑。' },
-  { id: 'room-msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '20:07', kind: 'text', content: '@晚风 好，等大家准备好就开始。' },
-  { id: 'room-msg-3', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '20:08', kind: 'text', content: '@林小满 收到，等我整理一下装备。' },
-  { id: 'room-msg-gift-others', senderId: 'system', senderName: '系统', initials: '', time: '20:09', kind: 'text', content: '北岸 给 晚风 赠送了 能量补给 ×3', systemNotice: true },
-  { id: 'room-msg-gift-received', senderId: 'system', senderName: '系统', initials: '', time: '20:09', kind: 'text', content: '晚风 给 你 赠送了 星光徽章 ×1', systemNotice: true },
-  { id: 'room-msg-gift-sent', senderId: 'system', senderName: '系统', initials: '', time: '20:10', kind: 'text', content: '你 给 晚风 赠送了 热烈掌声 ×2', systemNotice: true },
+  { id: 'room-msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:06:00', kind: 'text', content: '我先去房间B调一下灵敏度，等大家准备好了再一起组队开黑。' },
+  { id: 'room-msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '20:07:00', kind: 'text', content: '@晚风 好，等大家准备好就开始。' },
+  { id: 'room-msg-3', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '20:08:00', kind: 'text', content: '@林小满 收到，等我整理一下装备。' },
+  { id: 'room-msg-long', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:08:32', kind: 'text', content: '大家准备好了可以先说一声，等队友到齐后我们一起讨论一下路线和分工，今天先打几局热热身，再看看要不要挑战更高难度。' },
+  { id: 'room-msg-gift-others', senderId: 'system', senderName: '系统', initials: '', time: '20:09:00', kind: 'text', content: '北岸 给 晚风 赠送了 能量补给 ×3', systemNotice: true },
+  { id: 'room-msg-gift-received', senderId: 'system', senderName: '系统', initials: '', time: '20:09:00', kind: 'text', content: '晚风 给 你 赠送了 星光徽章 ×1', systemNotice: true },
+  { id: 'room-msg-gift-sent', senderId: 'system', senderName: '系统', initials: '', time: '20:10:00', kind: 'text', content: '你 给 晚风 赠送了 热烈掌声 ×2', systemNotice: true },
 ]
 
 export const initialRoomMessagesByRoom: Record<string, SocialMessage[]> = {
   'room-ranked': [
-    { id: 'room-entry-order', senderId: 'system', senderName: '系统', initials: '', time: '20:05', kind: 'text', content: '南蛮 通过接单 进入房间', systemNotice: true },
-    { id: 'room-entry', senderId: 'system-2', senderName: '系统', initials: '', time: '20:05', kind: 'text', content: '北夷 进入房间', systemNotice: true },
+    { id: 'room-entry', senderId: 'system-2', senderName: '系统', initials: '', time: '20:05:00', kind: 'text', content: '北夷 进入房间', systemNotice: true },
+    { id: 'room-entry-order', senderId: 'system', senderName: '系统', initials: '', time: '20:05:00', kind: 'text', content: '南蛮 通过接单 进入房间', systemNotice: true },
     ...initialRoomMessages,
   ],
-  'room-weekend': [{ id: 'weekend-msg-1', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '19:58', kind: 'text', content: '先在这里等两位队友。' }],
-  'room-friends': [{ id: 'friends-msg-1', senderId: 'friend-2', senderName: '青柠汽水', initials: '柠', time: '20:02', kind: 'text', content: '进来后去房间名称一二三四五六吧。' }],
+  'room-weekend': [{ id: 'weekend-msg-1', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '19:58:00', kind: 'text', content: '先在这里等两位队友。' }],
+  'room-friends': [{ id: 'friends-msg-1', senderId: 'friend-2', senderName: '青柠汽水', initials: '柠', time: '20:02:00', kind: 'text', content: '进来后去房间名称一二三四五六吧。' }],
 }
 
 export const initialVoiceInvitations: VoiceInvitation[] = [

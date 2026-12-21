@@ -411,12 +411,12 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
     const lastSentAt = roomMessageLastSentAt.current[activeSubchannel.id] ?? 0
     if (interval > 0 && Date.now() - lastSentAt < interval * 1000) return false
     roomMessageLastSentAt.current[activeSubchannel.id] = Date.now()
-    setRoomMessagesByRoom((items) => ({ ...items, [activeVoiceRoomId]: [...(items[activeVoiceRoomId] ?? []), { id: createId('room-message'), senderId: currentSocialUser.id, senderName: currentSocialUser.name, initials: currentSocialUser.initials, time: '现在', kind, content, duration, replyTo }] }))
+    setRoomMessagesByRoom((items) => ({ ...items, [activeVoiceRoomId]: [...(items[activeVoiceRoomId] ?? []), { id: createId('room-message'), senderId: currentSocialUser.id, senderName: currentSocialUser.name, initials: currentSocialUser.initials, time: new Date().toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }), kind, content, duration, replyTo }] }))
     return true
   }
 
   const sendRoomGiftMessage = (content: string) => {
-    setRoomMessagesByRoom((items) => ({ ...items, [activeVoiceRoomId]: [...(items[activeVoiceRoomId] ?? []), { id: createId('room-message'), senderId: 'system', senderName: '系统', initials: '', time: '现在', kind: 'text', content, systemNotice: true }] }))
+    setRoomMessagesByRoom((items) => ({ ...items, [activeVoiceRoomId]: [...(items[activeVoiceRoomId] ?? []), { id: createId('room-message'), senderId: 'system', senderName: '系统', initials: '', time: new Date().toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }), kind: 'text', content, systemNotice: true }] }))
   }
 
   const recallRoomMessage = (messageId: string) => {

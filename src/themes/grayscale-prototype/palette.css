@@ -1,5 +1,5 @@
 /* Palette scope is supplied by the preview tool, never by the tool shell. */
-[data-prototype-palette="color"] {
+[data-prototype-palette="high-fidelity"] {
   --prototype-text: #1D2129;
   --prototype-text-secondary: #4E5969;
   --prototype-text-muted: #86909C;
@@ -20,10 +20,10 @@
   --prototype-text-subtle: #86909C;
   --prototype-surface-muted: #FFFFFF;
   --prototype-gradient-orange: linear-gradient(135deg, #FF9C35, #FF4638);
-  --prototype-gradient-yellow: linear-gradient(135deg, #FFD60A, #F2C400);
+  --prototype-gradient-yellow: linear-gradient(135deg, #FFD60A, #E6B800);
   --prototype-gradient-pink: linear-gradient(135deg, #F342F5, #FF4D9B);
   --prototype-gradient-blue: linear-gradient(135deg, #8455FF, #268BEB);
   --prototype-gradient-membership: linear-gradient(135deg, #FFD60A, #FF9800);
   --prototype-gradient-green: linear-gradient(135deg, rgb(111 232 6 / 80%), rgb(39 134 24 / 80%));
-  --prototype-gradient-pale-yellow: linear-gradient(180deg, #1D2129, #FFD60A);
+  --prototype-gradient-pale-yellow: linear-gradient(180deg, #37382B, #FFD60A);
 }

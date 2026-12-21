@@ -152,58 +152,22 @@ src/prototypes/style.css   # 多个原型共用的内容层样式
 
 ## 弹窗（Modal/Overlay）开发规范
 
-原型页面中的弹窗（含遮罩）必须使用**手写 `div` overlay 方式**，禁止使用 `@/components/ui/dialog` 等基于 Portal 的弹窗组件。原因如下：
+原型页面中的弹窗及遮罩必须保留在页面 DOM 内，优先复用满足此要求的公共组件；禁止使用 `@/components/ui/dialog` 等基于 Portal 的弹窗组件。原因如下：
 
 - 弹窗作为页面 DOM 的子节点，元素选择器（`.selector` 或 `#id`）才能正确选中弹窗内的元素进行批注
 - `data-overlay` 属性让批注层正确识别 overlay，控制弹窗内外元素的标注可见性
 - `absolute` 定位相对于页面容器，不会因 Portal 导致层级或定位参考系错乱
 
-统一模板：
+组件选择：
 
-```tsx
-const [showModal, setShowModal] = useState(false)
+客户端标准弹窗优先使用 `src/components/WindowsClient/` 的 `DialogPanel` 和 `src/themes/grayscale-prototype/components/standard-dialog.css`；二次确认使用主题的 `components/ConfirmationDialog.tsx`，内容须知使用主题的 `components/NoticeDialog.tsx`。具体模式、尺寸和例外以 `src/themes/grayscale-prototype/DESIGN.md` 及目标页面 SPEC 为准，不另套通用圆角、阴影或颜色示例。其他原型使用其所选主题的弹窗组件。
 
-return (
-  <div className="relative w-full min-h-full ...">
-    {/* 页面内容 */}
+弹窗仍需满足以下批注与交互要求：
 
-    {/* 弹窗 */}
-    {showModal && (
-      <div
-        className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 p-6"
-        data-overlay="<唯一标识>"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setShowModal(false)
-        }}
-      >
-        <div className="w-full max-w-[xxxpx] bg-white rounded-2xl shadow-2xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-gray-900">{/* 弹窗标题 */}</h2>
-            <button
-              onClick={() => setShowModal(false)}
-              className="p-1 rounded-lg hover:bg-gray-100 text-gray-400"
-            >
-              <X size={18} />
-            </button>
-          </div>
-          {/* 弹窗内容 */}
-        </div>
-      </div>
-    )}
-  </div>
-)
-```
-
-关键规则：
-
-1. 页面外层容器必须有 `relative` 类名，确保 `absolute inset-0` 的弹窗遮罩覆盖整个页面。
-2. 遮罩 `div` 必须包含 `data-overlay="<唯一标识>"` 属性，值在整个项目内唯一（如 `feature-detail`、`profile-edit`、`notice-detail`、`order-detail`）。
-3. 点击遮罩关闭弹窗通过 `onClick` 判断 `e.target === e.currentTarget` 实现。
-4. 弹窗卡片容器使用 `rounded-2xl shadow-2xl`、`max-w-[xxxpx]` 统一外观。
-5. 顶部关闭按钮使用 `lucide-react` 的 `X` 图标。
-6. 多个弹窗（如列表中的多个条目）使用单个 `useState` 跟踪当前打开项，而非为每个条目创建独立的 Dialog 组件。
-
-参考实现：`src/prototypes/demo-login 20-22-24-906/index.tsx`、`src/prototypes/demo-home/index.tsx`、`src/prototypes/demo-admin-orders/index.tsx`。
+1. 遮罩相对业务画布定位，并提供项目内唯一的 `data-overlay` 标识。
+2. 按需求支持关闭、返回和键盘操作；长内容在弹窗内部滚动。
+3. 多个条目共用弹窗时，用当前选中项管理状态。
+4. 核对公共组件是否已提供这些能力，避免重复实现。
 
 ### 批注定位：弹窗/浮层的展开标识
 

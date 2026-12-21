@@ -573,19 +573,11 @@
         return [{ element, style, buttons }];
       });
 
-    // Voice chat messages are direct flex children; preserve their right edge.
-    const voiceSelfMessages = Array.from(container.querySelectorAll('.room-chat-panel__messages > .social-message.is-self'))
-      .flatMap((message) => {
-        const rect = message.getBoundingClientRect();
-        if (!rect.width || !rect.height) return [];
-        const style = message.getAttribute('style');
-        const wrapper = document.createElement('div');
-        Object.assign(wrapper.style, { position: 'relative', width: '100%', height: `${rect.height}px`, flex: '0 0 auto' });
-        message.before(wrapper);
-        wrapper.appendChild(message);
-        Object.assign(message.style, { position: 'absolute', right: '0', top: '0', width: `${rect.width}px`, margin: '0' });
-        return [{ message, wrapper, style }];
-      });
+    // Freeze the real spacer so the importer retains bottom-aligned chats.
+    const chatSpacers = Array.from(container.querySelectorAll('.chat-bottom-spacer')).map((element) => ({ element, style: element.getAttribute('style'), height: element.offsetHeight }));
+    chatSpacers.forEach(({ element, height }) => {
+      Object.assign(element.style, { height: `${height}px`, minHeight: `${height}px`, flex: `0 0 ${height}px` });
+    });
 
     // Replace the native details element with its visible content for capture.
     const voiceModes = Array.from(container.querySelectorAll('.voice-mic-mode__glass'))
@@ -845,10 +837,9 @@
           else button.setAttribute('style', buttonStyle);
         });
       });
-      voiceSelfMessages.forEach(({ message, wrapper, style }) => {
-        wrapper.replaceWith(message);
-        if (style === null) message.removeAttribute('style');
-        else message.setAttribute('style', style);
+      chatSpacers.forEach(({ element, style }) => {
+        if (style === null) element.removeAttribute('style');
+        else element.setAttribute('style', style);
       });
       voiceModes.forEach(({ details, replacement }) => replacement.replaceWith(details));
       frameworkSamples.forEach(({ items }) => items.forEach(({ node, style }) => {

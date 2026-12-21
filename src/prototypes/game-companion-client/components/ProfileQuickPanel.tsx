@@ -6,7 +6,7 @@ import { currentWealthLevel, currentWealthValue, wealthLevels } from '../data/pe
 import { AvatarMark } from './AvatarMark'
 import { UserNameWithLevel } from './UserNameWithLevel'
 
-type QuickAction = 'profile' | 'wealth' | 'friends' | 'following' | 'fans' | 'recharge' | 'withdraw' | 'exchange'
+type QuickAction = 'profile' | 'wealth' | 'friends' | 'following' | 'fans' | 'recharge' | 'withdraw' | 'exchange' | 'logout'
 
 export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavigate, children, initialOpen = false, onDismiss }: {
   initialOpen?: boolean
@@ -82,6 +82,7 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
         <div className="client-profile-popover__asset"><span><Coins size={14} />金豆</span><strong>{diamondBalance.toLocaleString()}</strong><div><button type="button" onClick={() => navigate('recharge')}>购买</button></div></div>
         <div className="client-profile-popover__asset"><span><WalletCards size={14} />糖豆</span><strong>{beanBalance.toLocaleString()}</strong><div><button type="button" onClick={() => navigate('withdraw')}>提现</button><button type="button" onClick={() => navigate('exchange')}>兑换</button></div></div>
       </div>
+      <button type="button" className="client-profile-popover__logout" onClick={() => navigate('logout')}>退出登录</button>
     </section>}
   </div>
 }
