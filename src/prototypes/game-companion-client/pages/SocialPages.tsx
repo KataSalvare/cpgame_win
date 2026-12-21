@@ -1066,7 +1066,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     setChannelName(targetChannel?.name ?? '')
     setChannelCapacity(targetChannel?.capacity == null ? '' : String(targetChannel.capacity))
     setChannelMessageFrequency(targetChannel ? String(targetChannel.messageFrequencySeconds || '') : '')
-    setChannelMicQueueDuration(targetChannel ? String(targetChannel.micQueueDurationSeconds ?? '') : '60')
+    setChannelMicQueueDuration(targetChannel ? String(targetChannel.micQueueDurationSeconds ?? '') : '')
     setChannelMicApproval(targetChannel?.micApprovalRequired ?? false)
     setChannelPrivacy(targetChannel?.privacy ?? '公开')
     setChannelPassword(targetChannel?.password ?? '')
