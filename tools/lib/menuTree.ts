@@ -117,8 +117,6 @@ export const loadMenuTreeFromFile = async (idsByCategory: Record<string, string[
     const payload = await response.json() as { tree?: unknown }
     if (!Object.hasOwn(payload, 'tree')) throw new Error('菜单文件接口未返回有效数据')
     const tree = payload.tree ? restoreMenuTree(payload.tree, idsByCategory) : restoreMenuTree(savedLocally, idsByCategory)
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tree)) } catch { /* The API remains the source of truth. */ }
-    if (!payload.tree || JSON.stringify(tree) !== JSON.stringify(payload.tree)) await saveMenuTree(tree)
     return tree
   } catch (error) {
     if (savedLocally) return restoreMenuTree(savedLocally, idsByCategory)
