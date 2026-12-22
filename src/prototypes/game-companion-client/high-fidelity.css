@@ -1567,7 +1567,7 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-page .onboarding-card > .client-button.client-button--secondary:not(:disabled) { background: var(--yb-glass-secondary, linear-gradient(155deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 38%) 48%, rgb(220 216 205 / 32%))); color: #35322a; box-shadow: var(--yb-glass-secondary-shadow, inset 0 1px 2px rgb(255 255 255 / 95%), inset 0 -2px 5px rgb(112 105 86 / 10%), 0 3px 9px rgb(62 55 38 / 11%)); backdrop-filter: blur(12px); }
 
 /* 首页、大神和俱乐部的筛选选中态使用轻量黄色玻璃表面。 */
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .companion-directory-filters) .home-game-browser :is(.game-choice, .home-game-popover__option).is-active,
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .companion-directory-filters, .ranking-page) .home-game-browser :is(.game-choice, .home-game-popover__option).is-active,
 [data-prototype-palette="high-fidelity"] .game-companion-client .home-page .club-filter-group .client-filter-pill.is-active,
 [data-prototype-palette="high-fidelity"] .game-companion-client .companion-directory-filters--talents .talent-category-filter .theme-category-tabs__tab.is-active {
   border-color: #e6b800;
@@ -1575,7 +1575,7 @@
   color: #332800;
   box-shadow: inset 0 1px 1px rgb(255 255 255 / 90%), inset 0 -2px 4px rgb(166 122 0 / 10%), 0 2px 5px rgb(124 91 0 / 10%);
 }
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .companion-directory-filters) .home-game-browser :is(.game-choice, .home-game-popover__option).is-active:hover,
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .companion-directory-filters, .ranking-page) .home-game-browser :is(.game-choice, .home-game-popover__option).is-active:hover,
 [data-prototype-palette="high-fidelity"] .game-companion-client .home-page .club-filter-group .client-filter-pill.is-active:hover,
 [data-prototype-palette="high-fidelity"] .game-companion-client .companion-directory-filters--talents .talent-category-filter .theme-category-tabs__tab.is-active:hover { filter: brightness(.97); }
 [data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .companion-directory-filters) :is(.game-choice, .home-game-popover__option, .client-filter-pill, .talent-category-filter .theme-category-tabs__tab):focus-visible { outline: 2px solid #795c00; outline-offset: 2px; }
