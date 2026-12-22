@@ -2118,3 +2118,5 @@
   [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-seat.is-occupied { gap: 4px; }
   [data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .voice-seat__avatar .client-avatar--lg { width: 60px; height: 60px; }
 }
+
+[data-prototype-palette="high-fidelity"] .match-dialog > header { min-height: 64px; padding: 12px 24px; align-items: center; }

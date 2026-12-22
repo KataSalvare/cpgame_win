@@ -8,10 +8,10 @@
 }
 [data-prototype-palette="high-fidelity"] .windows-dialog-panel:not(.grayscale-confirmation-dialog, .identity-flow-dialog) > .windows-dialog-panel__header {
   position: relative;
-  min-height: 92px;
+  min-height: 64px;
   align-items: center;
   border: 0;
-  padding: 22px 26px;
+  padding: 12px 24px 18px;
   background: radial-gradient(ellipse at 90% 8%, #fff4ad, transparent 55%), linear-gradient(115deg, #ffd0c0, #ffeab6 55%, #fff1a5);
 }
 [data-prototype-palette="high-fidelity"] .windows-dialog-panel:not(.grayscale-confirmation-dialog, .identity-flow-dialog) > .windows-dialog-panel__header h2 { color: #1d2129; font-size: 20px; font-weight: 700; }

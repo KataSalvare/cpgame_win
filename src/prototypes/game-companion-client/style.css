@@ -1994,7 +1994,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .game-companion-client .windows-titlebar__actions .client-titlebar-search { position: absolute; left: 50%; width: min(520px, calc(100% - 560px)); min-width: 280px; margin: 0; transform: translateX(-50%); }
 .client-titlebar-search:hover { border-color: var(--prototype-text-subtle, #9ca3af); background: var(--prototype-surface, #fff); }
 .client-titlebar-search span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.help-center-webview-placeholder { display: grid; width: 100%; min-height: 440px; box-sizing: border-box; place-items: center; border-radius: 8px; background: #e5e7eb; color: #dc2626; font-size: 16px; font-weight: 600; }
+.help-center-webview-placeholder { display: grid; width: 100%; height: 650px; box-sizing: border-box; place-items: center; background: #e5e7eb; color: #dc2626; font-size: 16px; font-weight: 600; }
 .help-center-dialog { display: grid; gap: 16px; padding: 4px; }
 .help-center-search { display: flex; height: 40px; align-items: center; gap: 9px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; color: var(--client-muted); }
 .help-center-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--client-text); font: inherit; }
@@ -2846,3 +2846,14 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .currency-info-button { display: inline-flex; align-items: center; justify-content: flex-start; vertical-align: middle; width: 28px; height: 28px; margin-left: 0; padding: 0 0 0 2px; border: 0; border-radius: 50%; background: transparent; color: var(--prototype-text-secondary, #6b7280); cursor: pointer; }
 .currency-info-button:hover { color: var(--prototype-text, #1f2937); }
 .currency-info-button:focus-visible { outline: 2px solid var(--prototype-text, #1f2937); outline-offset: 2px; }
+
+.game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-invite-dialog) > .windows-dialog-panel__content,
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-invite-dialog) > .windows-dialog-panel__content { padding: 0; }
+
+/* Dialog masks dim and blur the underlying client. */
+.game-companion-client :is(.windows-dialog-overlay, .store-overlay, .global-search-overlay, .system-path-dialog-backdrop, .order-action-overlay, .workbench-overlay, .workbench-order-action-overlay, .gift-overlay--confirming),
+.gc-login-layout :is(.gc-login-dialog-backdrop, .windows-dialog-overlay) {
+  background: rgb(31 41 55 / 24%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
