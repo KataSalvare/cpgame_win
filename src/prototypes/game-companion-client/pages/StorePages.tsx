@@ -1,8 +1,9 @@
+import { RechargeCouponSelect } from '../components/RechargeCouponSelect'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { DialogIllustration } from '../components/DialogIllustration'
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ChevronDown, Coins, Gift, History, Ticket, TriangleAlert, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, Coins, Gift, History, Ticket, TriangleAlert, X } from 'lucide-react'
 import wechatIcon from '../assets/payment/wechat.svg'
 import alipayIcon from '../assets/payment/alipay.svg'
 import applePayIcon from '../assets/payment/applepay.svg'
@@ -54,7 +55,7 @@ export function RechargePage({ pageState, onRetry, diamondBalance, coupons, onBa
   const parsedRechargeAmount = selectedPackage?.price ?? Number(customAmount)
   const rechargeDiamonds = Number.isInteger(parsedRechargeAmount) && parsedRechargeAmount > 0 ? parsedRechargeAmount * 10 : 0
   const validRechargeAmount = Number.isInteger(parsedRechargeAmount) && parsedRechargeAmount > 0
-  const availableCoupons = coupons.filter((coupon) => coupon.status === '可用')
+  const availableCoupons = coupons.filter((coupon) => coupon.status === '可用' && !coupon.kind)
   const selectedCoupon = availableCoupons.find((coupon) => coupon.id === couponId && parsedRechargeAmount >= coupon.threshold) ?? null
   const couponDiscount = selectedCoupon?.discountRate ? Math.min(selectedCoupon.maxDiscount ?? Infinity, Math.round(parsedRechargeAmount * (1 - selectedCoupon.discountRate) * 100) / 100) : selectedCoupon?.discount ?? 0
   const amount = Math.max(0, Math.round((parsedRechargeAmount - couponDiscount) * 100) / 100)
@@ -110,35 +111,6 @@ export function RechargePage({ pageState, onRetry, diamondBalance, coupons, onBa
   return presentation === 'modal' ? <div className="store-overlay wallet-recharge-overlay" data-overlay="wallet-recharge-modal" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onBack() }}><section className={`store-benefit-dialog wallet-recharge-dialog${completed ? ' is-completed' : paymentPending ? ' is-payment' : ''}`} role="dialog" aria-modal="true" aria-label={completed ? '购买结果' : paymentPending ? '扫码支付' : '购买金豆'}><header><div><h2>{completed ? '购买结果' : paymentPending ? '扫码支付' : '购买金豆'}</h2></div><button type="button" className="client-icon-button" aria-label="关闭购买弹窗" onClick={onBack}><X size={17} /></button></header>{content}</section></div> : content
 }
 
-function RechargeCouponSelect({ coupons, amount, selectedCoupon, discount, onChange }: { coupons: RechargeCoupon[]; amount: number; selectedCoupon: RechargeCoupon | null; discount: number; onChange: (id: string | null) => void }) {
-  const [open, setOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const closeOutside = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false) }
-    document.addEventListener('pointerdown', closeOutside)
-    return () => document.removeEventListener('pointerdown', closeOutside)
-  }, [open])
-
-  const choose = (id: string | null) => { onChange(id); setOpen(false); triggerRef.current?.focus() }
-  return <div className="recharge-coupon-select-wrap directory-select" ref={rootRef} onKeyDown={event => {
-    if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false); triggerRef.current?.focus() }
-    if (open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-      event.preventDefault()
-      const options = Array.from(rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]:not(:disabled)') ?? [])
-      const index = options.indexOf(document.activeElement as HTMLButtonElement)
-      options[index < 0 ? (event.key === 'ArrowDown' ? 0 : options.length - 1) : (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length]?.focus()
-    }
-  }}>
-    <button ref={triggerRef} type="button" className="directory-select__trigger recharge-coupon-trigger" aria-label="选择优惠券" aria-haspopup="listbox" aria-expanded={open} disabled={!coupons.length} onClick={() => setOpen(current => !current)}><span>{selectedCoupon ? `${selectedCoupon.title} · 有效期至 ${selectedCoupon.expiresAt}` : coupons.length ? '不使用优惠券' : '暂无可用优惠券'}</span>{selectedCoupon && <strong>-¥{discount}</strong>}<ChevronDown size={16} aria-hidden="true" /></button>
-    {open && <div className="directory-select__menu recharge-coupon-menu" role="listbox" aria-label="优惠券选项">
-      <button type="button" role="option" aria-selected={!selectedCoupon} className={`directory-select__option${!selectedCoupon ? ' is-selected' : ''}`} onClick={() => choose(null)}>不使用优惠券</button>
-      {coupons.map(coupon => <button type="button" role="option" aria-selected={selectedCoupon?.id === coupon.id} className={`directory-select__option${selectedCoupon?.id === coupon.id ? ' is-selected' : ''}`} disabled={amount < coupon.threshold} key={coupon.id} onClick={() => choose(coupon.id)}>{coupon.title} · 有效期至 {coupon.expiresAt}{amount < coupon.threshold ? '　不可用：未达到使用门槛' : ''}</button>)}
-    </div>}
-  </div>
-}
 
 function DemoPaymentQr() {
   const size = 29
@@ -167,7 +139,7 @@ export function CouponsPage({ pageState, onRetry, coupons, onBack }: StateProps 
 
 function CouponTile({ coupon }: { coupon: RechargeCoupon }) {
   return <article className={`wallet-coupon wallet-coupon--${coupon.status === '可用' ? 'available' : 'inactive'}`}>
-    <div className="wallet-coupon__value"><strong>{coupon.discountRate ? `${coupon.discountRate * 10}折` : `¥${coupon.discount}`}</strong></div>
+    <div className="wallet-coupon__value"><strong>{coupon.kind === 'order-free' ? '免单' : coupon.discountRate ? `${coupon.discountRate * 10}折` : `¥${coupon.discount}`}</strong></div>
     <div className="wallet-coupon__detail"><strong>{coupon.title}</strong><span>{coupon.description}</span><small>有效期至 {coupon.expiresAt}</small></div>
     <span className="wallet-coupon__separator" aria-hidden="true" />
     <span className="wallet-coupon__notch wallet-coupon__notch--top" aria-hidden="true" />

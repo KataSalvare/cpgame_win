@@ -100,15 +100,18 @@ export function useAccountLogic() {
     return true
   }, [diamondBalance, orders])
 
-  const completePayment = useCallback((service: Service, companion: Companion, gameName: string, quantity: number, amount: number, remark: string, selectedCompanions: Companion[] = [], tipAmount = 0, paymentSource: 'wallet' | 'premium-card' = 'wallet', premiumCardId?: string): ClientOrder | null => {
+  const completePayment = useCallback((service: Service, companion: Companion, gameName: string, quantity: number, amount: number, remark: string, selectedCompanions: Companion[] = [], tipAmount = 0, paymentSource: 'wallet' | 'premium-card' = 'wallet', premiumCardId?: string, couponId?: string): ClientOrder | null => {
     const paymentCard = paymentSource === 'premium-card' ? premiumCards.find((card) => card.id === premiumCardId && card.clubId === companion.clubId && ownedPremiumCardIds.includes(card.id)) : undefined
     const availableBalance = paymentSource === 'wallet' ? diamondBalance : paymentCard ? premiumCardBalances[paymentCard.id] ?? 0 : 0
     const companionCount = Math.max(1, selectedCompanions.length)
     const serviceSubtotal = service.price * quantity * companionCount
     const discountedSubtotal = Math.round(serviceSubtotal * (paymentCard?.serviceDiscountRate ?? 1))
-    const expectedAmount = discountedSubtotal + tipAmount
+    const beforeCoupon = discountedSubtotal + tipAmount
+    const coupon = coupons.find(item => item.id === couponId && item.kind && item.status === '可用')
+    if (couponId && !coupon) return null
+    const expectedAmount = coupon?.kind === 'order-free' ? 0 : coupon?.kind === 'order-discount' ? Math.round(beforeCoupon * (coupon.discountRate ?? 1)) : beforeCoupon
     if (!Number.isInteger(quantity) || quantity <= 0 || !Number.isInteger(tipAmount) || tipAmount < 0 || !Number.isInteger(amount) || amount !== expectedAmount || amount > availableBalance || (paymentSource === 'premium-card' && !paymentCard)) return null
-    const order = makeClientOrder(service, companion, gameName, quantity, amount, remark, selectedCompanions.filter((item) => item.id !== companion.id), tipAmount, paymentSource, paymentCard?.id, serviceSubtotal - discountedSubtotal)
+    const order = makeClientOrder(service, companion, gameName, quantity, amount, remark, selectedCompanions.filter((item) => item.id !== companion.id), tipAmount, paymentSource, paymentCard?.id, serviceSubtotal + tipAmount - expectedAmount)
     if (paymentSource === 'wallet') {
       setDiamondBalance((balance) => balance - amount)
       setDiamondTransactions((current) => [{ id: `D-${Date.now()}`, title: `订单消费 · ${service.playName}${tipAmount > 0 ? `（含加价 ${tipAmount}）` : ''}`, type: '订单支付', relatedOrderId: order.id, date: order.createdAt, amount: -amount }, ...current])
@@ -118,7 +121,7 @@ export function useAccountLogic() {
     }
     setOrders((current) => [order, ...current])
     return order
-  }, [diamondBalance, ownedPremiumCardIds, premiumCardBalances])
+  }, [coupons, diamondBalance, ownedPremiumCardIds, premiumCardBalances])
 
   const completeRecharge = useCallback((diamonds: number, amount: number, couponId: string | null) => {
     setDiamondBalance((balance) => balance + diamonds)
@@ -168,6 +171,7 @@ export function useAccountLogic() {
     orders,
     diamondTransactions,
     coupons,
+    useCoupon: (id: string) => setCoupons(current => current.map(coupon => coupon.id === id ? { ...coupon, status: '已使用' } : coupon)),
     ownedPremiumCardIds,
     premiumCardBalances,
     premiumCardTransactions,

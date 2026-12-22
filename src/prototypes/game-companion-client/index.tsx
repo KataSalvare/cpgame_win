@@ -821,6 +821,8 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       availableServices={servicesByCompanion[navigation.companionId ?? ''] ?? []}
       selectedCompanions={checkoutCompanions}
       diamondBalance={account.diamondBalance}
+      coupons={account.coupons}
+      onUseCoupon={account.useCoupon}
       paymentCards={premiumCards.filter((card) => card.clubId === orderService?.companion.clubId && account.ownedPremiumCardIds.includes(card.id)).map((card) => ({ id: card.id, name: card.name, balance: account.premiumCardBalances[card.id] ?? 0, serviceDiscountRate: card.serviceDiscountRate }))}
       onBack={() => navigation.goToPage(navigation.returnTo === 'talents' ? 'talents' : 'club-detail')}
       hideRechargePrompt={checkoutRechargePromptDismissed}
@@ -828,9 +830,9 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       onOpenWallet={() => { setCheckoutRechargePromptDismissed(true); navigation.goToPage('recharge', 'checkout') }}
       onSelectService={(serviceId) => navigation.beginOrder(serviceId, navigation.companionId ?? '', navigation.orderSelectionMode)}
       onCommunicate={(companionId) => { setChatCompanionId(companionId); social.startDirectMessageWithCompanion(companionId); setCompanionChatOpen(true) }}
-      onComplete={(quantity, amount, remark, _selectedCompanions, tipAmount, paymentSource, premiumCardId) => {
+      onComplete={(quantity, amount, remark, _selectedCompanions, tipAmount, paymentSource, premiumCardId, couponId) => {
         if (!orderService) return null
-        return account.completePayment(orderService.service, orderService.companion, account.getGameName(orderService.service.gameId), quantity, amount, remark, checkoutCompanions, tipAmount, paymentSource, premiumCardId)?.id ?? null
+        return account.completePayment(orderService.service, orderService.companion, account.getGameName(orderService.service.gameId), quantity, amount, remark, checkoutCompanions, tipAmount, paymentSource, premiumCardId, couponId)?.id ?? null
       }}
       onOpenOrders={() => navigation.goToPage('orders')}
     /> : rechargeBackdropPage === 'talents' ? <TalentsPage

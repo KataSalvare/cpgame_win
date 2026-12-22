@@ -1994,7 +1994,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .game-companion-client .windows-titlebar__actions .client-titlebar-search { position: absolute; left: 50%; width: min(520px, calc(100% - 560px)); min-width: 280px; margin: 0; transform: translateX(-50%); }
 .client-titlebar-search:hover { border-color: var(--prototype-text-subtle, #9ca3af); background: var(--prototype-surface, #fff); }
 .client-titlebar-search span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.help-center-webview-placeholder { display: grid; width: 100%; min-height: 440px; box-sizing: border-box; place-items: center; border-radius: 8px; background: #e5e7eb; color: #dc2626; font-size: 16px; font-weight: 600; }
+.help-center-webview-placeholder { display: grid; width: 100%; height: 650px; box-sizing: border-box; place-items: center; background: #e5e7eb; color: #dc2626; font-size: 16px; font-weight: 600; }
 .help-center-dialog { display: grid; gap: 16px; padding: 4px; }
 .help-center-search { display: flex; height: 40px; align-items: center; gap: 9px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; color: var(--client-muted); }
 .help-center-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--client-text); font: inherit; }
@@ -2157,7 +2157,6 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 [data-prototype-palette="color"] .gc-login-submit:hover,
 [data-prototype-palette="color"] .windows-sidebar__item--primary:hover { background: var(--prototype-primary-hover); border-color: var(--prototype-primary-hover); color: var(--prototype-on-primary); }
 [data-prototype-palette="color"] .client-status.is-available,
-[data-prototype-palette="color"] .workbench-request__status,
 [data-prototype-palette="color"] .workbench-order__status { background: var(--prototype-success); border-color: var(--prototype-success); color: var(--prototype-text); }
 [data-prototype-palette="color"] .client-status.is-unavailable,
 [data-prototype-palette="color"] .gc-login-error,
@@ -2813,3 +2812,9 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .wallet-copy { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .wallet-copy:hover { text-decoration: underline; }
 .wallet-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.checkout-coupon { padding: 0 0 14px; border-bottom: 1px solid var(--client-border); color: var(--client-text); font-size: 12px; font-weight: 600; }
+.checkout-coupon .recharge-coupon-select-wrap { margin-top: 8px; font-weight: 400; }
+
+.game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-invite-dialog) > .windows-dialog-panel__content,
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-invite-dialog) > .windows-dialog-panel__content { padding: 0; }

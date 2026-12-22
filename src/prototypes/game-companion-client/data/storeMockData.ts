@@ -2,6 +2,7 @@ export type RechargeCouponStatus = '可用' | '已过期' | '已使用'
 
 export type RechargeCoupon = {
   id: string
+  kind?: 'order-free' | 'order-discount'
   title: string
   description: string
   threshold: number
@@ -24,6 +25,8 @@ export const rechargePackages = [
 ]
 
 export const initialCoupons: RechargeCoupon[] = [
+  { id: 'order-free-001', kind: 'order-free', title: '体验免单券', description: '订单金额全免', threshold: 0, discount: 0, status: '可用', expiresAt: '2027-12-31' },
+  { id: 'order-discount-001', kind: 'order-discount', title: '订单折扣券', description: '订单享 8 折', threshold: 0, discount: 0, discountRate: 0.8, status: '可用', expiresAt: '2027-12-31' },
   { id: 'coupon-001', title: '购买立减 5 元', description: '购买满 30 元可用', threshold: 30, discount: 5, status: '可用', expiresAt: '2026-11-30' },
   { id: 'coupon-002', title: '国庆限量折扣券', description: '满100可用，最多可减100元', threshold: 100, discount: 0, discountRate: 0.88, maxDiscount: 100, status: '可用', expiresAt: '2026-12-15' },
   { id: 'coupon-003', title: '购买立减 10 元', description: '购买满 98 元可用', threshold: 98, discount: 10, status: '已使用', expiresAt: '2026-10-20' },

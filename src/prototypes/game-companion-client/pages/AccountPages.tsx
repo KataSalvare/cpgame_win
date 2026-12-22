@@ -1,3 +1,5 @@
+import { RechargeCouponSelect } from '../components/RechargeCouponSelect'
+import type { RechargeCoupon } from '../data/storeMockData'
 import { OrderServiceRecords } from '../components/OrderServiceRecords'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { TableActionLabel } from '../components/TableActionLabel'
@@ -342,6 +344,8 @@ type CheckoutPageProps = StateProps & {
   selectedCompanions: Companion[]
   availableServices: Service[]
   diamondBalance: number
+  coupons: RechargeCoupon[]
+  onUseCoupon: (id: string) => void
   paymentCards: { id: string; name: string; balance: number; serviceDiscountRate: number }[]
   onBack: () => void
   onOpenWallet: () => void
@@ -349,11 +353,12 @@ type CheckoutPageProps = StateProps & {
   onResetRechargePrompt: () => void
   onSelectService: (serviceId: string) => void
   onCommunicate: (companionId: string) => void
-  onComplete: (quantity: number, amount: number, remark: string, selectedCompanions: Companion[], tipAmount: number, paymentSource: 'wallet' | 'premium-card', premiumCardId?: string) => string | null
+  onComplete: (quantity: number, amount: number, remark: string, selectedCompanions: Companion[], tipAmount: number, paymentSource: 'wallet' | 'premium-card', premiumCardId?: string, couponId?: string) => string | null
   onOpenOrders: () => void
 }
 
-export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionMode, selectedCompanions, availableServices, diamondBalance, paymentCards, onBack, onOpenWallet, hideRechargePrompt, onResetRechargePrompt, onSelectService, onCommunicate, onComplete, onOpenOrders }: CheckoutPageProps) {
+export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionMode, selectedCompanions, availableServices, diamondBalance, coupons, onUseCoupon, paymentCards, onBack, onOpenWallet, hideRechargePrompt, onResetRechargePrompt, onSelectService, onCommunicate, onComplete, onOpenOrders }: CheckoutPageProps) {
+  const [couponId, setCouponId] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [remark, setRemark] = useState('')
   const [tipInput, setTipInput] = useState('')
@@ -379,7 +384,10 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
   const selectedPaymentCard = paymentCards.find((card) => card.id === paymentMethod)
   const discountRate = selectedPaymentCard?.serviceDiscountRate ?? 1
   const discountedServiceAmount = Math.round(serviceAmount * discountRate)
-  const amount = discountedServiceAmount + tipAmount
+  const orderCoupons = coupons.filter(coupon => coupon.kind && coupon.status === '可用')
+  const selectedCoupon = orderCoupons.find(coupon => coupon.id === couponId)
+  const beforeCoupon = discountedServiceAmount + tipAmount
+  const amount = selectedCoupon?.kind === 'order-free' ? 0 : selectedCoupon?.kind === 'order-discount' ? Math.round(beforeCoupon * (selectedCoupon.discountRate ?? 1)) : beforeCoupon
   const selectedPaymentBalance = selectedPaymentCard?.balance ?? diamondBalance
   const validTip = tipInput === '' || (Number.isInteger(parsedTipAmount) && parsedTipAmount >= 10 && parsedTipAmount <= 1_000_000)
   const beginPayment = () => {
@@ -462,10 +470,12 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
         <h2>支付信息</h2>
         <fieldset className="checkout-payment-options"><legend>支付方式</legend>
           <label className={`checkout-payment-option${paymentMethod === 'wallet' ? ' is-active' : ''}`}><input type="radio" name="checkout-payment-source" aria-label="金豆钱包" checked={paymentMethod === 'wallet'} onChange={() => setPaymentMethod('wallet')} /><span><strong>金豆钱包</strong><small>{diamondBalance.toLocaleString()} 金豆</small></span></label>
-          {paymentCards.map((card) => { const enough = card.balance >= Math.round(serviceAmount * card.serviceDiscountRate) + tipAmount; return <label className={`checkout-payment-option${paymentMethod === card.id ? ' is-active' : ''}${enough ? '' : ' is-disabled'}`} key={card.id}><input type="radio" name="checkout-payment-source" aria-label={`尊享卡 ${card.name}，服务 ${Math.round(card.serviceDiscountRate * 100)} 折，余额 ${card.balance} 金豆${enough ? '' : '，余额不足'}`} checked={paymentMethod === card.id} disabled={!enough} onChange={() => setPaymentMethod(card.id)} /><span><strong>{card.name} · 服务 {Math.round(card.serviceDiscountRate * 100)} 折</strong><small>{card.balance.toLocaleString()} 金豆{enough ? '' : ' · 余额不足'}</small></span></label> })}
+          {paymentCards.map((card) => { const cardTotal = Math.round(serviceAmount * card.serviceDiscountRate) + tipAmount; const cardAmount = selectedCoupon?.kind === 'order-free' ? 0 : selectedCoupon?.kind === 'order-discount' ? Math.round(cardTotal * (selectedCoupon.discountRate ?? 1)) : cardTotal; const enough = card.balance >= cardAmount; return <label className={`checkout-payment-option${paymentMethod === card.id ? ' is-active' : ''}${enough ? '' : ' is-disabled'}`} key={card.id}><input type="radio" name="checkout-payment-source" aria-label={`尊享卡 ${card.name}，服务 ${Math.round(card.serviceDiscountRate * 100)} 折，余额 ${card.balance} 金豆${enough ? '' : '，余额不足'}`} checked={paymentMethod === card.id} disabled={!enough} onChange={() => setPaymentMethod(card.id)} /><span><strong>{card.name} · 服务 {Math.round(card.serviceDiscountRate * 100)} 折</strong><small>{card.balance.toLocaleString()} 金豆{enough ? '' : ' · 余额不足'}</small></span></label> })}
         </fieldset>
+        <div className="checkout-coupon"><span>优惠券</span><RechargeCouponSelect coupons={orderCoupons} amount={beforeCoupon} selectedCoupon={selectedCoupon ?? null} discount={beforeCoupon - amount} currency="金豆" showDiscount={false} onChange={id => setCouponId(id ?? '')} /></div>
         <div className="checkout-summary-line"><span>服务小计</span><strong>{serviceAmount.toLocaleString()} 金豆</strong></div>
         {selectedPaymentCard && discountRate < 1 && <div className="checkout-summary-line"><span>尊享卡优惠（{Math.round(discountRate * 100)} 折）</span><strong>−{(serviceAmount - discountedServiceAmount).toLocaleString()} 金豆</strong></div>}
+        {selectedCoupon && <div className="checkout-summary-line"><span>优惠券减免</span><strong>−{(beforeCoupon - amount).toLocaleString()} 金豆</strong></div>}
         <div className="checkout-summary-line"><span>加价</span><strong>{tipAmount.toLocaleString()} 金豆</strong></div>
         <div className="checkout-summary-line checkout-summary-line--balance"><span>{selectedPaymentCard ? '尊享卡余额' : '金豆余额'}</span><strong>{selectedPaymentBalance.toLocaleString()} 金豆</strong></div>
         <div className="checkout-total"><span>应付金额</span><strong>{amount.toLocaleString()} <small>金豆</small></strong></div>
@@ -473,7 +483,7 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
       </aside>
     </div>
     {checkoutDialog === 'recharge' && !hideRechargePrompt && <ConfirmationDialog overlayId="checkout-recharge-confirmation" title="金豆余额不足" message={<>当前金豆余额不足，还差 <strong>{(amount - diamondBalance).toLocaleString()}</strong> 金豆，是否前去购买？</>} cancelLabel="稍后再说" confirmLabel="去购买" onCancel={() => setCheckoutDialog(null)} onConfirm={() => { setCheckoutDialog(null); onOpenWallet() }} />}
-    {checkoutDialog === 'payment' && <ConfirmationDialog overlayId="checkout-payment-confirmation" title="确认支付" message={<>本单将使用<strong>{selectedPaymentCard?.name ?? '金豆钱包'}</strong>支付，支付金额<strong>{amount.toLocaleString()}</strong>金豆</>} cancelLabel="再想想" confirmLabel="确认支付" onCancel={() => setCheckoutDialog(null)} onConfirm={() => { setCompletedOrderId(onComplete(quantity, amount, remark, checkoutCompanions, tipAmount, selectedPaymentCard ? 'premium-card' : 'wallet', selectedPaymentCard?.id)); setCheckoutDialog(null) }} />}
+    {checkoutDialog === 'payment' && <ConfirmationDialog overlayId="checkout-payment-confirmation" title="确认支付" message={<>本单将使用<strong>{selectedPaymentCard?.name ?? '金豆钱包'}</strong>支付，支付金额<strong>{amount.toLocaleString()}</strong>金豆</>} cancelLabel="再想想" confirmLabel="确认支付" onCancel={() => setCheckoutDialog(null)} onConfirm={() => { const id = onComplete(quantity, amount, remark, checkoutCompanions, tipAmount, selectedPaymentCard ? 'premium-card' : 'wallet', selectedPaymentCard?.id, selectedCoupon?.id); if (id && selectedCoupon) onUseCoupon(selectedCoupon.id); setCompletedOrderId(id); setCheckoutDialog(null) }} />}
     {checkoutDialog === 'notice' && <NoticeDialog overlayId="checkout-order-notice" title="下单须知" onClose={() => setCheckoutDialog(null)} confirmLabel="同意并继续" reminder={{ checked: skipNoticeForSession, onChange: setSkipNoticeForSession }} onConfirm={() => { if (skipNoticeForSession) { sessionStorage.setItem('checkout-order-notice-skipped', 'true'); setNoticeSkipped(true) } setCheckoutDialog('payment') }}>
           <div className="checkout-notice__tabs" role="tablist" aria-label="点单须知分类">
             <button type="button" role="tab" aria-selected={noticeTab === 'club'} className={noticeTab === 'club' ? 'is-active' : ''} onClick={() => setNoticeTab('club')}>俱乐部介绍</button>
