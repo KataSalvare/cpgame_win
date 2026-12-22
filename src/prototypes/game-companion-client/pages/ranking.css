@@ -12,6 +12,7 @@
 .ranking-user { display: flex; align-items: center; gap: 14px; font-weight: 500; }
 .ranking-value { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ranking-gap { color: var(--client-muted); font-variant-numeric: tabular-nums; }
+.ranking-row-label { margin-right: 8px; color: var(--client-muted); font-size: 14px; font-weight: 400; }
 .ranking-state { display: grid; min-height: 240px; place-content: center; color: var(--client-muted); }
 .ranking-mine { position: sticky; z-index: 2; bottom: 12px; align-self: center; display: flex; width: min(100%, 720px); min-height: 68px; align-items: center; gap: 14px; margin: 24px auto 12px; border: 1px solid var(--client-border); border-radius: 8px; padding: 0 20px; background: var(--client-surface); box-shadow: 0 2px 12px rgb(0 0 0 / 9%); }
 .ranking-mine-rank { flex: 1; white-space: nowrap; color: var(--client-muted); }
@@ -118,3 +119,123 @@
 .ranking-page .ranking-mine { width: min(100%, 560px); min-height: 80px; border-radius: 999px; box-shadow: 0 8px 28px rgb(17 24 39 / 18%); }
 .ranking-page .ranking-mine > .client-avatar { width: 52px; height: 52px; }
 [data-prototype-palette="high-fidelity"] .ranking-page .ranking-mine { border-color: rgb(255 255 255 / 75%); background: linear-gradient(135deg, rgb(255 255 255 / 88%), rgb(255 255 255 / 65%)); box-shadow: inset 0 1px 2px rgb(255 255 255 / 95%), inset 0 -1px 3px rgb(100 100 100 / 8%), 0 8px 28px rgb(48 43 38 / 16%); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+
+/* 前三名头像框与底部奖牌背景分别呈现。 */
+.ranking-top-card { --rank-light: #f3f6fa; --rank-edge: #aab9cc; --rank-deep: #61728a; background: none; }
+.ranking-top-card--1 { --rank-light: #fff3b1; --rank-edge: #e2ad37; --rank-deep: #99600d; }
+.ranking-top-card--3 { --rank-light: #ffe4e7; --rank-edge: #d9a0a6; --rank-deep: #a35f68; }
+.ranking-top-card::before { position: absolute; inset: 34% 14% 2%; border: 3px solid var(--rank-edge); border-radius: 30px 30px 48% 48% / 30px 30px 20% 20%; background: linear-gradient(180deg, var(--rank-light), white 46%, var(--rank-light)); box-shadow: inset 0 0 0 4px white, 0 5px 15px rgb(68 58 39 / 12%); content: ''; }
+.ranking-top-content { inset: 9% 10% 12%; justify-content: flex-start; gap: 8px; }
+.ranking-portrait { position: relative; display: grid; width: 142px; height: 142px; flex-shrink: 0; place-items: center; border: 5px double var(--rank-edge); border-radius: 50%; background: var(--rank-light); box-shadow: 0 0 0 4px white, 0 0 0 7px var(--rank-edge), 0 0 18px var(--rank-edge); }
+.ranking-top-card--1 .ranking-portrait { width: 164px; height: 164px; }
+.ranking-portrait::before, .ranking-portrait::after { position: absolute; top: 18%; width: 42px; height: 65%; z-index: -1; background: var(--rank-edge); clip-path: polygon(0 0, 100% 30%, 78% 100%, 24% 75%); content: ''; }
+.ranking-portrait::before { left: -31px; transform: rotate(-24deg); }
+.ranking-portrait::after { right: -31px; transform: scaleX(-1) rotate(-24deg); }
+.ranking-top-rank { position: absolute; bottom: -12px; min-width: 72px; border: 2px solid var(--rank-edge); border-radius: 999px; padding: 2px 10px; background: var(--rank-light); color: var(--rank-deep); font-size: 13px; font-weight: 800; line-height: 18px; }
+.ranking-top-name { margin-top: 11px; }
+.ranking-top-card--1::after { top: 7%; left: 25%; width: 50%; height: 50%; }
+[data-prototype-palette="grayscale"] .ranking-top-card { --rank-light: #f1f1f1; --rank-edge: #aaa; --rank-deep: #555; }
+[data-prototype-palette="grayscale"] .ranking-top-card::before { background: #f5f5f5; }
+
+/* 参考图的翼形奖牌由生成素材承载，头像与文字保留为可交互内容。 */
+.ranking-top-card::before { inset: 0; border: 0; border-radius: 0; background: url('../assets/ranking-medal-v2.webp') center / 100% 100% no-repeat; box-shadow: none; }
+.ranking-top-card--2::before { filter: hue-rotate(180deg) saturate(.65); }
+.ranking-top-card--3::before { filter: hue-rotate(300deg) saturate(.65); }
+.ranking-top-content { inset: 0; display: block; color: white; }
+.ranking-portrait, .ranking-top-card--1 .ranking-portrait { position: absolute; top: 14%; left: 29%; width: 42%; height: 29%; border: 0; border-radius: 50%; background: transparent; box-shadow: none; }
+.ranking-portrait::before, .ranking-portrait::after { display: none; }
+.ranking-top-content .client-avatar, .ranking-top-card--1 .client-avatar, .ranking-top-card--2 .client-avatar { width: 100%; height: 100%; border: 0; }
+.ranking-portrait .ranking-avatar-button { width: 100%; height: 100%; }
+.ranking-top-rank { bottom: -16%; z-index: 1; border-color: #e7c26a; background: linear-gradient(#fff1bd, #e5b558); color: #794309; }
+.ranking-top-name { position: absolute; top: 51%; left: 18%; width: 64%; margin: 0; color: white; text-shadow: 0 1px 3px #57320f; }
+.ranking-top-value { position: absolute; top: 61%; left: 10%; width: 80%; color: #fff5db; text-shadow: 0 1px 3px #57320f; }
+.ranking-top-value strong { color: #ffed91; }
+[data-prototype-palette="grayscale"] .ranking-top-card::before { background: url('../assets/ranking-medal-v2.webp') center / 100% 100% no-repeat; filter: grayscale(1); }
+[data-prototype-palette="grayscale"] .ranking-top-rank { border-color: #999; background: #eee; color: #444; }
+
+/* 奖牌按原图 2:3 比例展示，避免翼形和圆形头像框变形。 */
+.ranking-top-card { width: 176px; height: 264px; flex-basis: 176px; }
+.ranking-top-card--1 { width: 195px; height: 292px; flex-basis: 195px; }
+.ranking-portrait, .ranking-top-card--1 .ranking-portrait { top: 13.5%; left: 29%; width: 42%; height: auto; aspect-ratio: 1; }
+
+/* TOP 徽章与名次对应，采用参考图中的双层描边。 */
+.ranking-top-rank { --badge-fill: #ffe8a1; --badge-border: #c18b2a; --badge-text: #8c4d0a; bottom: -12%; min-width: 68px; border: 2px solid var(--badge-border); border-radius: 8px; padding: 1px 9px; background: var(--badge-fill); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 70%), 0 1px 3px rgb(35 25 15 / 35%); color: var(--badge-text); font-size: 12px; font-weight: 800; line-height: 18px; white-space: nowrap; }
+.ranking-top-card--2 .ranking-top-rank { --badge-fill: #cbe8ff; --badge-border: #719ec9; --badge-text: #315f94; }
+.ranking-top-card--3 .ranking-top-rank { --badge-fill: #ffe0e7; --badge-border: #c68f9c; --badge-text: #9b4c60; }
+[data-prototype-palette="grayscale"] .ranking-top-rank { --badge-fill: #eee; --badge-border: #999; --badge-text: #444; background: var(--badge-fill); border-color: var(--badge-border); color: var(--badge-text); }
+
+/* 翅膀上的光点交替闪烁，不影响头像点击。 */
+.ranking-top-card::after { position: absolute; z-index: 1; top: 8%; left: 0; width: 100%; height: 38%; pointer-events: none; background: radial-gradient(circle at 17% 37%, #fff 0 1%, rgb(255 255 255 / 70%) 2%, transparent 9%), radial-gradient(circle at 82% 52%, #fff 0 1%, rgb(255 255 255 / 70%) 2%, transparent 9%); mix-blend-mode: screen; animation: ranking-wing-sparkle 2.8s ease-in-out infinite; content: ''; }
+.ranking-top-card--2::after { animation-delay: -.9s; }
+.ranking-top-card--3::after { animation-delay: -1.8s; }
+@keyframes ranking-wing-sparkle { 0%, 100% { opacity: .1; } 35% { opacity: .95; } 55% { opacity: .2; } 75% { opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { .ranking-top-card::after { animation: none; opacity: 0; } }
+.ranking-top-card--1::after { top: 8%; left: 0; width: 100%; height: 38%; animation: ranking-wing-sparkle 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ranking-top-card--1::after { animation: none; opacity: 0; } }
+
+/* 荣誉舞台托住前三名，图片保持原始宽高比。 */
+.ranking-top { position: relative; isolation: isolate; padding: 16px 0 8px; }
+.ranking-top::before { position: absolute; z-index: -1; inset: 0; background: url('../assets/ranking-stage.webp') center / contain no-repeat; pointer-events: none; content: ''; }
+.ranking-top-card { width: 200px; height: 300px; flex-basis: 200px; }
+.ranking-top-card--1 { width: 220px; height: 330px; flex-basis: 220px; }
+[data-prototype-palette="grayscale"] .ranking-top::before { filter: grayscale(1); opacity: .4; }
+.ranking-top::before { background-size: 100% auto; }
+
+/* 羽翼与光效铺满排行榜视口，内容在其上滚动。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .ranking-page { background: #fff7e9 url('../assets/ranking-page-wings.webp') center top / cover no-repeat; }
+.ranking-top::before { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .ranking-page { background-size: 100% auto; }
+
+/* 背景属于整个主内容视口，榜单内容继续限制在 1280px。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__main:has(.ranking-page) { background: #fff7e9 url('../assets/ranking-page-wings.webp') center top / 100% auto no-repeat; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .ranking-page { background: transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__main:has(.ranking-page):not(:has(.messages-page, .voice-page)) { background: #fff7e9 url('../assets/ranking-page-wings.webp') center top / 100% auto no-repeat; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__main:has(.ranking-page):not(:has(.messages-page, .voice-page)) { background-size: cover; }
+
+/* 筛选区整体吸顶，背景固定在滚动容器视口。 */
+.ranking-sticky-filters { position: sticky; z-index: 10; top: 0; margin-top: -24px; padding: 24px 0 12px; background: var(--client-canvas); }
+.ranking-sticky-filters .ranking-game-filter { margin-bottom: 0; }
+[data-prototype-palette="high-fidelity"] .ranking-sticky-filters { background: #fff7e9; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__main:has(.ranking-page):not(:has(.messages-page, .voice-page)) { background-attachment: scroll; }
+.ranking-sticky-filters { box-shadow: 0 -24px 0 var(--client-canvas); }
+[data-prototype-palette="high-fidelity"] .ranking-sticky-filters { box-shadow: 0 -24px 0 #fff7e9; }
+.ranking-sticky-filters, [data-prototype-palette="high-fidelity"] .ranking-sticky-filters { background: transparent; box-shadow: none; }
+.game-companion-client .windows-client-frame__main:has(.ranking-page) { overflow: hidden; }
+.client-content.ranking-page { height: 100%; min-height: 0; }
+.ranking-sticky-filters { position: relative; top: auto; flex: 0 0 auto; }
+.ranking-scroll-area { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow-y: auto; }
+
+/* 榜单卡片呼应荣誉背景，同时保留清晰的数据层级。 */
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header) { border: 1px solid rgb(206 167 88 / 50%); border-radius: 12px; background: linear-gradient(110deg, rgb(255 251 239 / 97%), rgb(255 255 255 / 94%) 44%, rgb(255 248 229 / 96%)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 95%), 0 3px 10px rgb(119 78 19 / 10%); }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header):hover { border-color: #d8ad50; background: linear-gradient(110deg, #fff4d0, #fffdf6 55%, #fff2cf); }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-position-badge { border: 1px solid #e6d1a3; border-radius: 9px; background: #fff5d9; color: #8a6329; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-value { color: #714b19; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row-label, [data-prototype-palette="high-fidelity"] .ranking-page .ranking-gap { color: #766a59; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header) { border-color: transparent; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header):hover { border-color: transparent; }
+[data-prototype-palette="grayscale"] .ranking-page .ranking-row:not(.ranking-header) { border-color: transparent; }
+[data-prototype-palette="grayscale"] .ranking-page .ranking-row:not(.ranking-header) { background: #f3f4f6; }
+[data-prototype-palette="grayscale"] .ranking-page .ranking-row:not(.ranking-header):hover { background: #e5e7eb; }
+.ranking-refresh { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 6px; margin-left: auto; border: 1px solid var(--client-border); border-radius: 8px; padding: 0 12px; background: var(--client-surface); color: var(--client-text); font: inherit; font-size: 14px; cursor: pointer; }
+.ranking-refresh:hover { background: var(--prototype-surface-muted, #f3f4f6); }
+.ranking-refresh:disabled { opacity: .65; cursor: default; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-refresh { border-color: #eee1c3; background: #fffdf6; color: #6f521d; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-refresh:hover { background: #fff2c9; }
+
+/* 榜单条目独立框饰。 */
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header) { position: relative; border: 1px solid #d7b879; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 75%), 0 3px 10px rgb(119 78 19 / 10%); }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header)::before, [data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header)::after { position: absolute; top: 50%; width: 5px; height: 5px; background: #c89c4b; transform: translateY(-50%) rotate(45deg); content: ''; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header)::before { left: 10px; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header)::after { right: 10px; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header):hover { border-color: #b88935; }
+[data-prototype-palette="grayscale"] .ranking-page .ranking-row:not(.ranking-header) { border: 1px solid #d1d5db; }
+
+/* 红宝石荣誉框，以图片呈现完整卡片。 */
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header) { min-height: 90px; border: 0; border-radius: 0; padding-inline: 72px; background: url('../assets/ranking-row-ruby.webp') center / 100% 100% no-repeat; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header):hover { background: url('../assets/ranking-row-ruby.webp') center / 100% 100% no-repeat; filter: brightness(1.04); }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header)::before, [data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header)::after { display: none; }
+
+/* 简洁暖白卡片与左侧金色短边。 */
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header) { min-height: 70px; border: 0; border-radius: 12px; padding: 0 32px; background: linear-gradient(105deg, #fff7e8, #fffdf8 55%, #fff7e9); box-shadow: 0 3px 12px rgb(102 72 33 / 12%); overflow: hidden; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header):hover { background: linear-gradient(105deg, #ffefd0, #fffaf0 55%, #fff3dc); filter: none; }
+[data-prototype-palette="high-fidelity"] .ranking-page .ranking-row:not(.ranking-header)::before { display: block; top: 0; bottom: 0; left: 0; width: 5px; height: auto; transform: none; background: linear-gradient(#f1d28c, #bf8f3d, #e7bf6e); }

@@ -101,6 +101,51 @@
     return { originalX, originalY };
   }
 
+  async function materializeRankingMedals(container) {
+    if (!container) return () => {};
+    const layers = await Promise.all(Array.from(container.querySelectorAll('.ranking-top-card')).map(async (card) => {
+      const pseudo = getComputedStyle(card, '::before');
+      const match = pseudo.backgroundImage.match(/url\(["']?(.+?)["']?\)/);
+      if (!match || pseudo.display === 'none') return null;
+      const source = new Image();
+      source.src = match[1];
+      try { await source.decode(); } catch { return null; }
+      const canvas = document.createElement('canvas');
+      canvas.width = source.naturalWidth;
+      canvas.height = source.naturalHeight;
+      const context = canvas.getContext('2d');
+      if (!context || !canvas.width || !canvas.height) return null;
+      context.filter = pseudo.filter === 'none' ? 'none' : pseudo.filter;
+      context.drawImage(source, 0, 0);
+      const layer = document.createElement('img');
+      layer.src = canvas.toDataURL('image/png');
+      layer.alt = '';
+      layer.setAttribute('aria-hidden', 'true');
+      Object.assign(layer.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
+      card.prepend(layer);
+      return layer;
+    }));
+    return () => layers.forEach((layer) => layer?.remove());
+  }
+
+  function materializeRankingRowAccents(container) {
+    if (!container) return () => {};
+    const layers = Array.from(container.querySelectorAll('.ranking-row:not(.ranking-header)')).flatMap((row) => {
+      const pseudo = getComputedStyle(row, '::before');
+      if (pseudo.content === 'none' || pseudo.display === 'none' || !parseFloat(pseudo.width)) return [];
+      const layer = document.createElement('span');
+      layer.setAttribute('aria-hidden', 'true');
+      Object.assign(layer.style, {
+        position: 'absolute', top: '0', bottom: '0', left: '0', width: pseudo.width,
+        backgroundImage: pseudo.backgroundImage, backgroundColor: pseudo.backgroundColor,
+        pointerEvents: 'none',
+      });
+      row.prepend(layer);
+      return [layer];
+    });
+    return () => layers.forEach((layer) => layer.remove());
+  }
+
   function prepareCanonicalCanvas(container) {
     if (!container) return () => {};
 
@@ -1179,6 +1224,8 @@
       const restoreServicePicker = liftServicePickerForCapture(container);
       const restoreServerMenu = liftServerMenuForCapture(container);
       const restoreRoomHints = liftRoomHintsForCapture(container);
+      const restoreMedals = await materializeRankingMedals(container);
+      const restoreRowAccents = materializeRankingRowAccents(container);
       const restoreVisibleLayout = freezeVisibleLayoutForCapture(container);
       try {
         const result = await window.figma.captureForDesign({
@@ -1188,6 +1235,8 @@
         return result;
       } finally {
         restoreVisibleLayout();
+        restoreRowAccents();
+        restoreMedals();
         restoreRoomHints();
         restoreServerMenu();
         restoreServicePicker();
