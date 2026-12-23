@@ -265,7 +265,7 @@
 
 [data-prototype-palette="high-fidelity"] .workbench-overview-columns .workbench-request{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-bottom:12px;padding:18px;border:1px solid #fff;border-radius:16px;background:linear-gradient(160deg,#fff7d6 0%,#fff 42%);align-items:center}
 [data-prototype-palette="high-fidelity"] .workbench-overview-columns .workbench-request__user{grid-column:1;grid-row:1}
-[data-prototype-palette="high-fidelity"] .workbench-overview-columns .workbench-request__status{grid-column:2;grid-row:1;justify-self:end;color:#f05238}
+[data-prototype-palette="high-fidelity"] .workbench-overview-columns .workbench-request__status{grid-column:2;grid-row:1;justify-self:end;background:transparent;border:0;color:#f05238}
 .workbench-request__game{grid-column:1 / -1;display:flex;align-items:center;gap:12px;border-top:1px solid #eee6d2;padding-top:14px;min-width:0}
 .workbench-request__game img{width:56px;height:56px;object-fit:contain;border-radius:10px}
 .workbench-request__game div{display:grid;gap:5px;min-width:0;flex:1}

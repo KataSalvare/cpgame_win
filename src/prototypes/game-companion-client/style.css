@@ -2176,7 +2176,6 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 [data-prototype-palette="high-fidelity"] .gc-login-submit:hover,
 [data-prototype-palette="high-fidelity"] .windows-sidebar__item--primary:hover { background: var(--prototype-primary-hover); border-color: var(--prototype-primary-hover); color: var(--prototype-on-primary); }
 [data-prototype-palette="high-fidelity"] .client-status.is-available,
-[data-prototype-palette="high-fidelity"] .workbench-request__status,
 [data-prototype-palette="high-fidelity"] .workbench-order__status { background: var(--prototype-success); border-color: var(--prototype-success); color: var(--prototype-text); }
 [data-prototype-palette="high-fidelity"] .client-status.is-unavailable,
 [data-prototype-palette="high-fidelity"] .gc-login-error,
