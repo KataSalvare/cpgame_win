@@ -79,21 +79,21 @@
 .gallery-drawer-content p { margin: 0; color: var(--prototype-text-muted, #6b7280); font-size: 12px; }
 .windows-client-gallery button:focus-visible { outline: 2px solid var(--prototype-text-muted, #6b7280); outline-offset: 2px; }
 
-[data-prototype-palette="color"] .gallery-button--primary { background: var(--prototype-primary); border-color: var(--prototype-primary); color: var(--prototype-on-primary); }
-[data-prototype-palette="color"] .gallery-button--primary:hover { background: var(--prototype-primary-hover); border-color: var(--prototype-primary-hover); }
-[data-prototype-palette="color"] .gallery-app-mark { background: var(--prototype-primary); color: var(--prototype-on-primary); }
-[data-prototype-palette="color"] .gallery-segment button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--prototype-primary); }
-[data-prototype-palette="color"] .gallery-card { border-color: var(--prototype-border); }
-[data-prototype-palette="color"] .gallery-frame-summary { background: #FFFFFF; }
-[data-prototype-palette="color"] .gallery-list-item:hover,
-[data-prototype-palette="color"] .gallery-list-item.is-active { background: #FFFFFF; box-shadow: inset 3px 0 var(--prototype-primary); }
-[data-prototype-palette="color"] .gallery-tag { background: #FFFFFF; border-color: var(--prototype-border-strong); color: var(--prototype-text-secondary); }
-[data-prototype-palette="color"] .gallery-tag { border-color: #D8C36A; color: #665100; }
-[data-prototype-palette="color"] .gallery-check input { accent-color: var(--prototype-primary); }
-[data-prototype-palette="color"] .gallery-app-mark { background: var(--prototype-primary); color: var(--prototype-on-primary); }
+[data-prototype-palette="high-fidelity"] .gallery-button--primary { background: var(--prototype-primary); border-color: var(--prototype-primary); color: var(--prototype-on-primary); }
+[data-prototype-palette="high-fidelity"] .gallery-button--primary:hover { background: var(--prototype-primary-hover); border-color: var(--prototype-primary-hover); }
+[data-prototype-palette="high-fidelity"] .gallery-app-mark { background: var(--prototype-primary); color: var(--prototype-on-primary); }
+[data-prototype-palette="high-fidelity"] .gallery-segment button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--prototype-primary); }
+[data-prototype-palette="high-fidelity"] .gallery-card { border-color: var(--prototype-border); }
+[data-prototype-palette="high-fidelity"] .gallery-frame-summary { background: #FFFFFF; }
+[data-prototype-palette="high-fidelity"] .gallery-list-item:hover,
+[data-prototype-palette="high-fidelity"] .gallery-list-item.is-active { background: #FFFFFF; box-shadow: inset 3px 0 var(--prototype-primary); }
+[data-prototype-palette="high-fidelity"] .gallery-tag { background: #FFFFFF; border-color: var(--prototype-border-strong); color: var(--prototype-text-secondary); }
+[data-prototype-palette="high-fidelity"] .gallery-tag { border-color: #D8C36A; color: #665100; }
+[data-prototype-palette="high-fidelity"] .gallery-check input { accent-color: var(--prototype-primary); }
+[data-prototype-palette="high-fidelity"] .gallery-app-mark { background: var(--prototype-primary); color: var(--prototype-on-primary); }
 
-[data-prototype-palette="color"] .windows-client-gallery { background: #FFFFFF; }
-[data-prototype-palette="color"] .gallery-demo-card { background: #FFFFFF; }
-[data-prototype-palette="color"] .gallery-context-panel__avatar,
-[data-prototype-palette="color"] .gallery-list-item__avatar { background: #FFFFFF; border-color: var(--prototype-brand); color: var(--prototype-text); }
-[data-prototype-palette="color"] .gallery-demo-card { border-top: 2px solid var(--prototype-brand); }
+[data-prototype-palette="high-fidelity"] .windows-client-gallery { background: #FFFFFF; }
+[data-prototype-palette="high-fidelity"] .gallery-demo-card { background: #FFFFFF; }
+[data-prototype-palette="high-fidelity"] .gallery-context-panel__avatar,
+[data-prototype-palette="high-fidelity"] .gallery-list-item__avatar { background: #FFFFFF; border-color: var(--prototype-brand); color: var(--prototype-text); }
+[data-prototype-palette="high-fidelity"] .gallery-demo-card { border-top: 2px solid var(--prototype-brand); }

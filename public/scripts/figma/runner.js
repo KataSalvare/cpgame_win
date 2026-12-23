@@ -101,6 +101,51 @@
     return { originalX, originalY };
   }
 
+  async function materializeRankingMedals(container) {
+    if (!container) return () => {};
+    const layers = await Promise.all(Array.from(container.querySelectorAll('.ranking-top-card')).map(async (card) => {
+      const pseudo = getComputedStyle(card, '::before');
+      const match = pseudo.backgroundImage.match(/url\(["']?(.+?)["']?\)/);
+      if (!match || pseudo.display === 'none') return null;
+      const source = new Image();
+      source.src = match[1];
+      try { await source.decode(); } catch { return null; }
+      const canvas = document.createElement('canvas');
+      canvas.width = source.naturalWidth;
+      canvas.height = source.naturalHeight;
+      const context = canvas.getContext('2d');
+      if (!context || !canvas.width || !canvas.height) return null;
+      context.filter = pseudo.filter === 'none' ? 'none' : pseudo.filter;
+      context.drawImage(source, 0, 0);
+      const layer = document.createElement('img');
+      layer.src = canvas.toDataURL('image/png');
+      layer.alt = '';
+      layer.setAttribute('aria-hidden', 'true');
+      Object.assign(layer.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
+      card.prepend(layer);
+      return layer;
+    }));
+    return () => layers.forEach((layer) => layer?.remove());
+  }
+
+  function materializeRankingRowAccents(container) {
+    if (!container) return () => {};
+    const layers = Array.from(container.querySelectorAll('.ranking-row:not(.ranking-header)')).flatMap((row) => {
+      const pseudo = getComputedStyle(row, '::before');
+      if (pseudo.content === 'none' || pseudo.display === 'none' || !parseFloat(pseudo.width)) return [];
+      const layer = document.createElement('span');
+      layer.setAttribute('aria-hidden', 'true');
+      Object.assign(layer.style, {
+        position: 'absolute', top: '0', bottom: '0', left: '0', width: pseudo.width,
+        backgroundImage: pseudo.backgroundImage, backgroundColor: pseudo.backgroundColor,
+        pointerEvents: 'none',
+      });
+      row.prepend(layer);
+      return [layer];
+    });
+    return () => layers.forEach((layer) => layer.remove());
+  }
+
   function prepareCanonicalCanvas(container) {
     if (!container) return () => {};
 
@@ -482,8 +527,8 @@
         return [indicator];
       });
 
-    // The white curved transition below the top-up header is a pseudo-element.
-    const topUpHeaderTransitions = Array.from(container.querySelectorAll('.premium-topup-dialog > header'))
+    // Materialize white curved transitions that the importer omits.
+    const topUpHeaderTransitions = Array.from(container.querySelectorAll('.premium-topup-dialog > header, .workbench-service-application-dialog > header, .bean-exchange-dialog > header, .bean-withdraw-dialog > header'))
       .flatMap((header) => {
         const pseudo = getComputedStyle(header, '::after');
         if (pseudo.content === 'none' || pseudo.display === 'none') return [];
@@ -573,19 +618,11 @@
         return [{ element, style, buttons }];
       });
 
-    // Voice chat messages are direct flex children; preserve their right edge.
-    const voiceSelfMessages = Array.from(container.querySelectorAll('.room-chat-panel__messages > .social-message.is-self'))
-      .flatMap((message) => {
-        const rect = message.getBoundingClientRect();
-        if (!rect.width || !rect.height) return [];
-        const style = message.getAttribute('style');
-        const wrapper = document.createElement('div');
-        Object.assign(wrapper.style, { position: 'relative', width: '100%', height: `${rect.height}px`, flex: '0 0 auto' });
-        message.before(wrapper);
-        wrapper.appendChild(message);
-        Object.assign(message.style, { position: 'absolute', right: '0', top: '0', width: `${rect.width}px`, margin: '0' });
-        return [{ message, wrapper, style }];
-      });
+    // Freeze the real spacer so the importer retains bottom-aligned chats.
+    const chatSpacers = Array.from(container.querySelectorAll('.chat-bottom-spacer')).map((element) => ({ element, style: element.getAttribute('style'), height: element.offsetHeight }));
+    chatSpacers.forEach(({ element, height }) => {
+      Object.assign(element.style, { height: `${height}px`, minHeight: `${height}px`, flex: `0 0 ${height}px` });
+    });
 
     // Replace the native details element with its visible content for capture.
     const voiceModes = Array.from(container.querySelectorAll('.voice-mic-mode__glass'))
@@ -634,6 +671,28 @@
         });
         return [{ actions, actionStyle, buttons }];
       });
+
+    // Native scrollbars are browser chrome and are not captured as Figma layers.
+    // Materialize the invite list scrollbar for capture, retaining its current position.
+    const inviteScrollbars = Array.from(container.querySelectorAll('.voice-invite-friends')).flatMap((element) => {
+      const parent = element.parentElement;
+      if (!parent || element.scrollHeight <= element.clientHeight + 1) return [];
+      const rect = element.getBoundingClientRect();
+      const parentRect = parent.getBoundingClientRect();
+      const scale = rect.height / element.clientHeight || 1;
+      const height = element.clientHeight;
+      const thumbHeight = Math.max(20, height * height / element.scrollHeight);
+      const thumbTop = (height - thumbHeight) * element.scrollTop / (element.scrollHeight - height);
+      const parentStyle = parent.getAttribute('style');
+      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+      const track = document.createElement('div');
+      const thumb = document.createElement('div');
+      Object.assign(track.style, { position: 'absolute', left: `${(rect.right - parentRect.left) / scale - 6}px`, top: `${(rect.top - parentRect.top) / scale}px`, width: '6px', height: `${height}px`, borderRadius: '6px', background: '#f2f3f9', pointerEvents: 'none', zIndex: '2' });
+      Object.assign(thumb.style, { position: 'absolute', left: '0', top: `${thumbTop}px`, width: '6px', height: `${thumbHeight}px`, borderRadius: '6px', background: '#aeb5c2' });
+      track.appendChild(thumb);
+      parent.appendChild(track);
+      return [{ parent, parentStyle, track }];
+    });
 
     const scrollAreas = Array.from(container.querySelectorAll("*"))
       .filter((element) => {
@@ -740,6 +799,11 @@
     });
 
     return () => {
+      inviteScrollbars.forEach(({ parent, parentStyle, track }) => {
+        track.remove();
+        if (parentStyle === null) parent.removeAttribute("style");
+        else parent.setAttribute("style", parentStyle);
+      });
       mentionMessages.forEach(({ message, style, mentions, copies }) => {
         copies.forEach((copy) => copy.remove());
         mentions.forEach(({ node, style: originalStyle }) => {
@@ -818,10 +882,9 @@
           else button.setAttribute('style', buttonStyle);
         });
       });
-      voiceSelfMessages.forEach(({ message, wrapper, style }) => {
-        wrapper.replaceWith(message);
-        if (style === null) message.removeAttribute('style');
-        else message.setAttribute('style', style);
+      chatSpacers.forEach(({ element, style }) => {
+        if (style === null) element.removeAttribute('style');
+        else element.setAttribute('style', style);
       });
       voiceModes.forEach(({ details, replacement }) => replacement.replaceWith(details));
       frameworkSamples.forEach(({ items }) => items.forEach(({ node, style }) => {
@@ -974,6 +1037,37 @@
       if (style === null) menu.removeAttribute('style');
       else menu.setAttribute('style', style);
     };
+  }
+
+  function liftRoomHintsForCapture(container) {
+    const frame = container?.querySelector('.windows-client-frame');
+    if (!frame) return () => {};
+    const frameRect = frame.getBoundingClientRect();
+    const hints = Array.from(frame.querySelectorAll('.voice-subchannel__hover-hint'))
+      .filter((hint) => {
+        const rect = hint.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && getComputedStyle(hint).visibility === 'visible';
+      })
+      .map((hint) => {
+        const rect = hint.getBoundingClientRect();
+        const style = hint.getAttribute('style');
+        const copy = hint.cloneNode(true);
+        Object.assign(copy.style, {
+          display: 'block', position: 'absolute', inset: 'auto',
+          left: `${rect.left - frameRect.left - frame.clientLeft}px`,
+          top: `${rect.top - frameRect.top - frame.clientTop}px`,
+          width: `${rect.width}px`, height: `${rect.height}px`,
+          boxSizing: 'border-box', zIndex: '1000',
+        });
+        hint.style.visibility = 'hidden';
+        frame.appendChild(copy);
+        return { hint, style, copy };
+      });
+    return () => hints.forEach(({ hint, style, copy }) => {
+      copy.remove();
+      if (style === null) hint.removeAttribute('style');
+      else hint.setAttribute('style', style);
+    });
   }
 
   async function waitForImages(container) {
@@ -1129,6 +1223,9 @@
       const restoreTitlebarOverlays = liftTitlebarOverlaysForCapture(container);
       const restoreServicePicker = liftServicePickerForCapture(container);
       const restoreServerMenu = liftServerMenuForCapture(container);
+      const restoreRoomHints = liftRoomHintsForCapture(container);
+      const restoreMedals = await materializeRankingMedals(container);
+      const restoreRowAccents = materializeRankingRowAccents(container);
       const restoreVisibleLayout = freezeVisibleLayoutForCapture(container);
       try {
         const result = await window.figma.captureForDesign({
@@ -1138,6 +1235,9 @@
         return result;
       } finally {
         restoreVisibleLayout();
+        restoreRowAccents();
+        restoreMedals();
+        restoreRoomHints();
         restoreServerMenu();
         restoreServicePicker();
         restoreTitlebarOverlays();

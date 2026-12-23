@@ -312,17 +312,17 @@ export const Sidebar = ({ projectName, onProjectNameChange, collapsed }: Sidebar
     return () => { cancelled = true }
   }, [menuIdsByCategory])
 
-  useEffect(() => {
-    if (!menuTreeReady) return
-    saveMenuTree(menuTree).catch((error) => console.error('菜单文件保存失败：', error))
-  }, [menuTree, menuTreeReady])
-
+  const updateMenuTree = (next: typeof menuTree) => {
+    if (!menuTreeReady || JSON.stringify(next) === JSON.stringify(menuTree)) return
+    setMenuTree(next)
+    saveMenuTree(next).catch((error) => console.error('菜单文件保存失败：', error))
+  }
   const handleMenuMove = (category: PageCategory, draggedId: string, targetId: string, placement: 'before' | 'after' | 'inside') => {
-    setMenuTree(current => moveMenuNode(current, category, draggedId, targetId, placement))
+    updateMenuTree(moveMenuNode(menuTree, category, draggedId, targetId, placement))
     if (placement === 'inside') setExpandedMenuIds(current => new Set(current).add(targetId))
   }
   const toggleMenuNode = (id: string) => setExpandedMenuIds(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next })
-  const renameMenuItem = (category: PageCategory, id: string, label: string) => setMenuTree(current => renameMenuNode(current, category, id, label))
+  const renameMenuItem = (category: PageCategory, id: string, label: string) => updateMenuTree(renameMenuNode(menuTree, category, id, label))
   const toggleAllMenuNodes = (open: boolean) => {
     const ids = new Set<string>()
     const collect = (nodes: MenuNode[]) => nodes.forEach(node => { if (node.children.length) ids.add(node.id); collect(node.children) })

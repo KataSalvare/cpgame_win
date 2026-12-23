@@ -12,5 +12,6 @@
 
 .theme-notice-dialog > .windows-dialog-panel__content,
 [data-prototype-palette="high-fidelity"] .windows-dialog-panel.theme-notice-dialog > .windows-dialog-panel__content { padding: 0 5px; }
+
 .theme-notice-dialog > .windows-dialog-panel__footer,
 [data-prototype-palette="high-fidelity"] .windows-dialog-panel.theme-notice-dialog > .windows-dialog-panel__footer { gap: 8px; padding: 12px 26px; }

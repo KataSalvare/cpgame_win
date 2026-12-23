@@ -1,7 +1,7 @@
 import { GlassButton } from '@/themes/yellow-black-companion/components'
 import { useRemovalConfirmation } from '../components/RemovalConfirmation'
 import { useState, type ReactNode } from 'react'
-import { ArrowLeft, Bell, Headphones, MessageCircle, ShieldCheck, ShoppingCart, Star, UsersRound } from 'lucide-react'
+import { ArrowLeft, Bell, Headphones, List, MessageCircle, ShieldCheck, ShoppingCart, Star, UsersRound } from 'lucide-react'
 import { companions, northernClubCompanionMockData, type Club } from '../data/mockData'
 import { AvatarMark } from '../components/AvatarMark'
 import { FollowIconButton } from '../components/FollowIconButton'
@@ -68,7 +68,7 @@ export function ClubDetailPage({ club, pageState, onBack, onOpenCompanion, onCha
         <div className="club-profile-card__secondary-actions" role="group" aria-label="俱乐部服务">
         <DisplayAction icon={<Headphones size={15} />} label="客服" onClick={onOpenClubSupport} />
         <DisplayAction icon={<ShieldCheck size={15} />} label="尊享卡" onClick={onOpenPremiumCards} />
-        <DisplayAction icon={<Star size={15} />} label="价目表" onClick={() => setClubInfoTab('pricing')} />
+        <DisplayAction icon={<List size={15} />} label="价目表" onClick={() => setClubInfoTab('pricing')} />
         </div>
         <div className="club-profile-card__community-actions" role="group" aria-label="俱乐部动态">
         <DisplayAction icon={<Bell size={15} />} label="俱乐部公告" onClick={onOpenAnnouncements} />

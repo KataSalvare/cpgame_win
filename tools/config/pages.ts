@@ -70,6 +70,7 @@ const frontendPageConfig: Record<string, PageConfig | PageConfig[]> = {
     { path: '/game-companion-quick-match', label: '一键匹配', entryView: 'quick-match', defaultHash: '#page=home&tool=quick-match', states: identityVerificationPageStates },
     { path: '/game-companion-match-in-progress', label: '匹配中', entryView: 'quick-match-in-progress', defaultHash: '#page=home&tool=quick-match-in-progress', states: identityVerificationPageStates },
     { path: '/game-companion-talents', label: '大神', entryView: 'talents', states: demoPageStates },
+    { path: '/game-companion-ranking', label: '排行榜', entryView: 'ranking', defaultHash: '#page=ranking', states: demoPageStates },
     { path: '/game-companion-club-detail', label: '俱乐部详情', entryView: 'club-detail', states: demoPageStates },
     { path: '/game-companion-companion-detail', label: '陪玩详情', entryView: 'companion-detail', defaultHash: '#page=club-detail&club=club-001&companion=companion-001', states: demoPageStates },
     { path: '/game-companion-checkout', label: '下单结算', entryView: 'checkout', states: demoPageStates },

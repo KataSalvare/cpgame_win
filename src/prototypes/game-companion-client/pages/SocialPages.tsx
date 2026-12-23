@@ -1,3 +1,4 @@
+import { navigateToSystemSettings } from '../profileNavigation'
 import { ImageCropDialog } from '../components/ImageCropDialog'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { GlassButton } from '@/themes/yellow-black-companion/components'
@@ -7,9 +8,9 @@ import type { ClientOrder } from '../data/accountMockData'
 import { groupMembersMockData } from '../data/groupMembersMockData'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  BatteryCharging, BellOff, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Globe2, Headphones, MessageSquareText,
-  Gift, ImagePlus, LockKeyhole, Maximize2, MessageCircle, Mic, MicOff, MoreHorizontal, Pencil,
-  PhoneOff, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users,
+  BatteryCharging, BellOff, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Globe2, Headphones,
+  CircleArrowDown, CircleArrowUp, Gift, ImagePlus, List, LockKeyhole, Maximize2, MessageCircle, Mic, MicOff, MoreHorizontal, Pencil,
+  Power, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users,
   Volume2, VolumeX, Copy, X,
 } from 'lucide-react'
 import { DialogPanel, NotificationToast } from '@/components/WindowsClient'
@@ -27,6 +28,7 @@ import groupNotificationIcon from '../assets/generated/group-notification-round.
 import { OrderNumberCopy } from '../components/OrderNumberCopy'
 import { UserNameWithLevel } from '../components/UserNameWithLevel'
 import { CompanionProfileCard } from '../components/CompanionProfileCard'
+import { ClubInfoDialog } from '../components/ClubMoreActions'
 import type { ProfileCardData } from '../components/profileCardData'
 import { CompanionDetailPage } from './CompanionDetailPage'
 import { UserReportDialog } from '../components/UserReportDialog'
@@ -34,8 +36,11 @@ import chatGiftIcon from '../assets/chat-gift.webp'
 import chatVoiceIcon from '../assets/chat-voice.webp'
 import chatImageIcon from '../assets/chat-image.webp'
 import chatEmojiIcon from '../assets/chat-emoji.webp'
-import chatQuickReplyIcon from '../assets/chat-quick-reply.webp'
 import '../social.css'
+
+function VoiceActionScope() {
+  return <fieldset className="voice-action-scope" aria-label="选择范围">{['仅当前房间', '分组下全部房间', '服务器下全部房间'].map((label, index) => <label key={label}><input type="radio" name="voice-action-scope" defaultChecked={index === 0} value={label} />{label}</label>)}</fieldset>
+}
 
 const emojiAssets = Object.entries(import.meta.glob<string>('../assets/emoji/*.webp', { eager: true, query: '?url', import: 'default' }))
   .map(([path, url]) => ({ id: path.split('/').pop()!.replace(/\.webp$/, ''), url }))
@@ -99,7 +104,6 @@ function VoiceDestinationCascade({ groups, selectedGroupId, selectedChannelId, o
 type PageState = 'normal' | 'loading' | 'empty' | 'error'
 type PageStateProps = { pageState: PageState; onRetry: () => void }
 
-const quickReplies = ['收到，马上来。', '等我一下，马上到。', '可以，开一把吧。', '我先准备一下。', '稍等，我马上回来。', '今天先到这里，下次再玩。']
 const clubPresaleStaff = [
   { id: 'presale-1', name: '客服1号', initials: '客', hours: '13:00–22:00', available: true },
   { id: 'presale-2', name: '客服2号', initials: '服', hours: '13:00–22:00', available: true },
@@ -109,31 +113,40 @@ const clubAftersaleStaff = [
   { id: 'aftersale-1', name: '售后客服1号', initials: '售', hours: '09:00–18:00', available: true },
   { id: 'aftersale-2', name: '售后客服2号', initials: '后', hours: '09:00–18:00', available: false },
 ]
-function QuickReplyMenu({ onSelect, className = '' }: { onSelect: (text: string) => void; className?: string }) {
-  return <div className={`social-quick-replies ${className}`} role="menu" aria-label="快捷回复">{quickReplies.map((text) => <button key={text} type="button" role="menuitem" onClick={() => onSelect(text)}>{text}</button>)}</div>
-}
-
 type MentionMember = { id: string; name: string; initials: string }
 
 function MentionComposer({ value, onChange, onKeyDown, members, placeholder, label }: { value: string; onChange: (value: string) => void; onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void; members: MentionMember[]; placeholder: string; label: string }) {
   const [cursor, setCursor] = useState(0)
   const [dismissed, setDismissed] = useState(false)
   const [active, setActive] = useState(0)
+  const [multiple, setMultiple] = useState(false)
+  const [selected, setSelected] = useState<MentionMember[]>([])
+  const [selectionRange, setSelectionRange] = useState({ start: 0, end: 0 })
   const match = value.slice(0, cursor).match(/@([^@\s]*)$/)
-  const query = match?.[1].toLocaleLowerCase() ?? ''
-  const options = [{ id: 'all', name: '所有人', initials: '全' }, ...members.filter((member) => member.id !== currentSocialUser.id)].filter((member) => member.name.toLocaleLowerCase().includes(query))
-  const open = Boolean(match && !dismissed)
-  const select = (member: MentionMember) => {
-    if (!match) return
+  const query = multiple ? '' : match?.[1].toLocaleLowerCase() ?? ''
+  const options = [...(multiple ? [] : [{ id: 'all', name: '所有人', initials: '全' }]), ...members.filter((member) => member.id !== currentSocialUser.id)].filter((member) => member.name.toLocaleLowerCase().includes(query))
+  const open = Boolean((multiple || match) && !dismissed)
+  const insert = (chosen: MentionMember[]) => {
+    if (!match || !chosen.length) return
     const start = cursor - match[0].length
-    const inserted = `@${member.name} `
+    const inserted = chosen.map((member) => `@${member.name} `).join('')
     onChange(value.slice(0, start) + inserted + value.slice(cursor))
     setDismissed(true)
+    setMultiple(false)
+    setSelected([])
+  }
+  const select = (member: MentionMember) => {
+    if (!multiple) { insert([member]); return }
+    const next = selected.some((item) => item.id === member.id) ? selected.filter((item) => item.id !== member.id) : [...selected, member]
+    const inserted = next.map((item) => `@${item.name} `).join('')
+    onChange(value.slice(0, selectionRange.start) + inserted + value.slice(selectionRange.end))
+    setSelectionRange({ start: selectionRange.start, end: selectionRange.start + inserted.length })
+    setSelected(next)
   }
   return <>
-    {open && <div className="mention-picker" role="listbox" aria-label="选择要提醒的成员">{options.length ? options.map((member, index) => <button type="button" role="option" aria-selected={index === active} key={member.id} onMouseDown={(event) => event.preventDefault()} onClick={() => select(member)}><AvatarMark initials={member.initials} size="sm" /><span>{member.name}</span></button>) : <div className="mention-picker__empty">没有匹配的成员</div>}</div>}
-    <textarea value={value} onChange={(event) => { onChange(event.target.value); setCursor(event.target.selectionStart); setDismissed(false); setActive(0) }} onClick={(event) => { setCursor(event.currentTarget.selectionStart); setDismissed(false) }} onKeyDown={(event) => {
-      if (open && event.key === 'Escape') { event.preventDefault(); setDismissed(true); return }
+    {open && <div className="mention-picker"><div className="mention-picker__header"><span>选择提醒的人</span><button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { if (multiple) { setMultiple(false); setDismissed(true) } else if (match) { setSelectionRange({ start: cursor - match[0].length, end: cursor }); setMultiple(true) } setSelected([]) }}>{multiple ? '完成' : '多选'}</button></div><div role="listbox" aria-label="选择要提醒的成员" aria-multiselectable={multiple}>{options.length ? options.map((member, index) => <button type="button" role="option" aria-selected={multiple ? selected.some((item) => item.id === member.id) : index === active} key={member.id} onMouseDown={(event) => event.preventDefault()} onClick={() => select(member)}>{multiple && <span className="mention-picker__check" aria-hidden="true">{selected.some((item) => item.id === member.id) ? '✓' : ''}</span>}<AvatarMark initials={member.initials} size="sm" /><span>{member.name}</span></button>) : <div className="mention-picker__empty">没有匹配的成员</div>}</div></div>}
+    <textarea value={value} onChange={(event) => { onChange(event.target.value); setCursor(event.target.selectionStart); setDismissed(false); setMultiple(false); setSelected([]); setActive(0) }} onClick={(event) => { setCursor(event.currentTarget.selectionStart); setDismissed(false); setMultiple(false); setSelected([]) }} onKeyDown={(event) => {
+      if (open && event.key === 'Escape') { event.preventDefault(); setDismissed(true); setMultiple(false); setSelected([]); return }
       if (open && options.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) { event.preventDefault(); setActive((index) => (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length); return }
       if (open && options.length && event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); select(options[Math.min(active, options.length - 1)]); return }
       onKeyDown(event)
@@ -143,6 +156,18 @@ function MentionComposer({ value, onChange, onKeyDown, members, placeholder, lab
 
 function mentionsSelf(message: SocialMessage, selfName = currentSocialUser.name) {
   return !message.recalled && message.kind === 'text' && [selfName, '所有人'].some((name) => message.content.includes(`@${name} `) || message.content.endsWith(`@${name}`))
+}
+
+function MentionJump({ messages, selfId, selfName, listRef }: { messages: SocialMessage[]; selfId: string; selfName: string; listRef: React.RefObject<HTMLDivElement | null> }) {
+  const [visited, setVisited] = useState<string[]>([])
+  const target = messages.find((message) => message.senderId !== selfId && !message.systemNotice && mentionsSelf(message, selfName) && !visited.includes(message.id))
+  if (!target) return null
+  return <button type="button" className="mention-jump" onClick={() => {
+    const element = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-chat-message-id]') ?? []).find((item) => item.dataset.chatMessageId === target.id)
+    if (!element) return
+    element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    setVisited((current) => [...current, target.id])
+  }}>有人@你 <ChevronDown size={14} /></button>
 }
 
 function MentionText({ message, selfId }: { message: SocialMessage; selfId: string }) {
@@ -204,7 +229,6 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
   const [groupInvitees, setGroupInvitees] = useState<string[]>([])
   const [draft, setDraft] = useState('')
   const [emojiOpen, setEmojiOpen] = useState(false)
-  const [quickRepliesOpen, setQuickRepliesOpen] = useState(false)
   const [playingMessage, setPlayingMessage] = useState<string | null>(null)
   const [voiceRecordingOpen, setVoiceRecordingOpen] = useState(false)
   const [feedback, setFeedback] = useState('')
@@ -269,11 +293,6 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
   const openVoiceRoomFromMessage = (roomId: string, channelId: string) => {
     logic.selectVoiceSubchannel(roomId, channelId)
     window.location.hash = 'page=voice-room'
-  }
-  const sendQuickReply = (text: string) => {
-    logic.sendChatMessage('text', text, undefined, replyTarget ? replySnapshot(replyTarget) : undefined)
-    setReplyTarget(null)
-    setQuickRepliesOpen(false)
   }
   const handleEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendText() }
@@ -428,16 +447,16 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
           {!logic.selectedProfile && !(conversation.kind === 'group' && groupSettingsOpen) && <button type="button" className="windows-icon-button" aria-label={conversation.kind === 'group' ? '更多功能：群聊管理' : '更多功能：用户详情'} title="更多功能" onClick={() => conversation.kind === 'group' ? openGroupSettings() : showFriendProfile(conversation.members[0])}><MoreHorizontal size={18} /></button>}
         </header>
         <div className="chat-panel__anti-fraud-notice" role="note">反诈提示：近期有不法分子冒充官方客服诈骗，请认准官方客服后缀标识，诱导第三方平台交易均为诈骗。</div>
-        <div className="chat-message-list" ref={chatMessagesRef} aria-live="polite">
-          {conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id}>
+        <div className="chat-message-list" ref={chatMessagesRef} aria-live="polite"><div className="chat-bottom-spacer" aria-hidden="true" />
+          {conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id} data-chat-message-id={message.id}>
             {shouldShowChatTimestamp(message, conversation.messages[index - 1]) && <time className="social-message__time social-message__time--grouped">{formatChatMessageTime(message.time)}</time>}
             <ChatMessage selfId={conversation.self?.id} identityMode={conversation.kind === 'direct' ? 'direct' : 'group'} showInlineTime={false} onReviewChange={(rating, submitted) => logic.updateSupportReview(message.id, rating, submitted)} message={message} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => message.senderId !== currentSocialUser.id && showFriendProfile(message.senderId)} onOpenVoiceRoom={openVoiceRoomFromMessage} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
           </div>)}
         </div>
+        {conversation.kind === 'group' && <MentionJump key={conversation.id} messages={conversation.messages} selfId={conversation.self?.id ?? currentSocialUser.id} selfName={conversation.self?.name ?? currentSocialUser.name} listRef={chatMessagesRef} />}
         <div className="chat-composer">
           {conversation.supportAction && <div className="chat-support-actions"><button type="button" className={`client-button client-button--secondary client-button--small${conversation.supportAction === 'order' ? ' chat-support-actions__order' : ''}`} onClick={() => { if (conversation.supportAction === 'order') { setSelectedSendOrderId(''); setOrderDialogConversationId(conversation.id) } else logic.sendSupportCard() }}>{conversation.supportAction === 'order' ? <ReceiptText size={15} /> : <Star size={15} />}{conversation.supportAction === 'order' ? '发送订单' : '评价'}</button></div>}
           {replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}
-          {quickRepliesOpen && <QuickReplyMenu className="chat-quick-replies" onSelect={sendQuickReply} />}
           {voiceRecordingOpen && <VoiceRecordingPanel onCancel={() => setVoiceRecordingOpen(false)} onSendVoice={(duration) => { logic.sendChatMessage('voice', '语音消息', duration, replyTarget ? replySnapshot(replyTarget) : undefined); setReplyTarget(null); setVoiceRecordingOpen(false) }} onTranscribe={() => { setDraft((value) => `${value}${value ? '\n' : ''}这是一段语音转文字示例。`); setVoiceRecordingOpen(false) }} />}
           {emojiOpen && <div className="emoji-picker emoji-picker--library" role="group" aria-label="选择表情">{emojiAssets.map((emoji) => <button type="button" key={emoji.id} onClick={() => { logic.sendChatMessage('emoji', emoji.id); setEmojiOpen(false) }} aria-label={`发送${emojiLabel(emoji.id)}`} title={emojiLabel(emoji.id)}><img src={emoji.url} alt="" /></button>)}</div>}
           {conversation.kind === 'group' ? <MentionComposer value={draft} onChange={setDraft} onKeyDown={handleEnter} members={groupMemberCandidates} placeholder={`发送消息给 ${conversation.title}…`} label="消息内容" /> : <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleEnter} placeholder={`发送消息给 ${conversation.title}…`} aria-label="消息内容" />}
@@ -445,9 +464,9 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
             <div className="chat-composer__tools">
               <button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => setEmojiOpen((value) => !value)}><span className="chat-tool-icon--grayscale"><Smile size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button>
               <button type="button" className="windows-icon-button" aria-label="发送示例图片" onClick={() => logic.sendChatMessage('image', '战绩截图 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button>
-              <button type="button" className="windows-icon-button" aria-label="录制语音" title="录制语音" aria-expanded={voiceRecordingOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen(false); setVoiceRecordingOpen(true) }}><span className="chat-tool-icon--grayscale"><Mic size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatVoiceIcon} alt="" /></button>
+              <button type="button" className="windows-icon-button" aria-label="录制语音" title="录制语音" aria-expanded={voiceRecordingOpen} onClick={() => { setEmojiOpen(false); setVoiceRecordingOpen(true) }}><span className="chat-tool-icon--grayscale"><Mic size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatVoiceIcon} alt="" /></button>
           {conversation?.kind !== 'group' && <button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => conversationGiftRecipient && onOpenGift([], conversationGiftRecipient, event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={17} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button>}
-              <button type="button" className="windows-icon-button" aria-label="快捷回复" title="快捷回复" aria-expanded={quickRepliesOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen((open) => !open) }}><span className="chat-tool-icon--grayscale"><MessageSquareText size={17} /></span><img className="chat-tool-icon--high-fidelity" src={chatQuickReplyIcon} alt="" /></button>
+
             </div>
             <button type="button" className="client-button client-button--primary chat-send-button" onClick={sendText} disabled={!draft.trim()}><Send size={15} />发送</button>
           </div>
@@ -691,6 +710,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const [inviteTargetChannel, setInviteTargetChannel] = useState<{ roomName: string; channelName: string } | null>(null)
   const [invitees, setInvitees] = useState<string[]>([])
   const [inviteSearch, setInviteSearch] = useState('')
+  const [inviteCopyStatus, setInviteCopyStatus] = useState('')
   const { requestRemoval, dialog: removalDialog } = useRemovalConfirmation()
   const [moreFeaturesOpen, setMoreFeaturesOpen] = useState(false)
   const [roomBlacklistOpen, setRoomBlacklistOpen] = useState(false)
@@ -705,6 +725,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const [voiceProfileId, setVoiceProfileId] = useState<string | null>(null)
   const [membersDrawerOpen, setMembersDrawerOpen] = useState(false)
   const [roomChatCollapsed, setRoomChatCollapsed] = useState(false)
+  const [pricingOpen, setPricingOpen] = useState(false)
   const [memberSearch, setMemberSearch] = useState('')
   const [roomSearch, setRoomSearch] = useState('')
   const [voiceModes, setVoiceModes] = useState<Record<string, VoiceMode>>({})
@@ -758,7 +779,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     return () => { window.removeEventListener('keydown', closeOnEscape); entryButton?.focus({ preventScroll: true }) }
   }, [recordingPromptOpen])
   const [micInputVolume, setMicInputVolume] = useState(70)
-  const [micMode, setMicMode] = useState('语音感应')
+  const [micMode, setMicMode] = useState('自由聊天')
   const [outputVolume, setOutputVolume] = useState(78)
   const [volumePopover, setVolumePopover] = useState<'speaker' | null>(null)
   const [supportDialogOpen, setSupportDialogOpen] = useState(false)
@@ -772,8 +793,8 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const timerFirstMemberId = timerMode === '麦序模式' ? timerQueue[0]?.id : undefined
   const timerDuration = timerChannel?.micQueueDurationSeconds
   useEffect(() => {
-    if (!timerChannel?.id || !timerFirstMemberId) return
-    const duration = Math.max(1, timerDuration || 60)
+    if (!timerChannel?.id || !timerFirstMemberId || timerDuration === null || timerDuration === undefined) return
+    const duration = Math.max(1, timerDuration)
     const deadline = Date.now() + duration * 1000
     const intervalId = window.setInterval(() => {
       const secondsRemaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
@@ -1051,6 +1072,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     setInviteTargetChannel({ roomName, channelName })
     setInvitees([])
     setInviteSearch('')
+    setInviteCopyStatus('')
     setInviteDialog(true)
   }
   const closeInviteDialog = () => {
@@ -1074,7 +1096,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     setChannelName(targetChannel?.name ?? '')
     setChannelCapacity(targetChannel?.capacity == null ? '' : String(targetChannel.capacity))
     setChannelMessageFrequency(targetChannel ? String(targetChannel.messageFrequencySeconds || '') : '')
-    setChannelMicQueueDuration(targetChannel ? String(targetChannel.micQueueDurationSeconds) : '')
+    setChannelMicQueueDuration(targetChannel ? String(targetChannel.micQueueDurationSeconds ?? '') : '')
     setChannelMicApproval(targetChannel?.micApprovalRequired ?? false)
     setChannelPrivacy(targetChannel?.privacy ?? '公开')
     setChannelPassword(targetChannel?.password ?? '')
@@ -1084,9 +1106,9 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const saveChannel = () => {
     if (!channelName.trim() || !channelDialog) return
     const messageFrequencySeconds = channelMessageFrequency.trim() === '' ? 0 : Number(channelMessageFrequency)
-    const micQueueDurationSeconds = channelMicQueueDuration.trim() === '' ? 60 : Number(channelMicQueueDuration)
+    const micQueueDurationSeconds = channelMicQueueDuration.trim() === '' ? null : Number(channelMicQueueDuration)
     const capacity = channelCapacity.trim() === '' ? null : Number(channelCapacity)
-    if (!Number.isSafeInteger(messageFrequencySeconds) || messageFrequencySeconds < 0 || !Number.isSafeInteger(micQueueDurationSeconds) || micQueueDurationSeconds < 1 || (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 1))) return
+    if (!Number.isSafeInteger(messageFrequencySeconds) || messageFrequencySeconds < 0 || (micQueueDurationSeconds !== null && (!Number.isSafeInteger(micQueueDurationSeconds) || micQueueDurationSeconds < 1)) || (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 1))) return
     if (!channelName.trim() || (channelDialog.mode === 'create' && !channelImageDataUrl) || (channelPrivacy === '私密' && !/^\d{4}$/.test(channelPassword))) return
     const editingChannel = channelDialog.mode === 'edit'
       ? logic.voiceRooms.find((item) => item.id === channelDialog.roomId)?.channels.find((item) => item.id === channelDialog.id)
@@ -1102,13 +1124,21 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     else if (channelDialog.id) logic.updateSubchannel(channelDialog.roomId, channelDialog.id, details)
     setChannelDialog(null)
   }
-  const saveInvites = () => {
-    if (!invitees.length) return
-    const count = logic.inviteFriendsToRoom(invitees)
-    setFeedback(`已向 ${count} 位好友发送加入「${inviteTargetChannel?.roomName || (room?.isUngrouped ? '' : room?.name)}${inviteTargetChannel?.roomName || (!room?.isUngrouped && room?.name) ? ' · ' : ''}${inviteTargetChannel?.channelName ?? channel?.name}」的邀请（仅演示）。`)
-    closeInviteDialog()
+  const inviteFriend = (id: string) => {
+    logic.inviteFriendsToRoom([id])
+    setInvitees((items) => items.includes(id) ? items : [...items, id])
   }
-  const toggleInvitee = (id: string) => setInvitees((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id])
+  const inviteRoom = logic.voiceRooms.find((item) => item.name === inviteTargetChannel?.roomName || (item.isUngrouped && !inviteTargetChannel?.roomName))
+  const inviteChannel = inviteRoom?.channels.find((item) => item.name === inviteTargetChannel?.channelName)
+  const inviteLink = new URL(window.location.href)
+  const inviteParams = new URLSearchParams(inviteLink.hash.slice(1))
+  inviteParams.set('page', 'voice-room')
+  if (inviteRoom && inviteChannel) { inviteParams.set('room', inviteRoom.id); inviteParams.set('channel', inviteChannel.id) }
+  inviteLink.hash = inviteParams.toString()
+  const copyInviteLink = async () => {
+    try { await navigator.clipboard.writeText(inviteLink.toString()); setInviteCopyStatus('已复制') }
+    catch { setInviteCopyStatus('复制失败，请重试') }
+  }
   const filteredInviteFriends = socialFriends.filter((friend) => matchesMemberSearch(friend, inviteSearch))
   const onDropMember = (targetChannelId: string) => {
     if (!logic.draggedMemberId) return
@@ -1287,7 +1317,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         </div>
         <div className="voice-room-list">{searchableVoiceRooms.map((item) => <section className={`voice-room-group${item.isUngrouped ? ' is-ungrouped-rooms' : ''}${selectedVoiceChannel.roomId === item.id ? ' is-active' : ''}${draggedVoiceChannel && item.id !== draggedVoiceChannel.roomId && item.currentRole !== 'member' ? ' is-channel-drop-target' : ''}${draggedVoiceGroupId && draggedVoiceGroupId !== item.id && !item.isUngrouped && item.currentRole !== 'member' ? ' is-group-drop-target' : ''}${draggedVoiceGroupId === item.id ? ' is-group-dragging' : ''}`} key={item.id} onDragOver={(event) => { if (item.isUngrouped && event.dataTransfer.types.includes('application/x-voice-room-channel') && draggedVoiceChannel?.roomId !== item.id) event.preventDefault() }} onDrop={(event) => { if (item.isUngrouped && event.dataTransfer.types.includes('application/x-voice-room-channel')) { event.preventDefault(); moveDraggedVoiceChannel(item.id) } }}>
           {!item.isUngrouped && <div className="voice-room-heading-row" onContextMenu={(event) => openRoomContextMenu(event, item.id)} onDragOver={(event) => { if (event.dataTransfer.types.includes('application/x-voice-room-group') && draggedVoiceGroupId !== item.id && item.currentRole !== 'member') event.preventDefault(); else if (event.dataTransfer.types.includes('application/x-voice-room-channel') && item.currentRole !== 'member' && draggedVoiceChannel?.roomId !== item.id) event.preventDefault() }} onDrop={(event) => { if (event.dataTransfer.types.includes('application/x-voice-room-group')) { event.preventDefault(); event.stopPropagation(); const bounds = event.currentTarget.getBoundingClientRect(); moveDraggedVoiceGroup(item.id, event.clientY >= bounds.top + bounds.height / 2); return } if (event.dataTransfer.types.includes('application/x-voice-room-channel')) { event.preventDefault(); event.stopPropagation(); moveDraggedVoiceChannel(item.id) } }}>
-            <button type="button" className="voice-room-heading" draggable={!userPerspective && !item.isUngrouped && item.currentRole !== 'member'} onDragStart={(event) => { if (userPerspective || item.isUngrouped || item.currentRole === 'member') { event.preventDefault(); return } event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('application/x-voice-room-group', item.id); setDraggedVoiceGroupId(item.id) }} onDragEnd={() => setDraggedVoiceGroupId(null)} aria-expanded={!collapsedRoomIds.includes(item.id)} onClick={() => setCollapsedRoomIds((ids) => ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id])}><ChevronRight size={14} className={`voice-room-chevron${collapsedRoomIds.includes(item.id) ? '' : ' is-expanded'}`} /><span>{item.isUngrouped ? <Volume2 size={15} /> : <Users size={15} />}</span><strong>{item.name}</strong></button>
+            <button type="button" className="voice-room-heading" draggable={!userPerspective && !item.isUngrouped && item.currentRole !== 'member'} onDragStart={(event) => { if (userPerspective || item.isUngrouped || item.currentRole === 'member') { event.preventDefault(); return } event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('application/x-voice-room-group', item.id); setDraggedVoiceGroupId(item.id) }} onDragEnd={() => setDraggedVoiceGroupId(null)} aria-expanded={!collapsedRoomIds.includes(item.id)} onClick={() => setCollapsedRoomIds((ids) => ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id])}><ChevronRight size={14} className={`voice-room-chevron${collapsedRoomIds.includes(item.id) ? '' : ' is-expanded'}`} /><strong>{item.name}</strong></button>
             {!userPerspective && !item.isUngrouped && <button type="button" className="voice-create-child-channel" aria-label={`在${item.name}创建房间`} title="新增房间" onClick={() => openChannelDialog('create', undefined, item.id)}><Plus size={13} /></button>}
             {!userPerspective && !item.isUngrouped && <button type="button" className="windows-icon-button voice-tree-manage" aria-label={`编辑${item.name}分组`} title="编辑分组" onClick={() => openEditRoom(item)}><Pencil size={13} /></button>}
           </div>}
@@ -1308,9 +1338,9 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
           {searchableVoiceRooms.length === 0 && <div className="social-empty-inline">{roomQuery ? '没有匹配的房间' : '暂无可发现的语音房'}</div>}
         </div>
         <section className="voice-device-panel" aria-label="语音设备控制">
-          <div className="voice-device-panel__heading"><span><i className={`voice-status-dot${logic.isInVoice ? ' is-connected' : ''}`} />{channel?.name ?? '未选择房间'}</span><button type="button" className="voice-leave-button" onClick={() => setLeaveDialogOpen(true)} disabled={!logic.isInVoice} aria-label="退出房间" data-tooltip="退出房间"><PhoneOff size={15} /></button></div>
+          <div className="voice-device-panel__heading"><span><i className={`voice-status-dot${logic.isInVoice ? ' is-connected' : ''}`} />{channel?.name ?? '未选择房间'}</span><button type="button" className="voice-leave-button" onClick={() => setLeaveDialogOpen(true)} disabled={!logic.isInVoice} aria-label="退出房间" data-tooltip="退出房间"><Power size={22} strokeWidth={2.7} /></button></div>
           <div className="voice-quick-actions" ref={voiceAudioControlsRef}>
-            <div className="voice-mic-mode"><SlidersHorizontal size={14} /><select value={micMode} onChange={(event) => setMicMode(event.target.value)} aria-label="语音感应选项"><option>语音感应</option><option value="按键发言">按键发言（{pushToTalkShortcut}）</option></select><details className="voice-mic-mode__glass" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}><summary aria-label="语音感应选项">{micMode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : micMode}<ChevronDown size={14} /></summary><div className="voice-mic-mode__options">{['语音感应', '按键发言'].map((mode) => <button type="button" key={mode} className={micMode === mode ? 'is-selected' : ''} onClick={(event) => { setMicMode(mode); event.currentTarget.closest('details')?.removeAttribute('open') }}>{mode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : mode}{micMode === mode && <Check size={14} />}</button>)}</div></details></div>
+            <div className="voice-mic-mode"><button type="button" className="voice-settings-button" aria-label="系统设置" title="系统设置" onClick={navigateToSystemSettings}><SlidersHorizontal size={14} /></button><select value={micMode} onChange={(event) => setMicMode(event.target.value)} aria-label="语音模式"><option>自由聊天</option><option value="按键发言">按键发言（{pushToTalkShortcut}）</option></select><details className="voice-mic-mode__glass" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}><summary aria-label="语音模式">{micMode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : micMode}<ChevronDown size={14} /></summary><div className="voice-mic-mode__options">{['自由聊天', '按键发言'].map((mode) => <button type="button" key={mode} className={micMode === mode ? 'is-selected' : ''} onClick={(event) => { setMicMode(mode); event.currentTarget.closest('details')?.removeAttribute('open') }}>{mode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : mode}{micMode === mode && <Check size={14} />}</button>)}</div></details></div>
             {!userPerspective && <button type="button" className={`voice-quick-action voice-quick-action--icon${recording ? ' is-active' : ''}`} ref={recordingEntryButton} onClick={requestRoomRecording} disabled={!logic.isInVoice} aria-label={recording ? '停止录音' : '录音'} data-tooltip={recording ? '停止录音' : '录音'}><Circle size={15} />{recording && <i />}</button>}
             <div className="voice-device-control">
               <button type="button" className={`voice-quick-action voice-quick-action--icon${logic.isInVoice && logic.isSelfMuted ? ' is-active' : ''}`} onClick={logic.toggleSelfMute} disabled={!logic.isInVoice} aria-label={logic.isSelfMuted ? '解除静麦' : '静麦'}>{logic.isSelfMuted ? <MicOff size={15} /> : <Mic size={15} />}</button>
@@ -1329,16 +1359,17 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         <header className="voice-stage__header">
           <div className="voice-stage__room-identity"><AvatarMark initials={channel?.name.slice(0, 1) ?? '房'} imageUrl={channel?.imageDataUrl} size="md" /><div className="voice-stage__room-copy"><strong className="voice-stage__room-name">{channel?.name ?? '语音房'}</strong><div className="voice-stage__room-meta"><span>ID：{channel?.id ?? '—'}</span><span>{members.length}/{channel?.capacity ?? '不限'} 人</span></div></div></div>
           <div className="voice-stage__header-actions">
-            <button type="button" className="voice-support-call" aria-label={customerServicePerspective ? `呼叫通知，${callNotificationCount} 条待处理` : undefined} onClick={customerServicePerspective ? onOpenCallNotifications : () => setSupportDialogOpen(true)}><Headphones size={14} />{customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'}{customerServicePerspective && callNotificationCount > 0 && <span className="voice-support-call__count" aria-hidden="true">{callNotificationCount > 99 ? '99+' : callNotificationCount}</span>}</button>
+            {roomClub && <GlassButton className="client-display-action voice-pricing-entry" variant="secondary" aria-label="价目表" title="价目表" onClick={() => setPricingOpen(true)}><List size={15} /><span>价目表</span></GlassButton>}
+            <button type="button" className="voice-support-call" aria-label={customerServicePerspective ? `呼叫通知，${callNotificationCount} 条待处理` : supportQueued ? `排队中，第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'} title={customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'} onClick={customerServicePerspective ? onOpenCallNotifications : () => setSupportDialogOpen(true)}><Headphones size={14} /><span className="voice-support-call__label">{customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'}</span>{customerServicePerspective && callNotificationCount > 0 && <span className="voice-support-call__count" aria-hidden="true">{callNotificationCount > 99 ? '99+' : callNotificationCount}</span>}</button>
             <div className="voice-mode-control" ref={voiceModeMenuRef}>
-            {userPerspective ? <span className="voice-mode-trigger voice-mode-trigger--readonly">{voiceMode}</span> : <button type="button" className="voice-mode-trigger" aria-haspopup="menu" aria-expanded={voiceModeOpen} onClick={() => setVoiceModeOpen((open) => !open)}><span>{voiceMode}</span><ChevronDown size={14} /></button>}
+            {userPerspective ? <span className="voice-mode-trigger voice-mode-trigger--readonly"><span className="voice-mode-full">{voiceMode}</span><span className="voice-mode-short">{voiceMode.replace('模式', '')}</span></span> : <button type="button" className="voice-mode-trigger" aria-haspopup="menu" aria-expanded={voiceModeOpen} onClick={() => setVoiceModeOpen((open) => !open)}><span className="voice-mode-full">{voiceMode}</span><span className="voice-mode-short">{voiceMode.replace('模式', '')}</span><ChevronDown size={14} /></button>}
             {voiceModeOpen && <div className="voice-mode-menu" role="menu" aria-label="选择房间模式">{(['自由模式', '麦序模式'] as const).map((mode) => <button type="button" role="menuitemradio" aria-checked={voiceMode === mode} className={voiceMode === mode ? 'is-selected' : ''} key={mode} onClick={() => { if (channel) { setVoiceModes((current) => ({ ...current, [channel.id]: mode })) } setVoiceModeOpen(false) }}>{mode}{voiceMode === mode && <Check size={14} />}</button>)}</div>}
             </div>
             <div className="voice-more-control" ref={moreFeaturesRef}>
               <button type="button" className="voice-more-trigger" aria-label="更多功能" data-tooltip="更多功能" aria-haspopup="menu" aria-expanded={moreFeaturesOpen} onClick={() => { setMoreFeaturesOpen((open) => !open); setVoiceModeOpen(false) }}><MoreHorizontal size={16} /></button>
               {moreFeaturesOpen && <div className="voice-more-menu" role="menu" aria-label="房间更多功能">
                 <button type="button" role="menuitem" onClick={() => { if (room && channel) { const id = `${room.id}:${channel.id}`; if (logic.followedChannelIds.includes(id)) requestRemoval('取消收藏', channel.name, () => logic.toggleChannelFollow(id)); else logic.toggleChannelFollow(id) }; setMoreFeaturesOpen(false) }}><Heart className={room && channel && logic.followedChannelIds.includes(`${room.id}:${channel.id}`) ? "follow-heart is-selected" : "follow-heart"} size={15} fill={room && channel && logic.followedChannelIds.includes(`${room.id}:${channel.id}`) ? 'currentColor' : 'none'} />{room && channel && logic.followedChannelIds.includes(`${room.id}:${channel.id}`) ? '取消收藏' : '收藏房间'}</button>
-                <button type="button" role="menuitem" onClick={() => { openInviteForChannel(room?.isUngrouped ? '' : room?.name ?? '', channel?.name ?? ''); setMoreFeaturesOpen(false) }}><UserPlus size={15} />邀请好友进房</button>
+                <button type="button" role="menuitem" onClick={() => { openInviteForChannel(room?.isUngrouped ? '' : room?.name ?? '', channel?.name ?? ''); setMoreFeaturesOpen(false) }}><UserPlus size={15} />邀请进房</button>
                 {!userPerspective && <button type="button" role="menuitem" onClick={() => { setMoreFeaturesOpen(false); setRoomBlacklistOpen(true) }}><Flag size={15} />房间黑名单 <span>{channel ? blockedRoomMembers[channel.id]?.length ?? 0 : 0}</span></button>}
               </div>}
             </div>
@@ -1352,8 +1383,8 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
               <button type="button" className="voice-seat__avatar" aria-label={`查看${member.name}陪玩详情`} onClick={() => openMemberProfile(member.id)}><AvatarMark initials={member.initials} size="lg" />{member.muted ? <span className="voice-seat__mic"><MicOff size={14} /></span> : member.micOn ? <span className="voice-seat__mic"><Mic size={14} /></span> : <span className="voice-seat__mic"><VolumeX size={14} /></span>}</button>
               <strong><UserNameWithLevel name={`${member.name}${member.id === currentSocialUser.id ? '（我）' : ''}`} identityId={member.id} /></strong>
               {member.role !== 'member' && !(userPerspective && member.id === currentSocialUser.id) && <span className="voice-role-label">{roleLabel(member.role)}</span>}
-              {voiceMode === '麦序模式' && index === 0 && micQueueCountdown?.memberId === member.id && <span className="voice-seat__countdown" role="timer" aria-label={`麦序剩余${micQueueCountdown.seconds}秒`}>{micQueueCountdown.seconds}秒</span>}
-              {canManage && member.id !== currentSocialUser.id && <div className="voice-seat__management"><button type="button" onClick={() => { logic.setVoiceMemberMic(member.id, false); setFeedback(`已将「${member.name}」提下麦。`) }}>提下麦</button><button type="button" onClick={() => setMemberAction({ type: 'mute', member })}>{member.muted ? '解除静麦' : '静麦'}</button><button type="button" onClick={() => setMemberAction({ type: 'remove', member })}>移出</button><button type="button" onClick={() => setMemberAction({ type: 'block', member })}>拉黑</button></div>}
+              {voiceMode === '麦序模式' && timerDuration != null && index === 0 && micQueueCountdown?.memberId === member.id && <span className="voice-seat__countdown" role="timer" aria-label={`麦序剩余${micQueueCountdown.seconds}秒`}>{micQueueCountdown.seconds}秒</span>}
+              {canManage && member.id !== currentSocialUser.id && <div className="voice-seat__management"><button type="button" onClick={() => { logic.setVoiceMemberMic(member.id, false); setFeedback(`已请「${member.name}」下麦。`) }}>请下麦</button><button type="button" onClick={() => setMemberAction({ type: 'mute', member })}>{member.muted ? '解除静麦' : '静麦'}</button><button type="button" onClick={() => setMemberAction({ type: 'remove', member })}>移出</button><button type="button" onClick={() => setMemberAction({ type: 'block', member })}>拉黑</button></div>}
             </> : <><span className="voice-seat__empty"><Mic size={18} /></span><span>空麦位 {index + 1}</span></>}
           </div>
         })}</div>
@@ -1379,8 +1410,9 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
       </ConfirmationDialog>}
       {leaveDialogOpen && <ConfirmationDialog overlayId="voice-leave-options" title="退出语音房" message="退出房间后将断开语音连接，确定退出吗？" confirmLabel="退出房间" onCancel={() => setLeaveDialogOpen(false)} onConfirm={() => { logic.leaveVoice(); setLeaveDialogOpen(false); onExitVoice() }} />}
       {pendingServer && <ConfirmationDialog overlayId="voice-server-switch-confirm" title="切换服务器" message={<>切换至<strong>{pendingServer === 'personal' ? '个人服务器' : clubs[0].name}</strong>将退出当前语音房并断开语音连接，是否继续？</>} confirmLabel="确认切换" onCancel={() => setPendingServer(null)} onConfirm={() => { onSwitchServer(pendingServer); setPendingServer(null); setRoomSearch('') }} />}
+      {pricingOpen && roomClub && <ClubInfoDialog club={roomClub} initialTab="pricing" onClose={() => setPricingOpen(false)} />}
 
-      <RoomChatPanel collapsed={roomChatCollapsed} userPerspective={userPerspective} onToggleCollapsed={() => setRoomChatCollapsed((value) => !value)} messages={logic.roomMessages} onRecallMessage={logic.recallRoomMessage} onSend={(kind, text, duration, replyTo) => logic.sendRoomMessage(kind, text, duration, replyTo)} onOpenProfile={openMemberProfile} onAvatarContextMenu={openMemberContextMenu} onOpenGift={(anchor) => onOpenGift(activeStageMembers.filter((member) => member.id !== currentSocialUser.id).map((member) => ({ id: member.id, name: member.name, initials: member.initials, profileId: socialFriends.find((friend) => friend.id === member.id)?.profileId })), undefined, anchor)} members={channel?.members ?? []} />
+      <RoomChatPanel key={logic.activeVoiceRoomId} collapsed={roomChatCollapsed} userPerspective={userPerspective} onToggleCollapsed={() => setRoomChatCollapsed((value) => !value)} messages={logic.roomMessages} onRecallMessage={logic.recallRoomMessage} onSend={(kind, text, duration, replyTo) => logic.sendRoomMessage(kind, text, duration, replyTo)} onOpenProfile={openMemberProfile} onAvatarContextMenu={openMemberContextMenu} onOpenGift={(anchor) => onOpenGift(activeStageMembers.filter((member) => member.id !== currentSocialUser.id).map((member) => ({ id: member.id, name: member.name, initials: member.initials, profileId: socialFriends.find((friend) => friend.id === member.id)?.profileId })), undefined, anchor)} members={channel?.members ?? []} />
       {selectedProfile && <aside className="social-profile-panel voice-profile-panel theme-side-surface" aria-label={`${selectedProfile.name}陪玩详情`}>
         {!selectedProfileCard && <header><h2><UserNameWithLevel name={selectedProfile.name} identityId={selectedProfile.id} /></h2><button type="button" className="windows-icon-button" aria-label="关闭陪玩详情" onClick={() => setVoiceProfileId(null)}><X size={17} /></button></header>}
         {linkedCompanion && selectedProfileCard ? <CompanionDetailPage
@@ -1411,7 +1443,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         <button type="button" role="menuitem" onClick={collapseAllVoiceChannels}>收起所有房间</button>
         <button type="button" role="menuitem" onClick={locateMyVoicePosition}>定位我的位置</button>
       </> : <>
-        <button type="button" role="menuitem" onClick={() => { openInviteForChannel(contextRoom.isUngrouped ? '' : contextRoom.name, contextChannel.name); setChannelContextMenu(null) }}><UserPlus size={15} />邀请好友进房</button>
+        <button type="button" role="menuitem" onClick={() => { openInviteForChannel(contextRoom.isUngrouped ? '' : contextRoom.name, contextChannel.name); setChannelContextMenu(null) }}>邀请进房</button>
         {contextRoom.currentRole !== 'member' && <>
           <button type="button" role="menuitem" disabled={!contextChannel.members.length || !contextRoom.channels.some((item) => item.id !== contextChannel.id)} onClick={openBatchMoveDialog}>批量移动用户至</button>
         </>}
@@ -1462,7 +1494,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
 
     {memberContextMenu && <div ref={memberMenuRef} className="voice-channel-context-menu voice-member-context-menu" role="menu" aria-label={`${memberContextMenu.member.name}成员操作`} style={{ left: memberContextMenu.x, top: memberContextMenu.y }} onContextMenu={(event) => event.preventDefault()}>
       <div className="voice-member-context-menu__title"><AvatarMark initials={memberContextMenu.member.initials} size="sm" /><strong><UserNameWithLevel name={memberContextMenu.member.name} identityId={memberContextMenu.member.id} /></strong></div>
-      <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { const onMic = memberContextMenu.member.micOn; logic.setVoiceMemberMic(memberContextMenu.member.id, !onMic, memberContextMenu.roomId, memberContextMenu.channelId); if (!onMic) setPendingMicRequests(current => current.filter(request => request.channelId !== memberContextMenu.channelId || request.member.id !== memberContextMenu.member.id)); setFeedback(`已将「${memberContextMenu.member.name}」${onMic ? '提下麦' : '抱上麦'}。`); setMemberContextMenu(null) }}>{memberContextMenu.member.micOn ? <MicOff size={15} /> : <Mic size={15} />}{memberContextMenu.member.micOn ? '提下麦' : '抱上麦'}</button>
+      <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { const onMic = memberContextMenu.member.micOn; logic.setVoiceMemberMic(memberContextMenu.member.id, !onMic, memberContextMenu.roomId, memberContextMenu.channelId); if (!onMic) setPendingMicRequests(current => current.filter(request => request.channelId !== memberContextMenu.channelId || request.member.id !== memberContextMenu.member.id)); setFeedback(onMic ? `已请「${memberContextMenu.member.name}」下麦。` : `已将「${memberContextMenu.member.name}」抱上麦。`); setMemberContextMenu(null) }}>{memberContextMenu.member.micOn ? <CircleArrowDown size={15} /> : <CircleArrowUp size={15} />}{memberContextMenu.member.micOn ? '请下麦' : '抱上麦'}</button>
       <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { setMemberAction({ type: 'mute', member: memberContextMenu.member }); setMemberContextMenu(null) }}><MicOff size={15} />{memberContextMenu.member.muted ? '解除静麦' : '静麦'}</button>
       <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { setMemberAction({ type: 'remove', member: memberContextMenu.member }); setMemberContextMenu(null) }}><X size={15} />移出房间</button>
       <button type="button" role="menuitem" disabled={!canManage || memberContextMenu.member.id === currentSocialUser.id} onClick={() => { setMemberAction({ type: 'block', member: memberContextMenu.member }); setMemberContextMenu(null) }}><Flag size={15} />拉黑</button>
@@ -1477,7 +1509,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         <div className="social-form-field"><span>房间图片<span className="social-required-mark" aria-hidden="true">*</span></span><label className="voice-room-image-upload" aria-required={channelDialog.mode === 'create' ? 'true' : undefined}>{channelImageDataUrl ? <img src={channelImageDataUrl} alt="房间图片预览" /> : <ImagePlus size={20} />}<span>{channelImageDataUrl ? '更换图片' : '上传图片'}</span><input type="file" accept="image/*" aria-label="上传房间图片（必填）" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setChannelImageDataUrl(reader.result) }; reader.readAsDataURL(file); input.value = '' }} /></label></div>
         <label className="social-form-field">人数上限<input type="number" min={1} max={channelCapacityLimit} value={channelCapacity} onChange={(event) => setChannelCapacity(event.target.value)} placeholder="控制进入房间的人数上限，置空表示不限制。" aria-label="人数上限，置空表示不限制" /></label>
         <label className="social-form-field voice-frequency-field">发言频控（秒）<input type="number" min={1} step={1} value={channelMessageFrequency} onChange={(event) => setChannelMessageFrequency(event.target.value)} placeholder="控制房间内连续发言的频率，置空表示不限制。" aria-label="发言频控秒数，置空表示不限制" /></label>
-        <label className="social-form-field">麦序时长（秒）<input type="number" min={1} step={1} value={channelMicQueueDuration} onChange={(event) => setChannelMicQueueDuration(event.target.value)} placeholder="控制房间内麦序模式的发言时长，置空表示默认值60秒。" aria-label="麦序时长秒数，置空表示默认值60秒" /></label>
+        <label className="social-form-field">麦序时长（秒）<input type="number" min={1} step={1} value={channelMicQueueDuration} onChange={(event) => setChannelMicQueueDuration(event.target.value)} placeholder="控制房间内麦序模式的发言时长，置空表示不限制。" aria-label="麦序时长秒数，置空表示不限制" /></label>
         <div className="voice-mic-approval"><span><strong>上麦申请</strong><small>设置房间内成员上麦是否需要房主/管理员同意。</small></span><button type="button" role="switch" aria-label="上麦申请" aria-checked={channelMicApproval} className={`group-settings-toggle${channelMicApproval ? ' is-on' : ''}`} onClick={() => setChannelMicApproval(current => !current)}><span /></button></div>
         <fieldset className="voice-privacy-choice"><legend>房间权限</legend><div className="voice-privacy-choice__options"><label><input type="radio" name="channelPrivacy" checked={channelPrivacy === '公开'} onChange={() => { setChannelPrivacy('公开'); setChannelPassword('') }} /><Globe2 size={17} /><span><strong>公开房间</strong></span></label><label><input type="radio" name="channelPrivacy" checked={channelPrivacy === '私密'} onChange={() => setChannelPrivacy('私密')} /><LockKeyhole size={17} /><span><strong>私密房间</strong><small>需设置4位数字密码</small></span></label></div></fieldset>
         {channelPrivacy === '私密' && <label className="social-form-field"><span>房间密码<span className="social-required-mark" aria-hidden="true">*</span></span><input type="text" inputMode="numeric" value={channelPassword} onChange={(event) => setChannelPassword(event.target.value.replace(/\D/g, '').slice(0, 4))} maxLength={4} pattern="[0-9]{4}" placeholder="请设置房间密码，4位数字" autoComplete="new-password" required aria-invalid={Boolean(channelPassword) && !/^\d{4}$/.test(channelPassword)} /></label>}
@@ -1508,24 +1540,23 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
 
     {deleteChannelId && <ConfirmationDialog overlayId="delete-channel-dialog" title={`删除「${deletingChannel?.name ?? '房间'}」`} message="房间成员将返回其他房间。" confirmLabel="删除房间" confirmDisabled={!canDeleteChannel} onCancel={() => setDeleteChannelId(null)} onConfirm={() => { logic.deleteSubchannel(deleteChannelId); setDeleteChannelId(null) }}>{!canDeleteChannel && <p className="social-dialog-copy">其他房间剩余人数不足，无法删除。请先调整人数上限或移出成员。</p>}</ConfirmationDialog>}
 
-    {memberAction?.type === 'block' && <ConfirmationDialog overlayId="voice-member-block-dialog" title="拉黑用户" message={`确定拉黑「${memberAction.member.name}」吗？拉黑后会同步将TA移出房间。`} confirmLabel="确认拉黑" onCancel={() => setMemberAction(null)} onConfirm={confirmMemberAction} />}
-    {memberAction && memberAction.type !== 'block' && <ConfirmationDialog overlayId="voice-member-action-dialog" title={`确认${memberActionLabel}`} message={memberAction.type === 'remove' ? `确定将「${memberAction.member.name}」移出当前语音房吗？` : memberAction.type === 'role' ? memberAction.member.role === 'admin' ? `确定撤销「${memberAction.member.name}」的管理员身份吗？` : `确定将「${memberAction.member.name}」设为管理员吗？` : `确定${memberActionLabel}「${memberAction.member.name}」吗？`} confirmLabel={`确认${memberActionLabel}`} onCancel={() => setMemberAction(null)} onConfirm={confirmMemberAction} />}
+    {memberAction?.type === 'block' && <ConfirmationDialog overlayId="voice-member-block-dialog" title="请选择拉黑范围" message={`确定拉黑「${memberAction.member.name}」吗？拉黑后会同步将TA移出房间。`} confirmLabel="确认拉黑" onCancel={() => setMemberAction(null)} onConfirm={confirmMemberAction}><VoiceActionScope /></ConfirmationDialog>}
+    {memberAction && memberAction.type !== 'block' && <ConfirmationDialog overlayId="voice-member-action-dialog" title={memberAction.type === 'role' ? memberAction.member.role === 'admin' ? '请选择撤销范围' : '请选择设置范围' : `确认${memberActionLabel}`} message={memberAction.type === 'remove' ? `确定将「${memberAction.member.name}」移出当前语音房吗？` : memberAction.type === 'role' ? memberAction.member.role === 'admin' ? `确定撤销「${memberAction.member.name}」的管理员身份吗？` : `确定将「${memberAction.member.name}」设为管理员吗？` : `确定${memberActionLabel}「${memberAction.member.name}」吗？`} confirmLabel={`确认${memberActionLabel}`} onCancel={() => setMemberAction(null)} onConfirm={confirmMemberAction}>{memberAction.type === 'role' && <VoiceActionScope />}</ConfirmationDialog>}
 
     {clubSupportSelectionOpen && roomClub && <ClubSupportSelectionDialog onClose={() => setClubSupportSelectionOpen(false)} onConsult={onOpenClubSupport} />}
     {supportDialogOpen && <DialogPanel overlayId="voice-customer-support-queue" title="呼叫客服" onClose={() => setSupportDialogOpen(false)} width={500} footer={supportQueued ? <><button type="button" className="client-button client-button--secondary" onClick={() => setSupportQueued(false)}>取消呼叫</button><button type="button" className="client-button client-button--primary" onClick={() => setSupportDialogOpen(false)}>完成</button></> : <><button type="button" className="client-button client-button--secondary" onClick={() => setSupportDialogOpen(false)}>暂不呼叫</button><button type="button" className="client-button client-button--primary" onClick={() => setSupportQueued(true)}>确认呼叫</button></>}>
       <div className="support-queue-summary"><Headphones size={18} /><strong>{supportQueued ? `正在排队 · 第 ${initialSupportQueue.length + 1} 位` : `当前 ${initialSupportQueue.length} 人排队`}</strong>{!supportQueued && <span>预计排在第 {initialSupportQueue.length + 1} 位</span>}</div>
       <div className="support-queue-list" aria-label="客服排队列表">{initialSupportQueue.map((person, index) => <div className="support-queue-row" key={person.id}><AvatarMark initials={person.initials} size="sm" /><strong><UserNameWithLevel name={person.name} identityId={person.name} /></strong><span>第 {index + 1} 位</span></div>)}{supportQueued && <div className="support-queue-row is-self"><AvatarMark initials={currentSocialUser.initials} size="sm" /><strong><UserNameWithLevel name={`${currentSocialUser.name}（我）`} identityId={currentSocialUser.profileId} /></strong><span>第 {initialSupportQueue.length + 1} 位</span></div>}</div>
     </DialogPanel>}
-    {inviteDialog && <DialogPanel overlayId="invite-friends-dialog" title="邀请好友进房" description={`邀请好友加入「${inviteTargetChannel?.roomName || (room?.isUngrouped ? '' : room?.name) ? `${inviteTargetChannel?.roomName || (room?.isUngrouped ? '' : room?.name)} · ` : ''}${inviteTargetChannel?.channelName ?? channel?.name ?? ''}」。`} onClose={closeInviteDialog} width={500} className="voice-invite-dialog" footer={<button type="button" className="client-button client-button--primary" onClick={saveInvites} disabled={!invitees.length}>发送邀请（{invitees.length}）</button>}>
+    {inviteDialog && <DialogPanel overlayId="invite-friends-dialog" title="邀请进房" onClose={closeInviteDialog} width={500} className="voice-invite-dialog" footer={<div className="voice-invite-share"><p>分享此链接，好友点击即可加入你的房间</p><div className="voice-invite-share__controls"><input aria-label="分享链接" readOnly value={inviteLink.toString()} /><button type="button" className="client-button client-button--secondary" onClick={copyInviteLink}>复制</button></div><span role="status">{inviteCopyStatus}</span></div>}>
       <label className="social-search social-member-search voice-invite-search"><Search size={15} /><input type="search" aria-label="搜索好友" placeholder="搜索好友昵称或 ID" value={inviteSearch} onChange={(event) => setInviteSearch(event.target.value)} /></label>
-      <div className="social-select-friends voice-invite-friends">{filteredInviteFriends.length ? filteredInviteFriends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={invitees.includes(friend.id)} onChange={() => toggleInvitee(friend.id)} /><AvatarMark initials={friend.initials} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></label>) : <p className="social-dialog-copy voice-invite-empty">没有匹配的好友。</p>}</div>
-
+      <div className="social-select-friends voice-invite-friends">{filteredInviteFriends.length ? filteredInviteFriends.map((friend) => <div className="social-select-friend voice-invite-friend" key={friend.id}><AvatarMark initials={friend.initials} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong></span><button type="button" className="client-button client-button--secondary client-button--small" disabled={invitees.includes(friend.id)} onClick={() => inviteFriend(friend.id)}>{invitees.includes(friend.id) ? '已邀请' : '邀请'}</button></div>) : <p className="social-dialog-copy voice-invite-empty">没有匹配的好友。</p>}</div>
     </DialogPanel>}
 
     {roomBlacklistOpen && <DialogPanel overlayId="voice-room-blacklist" title="房间黑名单" onClose={() => setRoomBlacklistOpen(false)} width={520} footer={<button type="button" className="client-button client-button--secondary" onClick={() => setRoomBlacklistOpen(false)}>关闭</button>}>
       <div className="voice-room-blacklist-list">{(channel ? blockedRoomMembers[channel.id] ?? [] : []).map((friend) => <div className="voice-room-blacklist-row" key={friend.id}><AvatarMark initials={friend.initials} size="sm" /><div><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><small>ID：{friend.profileId}</small></div><button type="button" className="client-button client-button--secondary" onClick={() => setRemoveBlockedMember({ channelId: channel!.id, friend })}>移除</button></div>)}{(!channel || !(blockedRoomMembers[channel.id]?.length)) && <div className="voice-room-blacklist-empty">当前房间暂无黑名单用户</div>}</div>
     </DialogPanel>}
-    {removeBlockedMember && <ConfirmationDialog overlayId="voice-room-blacklist-remove" title="移除黑名单" message={`确定将「${removeBlockedMember.friend.name}」从房间黑名单移除吗？`} confirmLabel="确认移除" onCancel={() => setRemoveBlockedMember(null)} onConfirm={() => { setBlockedRoomMembers((items) => ({ ...items, [removeBlockedMember.channelId]: (items[removeBlockedMember.channelId] ?? []).filter((friend) => friend.id !== removeBlockedMember.friend.id) })); setFeedback(`已将「${removeBlockedMember.friend.name}」移出房间黑名单。`); setRemoveBlockedMember(null) }} />}
+    {removeBlockedMember && <ConfirmationDialog overlayId="voice-room-blacklist-remove" title="请选择取消拉黑范围" message={`确定将「${removeBlockedMember.friend.name}」从房间黑名单移除吗？`} confirmLabel="确认移除" onCancel={() => setRemoveBlockedMember(null)} onConfirm={() => { setBlockedRoomMembers((items) => ({ ...items, [removeBlockedMember.channelId]: (items[removeBlockedMember.channelId] ?? []).filter((friend) => friend.id !== removeBlockedMember.friend.id) })); setFeedback(`已将「${removeBlockedMember.friend.name}」移出房间黑名单。`); setRemoveBlockedMember(null) }}><VoiceActionScope /></ConfirmationDialog>}
   </div>
 }
 
@@ -1554,7 +1585,6 @@ export function ClubSupportSelectionDialog({ onClose, onConsult }: { onClose: ()
 export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, onSend, onSendOrder, onReview, onRecall, onOpenGift }: { conversation?: NonNullable<SocialLogic['selectedConversation']>; orders: ClientOrder[]; onClose: () => void; onExpand: () => void; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => void; onSendOrder: (order?: ClientOrder) => void; onReview: (messageId: string, rating: number, submitted: boolean) => void; onRecall: (messageId: string) => boolean; onOpenGift: (recipient: GiftRecipient, anchor: HTMLButtonElement) => void }) {
   const [draft, setDraft] = useState('')
   const [emojiOpen, setEmojiOpen] = useState(false)
-  const [quickRepliesOpen, setQuickRepliesOpen] = useState(false)
   const [replyTarget, setReplyTarget] = useState<SocialMessage | null>(null)
   const [contextMessage, setContextMessage] = useState<SocialMessage | null>(null)
   const [contextPoint, setContextPoint] = useState({ x: 0, y: 0 })
@@ -1580,7 +1610,6 @@ export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, 
     setDraft('')
     setReplyTarget(null)
   }
-  const sendQuickReply = (content: string) => { onSend('text', content, undefined, replyTarget ? replySnapshot(replyTarget) : undefined); setReplyTarget(null); setQuickRepliesOpen(false) }
   const handleEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submit() } }
   const startDrag = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest('button, input, textarea, a, select, [data-no-drag]')) return
@@ -1609,18 +1638,17 @@ export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, 
   }
   return <section ref={draggablePanelRef} className="club-support-chat" style={{ transform: `translate3d(${dragPosition.x}px, ${dragPosition.y}px, 0)` }} aria-label={`${conversation.title}聊天窗口`} role="region">
     <header className="chat-panel__header is-draggable" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><div className="chat-panel__identity"><span className="social-avatar-wrap"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="md" />{(friend?.online ?? (companion ? companion.onlineStatus === '在线' : conversation.status === '在线')) && <i className="is-online" aria-label="在线" />}</span><div><div className="chat-panel__titleline"><h2><UserNameWithLevel name={conversation.title} supportLabel={conversation.label === '客服'} identityId={friend?.profileId ?? companion?.id ?? memberId ?? conversation.id} /></h2>{(conversation.status || companion) && conversation.status !== '在线' && <span className="chat-companion-status" data-person-status={conversation.status ?? companion?.status} aria-label="状态">{conversation.status ?? companion?.status}</span>}{conversation.label && conversation.label !== '客服' && <span className={`conversation-group-tag${conversation.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{conversation.label}</span>}</div>{userTags.length > 0 && <div className="chat-user-tags" aria-label="用户标签">{userTags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</div>}</div></div><div className="chat-panel__window-actions"><button type="button" className="windows-icon-button" onClick={onExpand} aria-label="在消息中打开聊天" title="在消息中打开"><Maximize2 size={16} /></button><button type="button" className="windows-icon-button" onClick={onClose} aria-label={`关闭与${conversation.title}的聊天`}><X size={17} /></button></div></header>
-    <div className="chat-message-list" ref={messagesRef} aria-live="polite">{conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id}>
+    <div className="chat-message-list" ref={messagesRef} aria-live="polite"><div className="chat-bottom-spacer" aria-hidden="true" />{conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id}>
       {shouldShowChatTimestamp(message, conversation.messages[index - 1]) && <time className="social-message__time social-message__time--grouped">{formatChatMessageTime(message.time)}</time>}
       <ChatMessage message={message} selfId={conversation.self?.id} identityMode="direct" showInlineTime={false} onReviewChange={(rating, submitted) => onReview(message.id, rating, submitted)} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
     </div>)}</div>
     <div className="chat-composer">
       {conversation.supportAction && <div className="chat-support-actions"><button type="button" className={`client-button client-button--secondary client-button--small${conversation.supportAction === 'order' ? ' chat-support-actions__order' : ''}`} onClick={() => { if (conversation.supportAction === 'order') { setSelectedOrderId(''); setOrderDialogOpen(true) } else onSendOrder() }}>{conversation.supportAction === 'order' ? <ReceiptText size={15} /> : <Star size={15} />}{conversation.supportAction === 'order' ? '发送订单' : '评价'}</button></div>}
       {replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}
-      {quickRepliesOpen && <QuickReplyMenu className="chat-quick-replies" onSelect={sendQuickReply} />}
       {voiceRecordingOpen && <VoiceRecordingPanel onCancel={() => setVoiceRecordingOpen(false)} onSendVoice={(duration) => { onSend('voice', '语音消息', duration, replyTarget ? replySnapshot(replyTarget) : undefined); setReplyTarget(null); setVoiceRecordingOpen(false) }} onTranscribe={() => { setDraft((value) => `${value}${value ? '\n' : ''}这是一段语音转文字示例。`); setVoiceRecordingOpen(false) }} />}
       {emojiOpen && <div className="emoji-picker" role="group" aria-label="选择表情">{['😀', '😊', '😂', '👍', '🎮', '🎉', '❤️', '🙌'].map((emoji) => <button type="button" key={emoji} onClick={() => { onSend('emoji', emoji); setEmojiOpen(false) }} aria-label={`发送${emoji}`}>{emoji}</button>)}</div>}
       <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleEnter} placeholder={`发送消息给 ${conversation.title}…`} aria-label={`发送给${conversation.title}的消息内容`} />
-      <div className="chat-composer__toolbar"><div className="chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setQuickRepliesOpen(false); setEmojiOpen((value) => !value) }}><span className="chat-tool-icon--grayscale"><Smile size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => onSend('image', '战绩截图 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="录制语音" title="录制语音" aria-expanded={voiceRecordingOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen(false); setVoiceRecordingOpen(true) }}><span className="chat-tool-icon--grayscale"><Mic size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatVoiceIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift({ id: memberId ?? conversation.id, name: conversation.title, initials: conversation.initials, profileId: friend?.profileId ?? companion?.id }, event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={17} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="快捷回复" title="快捷回复" aria-expanded={quickRepliesOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen((open) => !open) }}><span className="chat-tool-icon--grayscale"><MessageSquareText size={17} /></span><img className="chat-tool-icon--high-fidelity" src={chatQuickReplyIcon} alt="" /></button></div><button type="button" className="client-button client-button--primary chat-send-button" onClick={submit} disabled={!draft.trim()}><Send size={15} />发送</button></div>
+      <div className="chat-composer__toolbar"><div className="chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setEmojiOpen((value) => !value) }}><span className="chat-tool-icon--grayscale"><Smile size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => onSend('image', '战绩截图 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="录制语音" title="录制语音" aria-expanded={voiceRecordingOpen} onClick={() => { setEmojiOpen(false); setVoiceRecordingOpen(true) }}><span className="chat-tool-icon--grayscale"><Mic size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatVoiceIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift({ id: memberId ?? conversation.id, name: conversation.title, initials: conversation.initials, profileId: friend?.profileId ?? companion?.id }, event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={17} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button></div><button type="button" className="client-button client-button--primary chat-send-button" onClick={submit} disabled={!draft.trim()}><Send size={15} />发送</button></div>
       {feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}
     </div>
     {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === (conversation.self?.id ?? currentSocialUser.id)} canReport={contextMessage.senderId !== (conversation.self?.id ?? currentSocialUser.id)} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { if (onRecall(contextMessage.id)) setFeedback('消息已撤回'); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
@@ -1631,6 +1659,30 @@ export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, 
 
 function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, onToggleCollapsed, onOpenProfile, onAvatarContextMenu, onOpenGift, members = [], userPerspective = false }: { messages: SocialMessage[]; onRecallMessage: (messageId: string) => boolean; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => boolean; collapsed?: boolean; onToggleCollapsed?: () => void; onOpenProfile?: (memberId: string) => void; onAvatarContextMenu?: (event: ReactMouseEvent, member: VoiceMember) => void; onOpenGift: (anchor: HTMLButtonElement) => void; members?: VoiceMember[]; userPerspective?: boolean }) {
   const [draft, setDraft] = useState('')
+  const [chatWidth, setChatWidth] = useState<number | null>(null)
+  const panelRef = useRef<HTMLElement>(null)
+  const resizeState = useRef<{ pointerId: number; startX: number; startWidth: number; scale: number; minWidth: number; maxWidth: number } | null>(null)
+  const resizeChat = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const panel = panelRef.current
+    const stage = panel?.parentElement?.querySelector<HTMLElement>('.voice-stage')
+    if (!panel || !stage || event.button !== 0) return
+    event.preventDefault()
+    const handle = event.currentTarget
+    handle.setPointerCapture(event.pointerId)
+    const scale = panel.getBoundingClientRect().width / panel.offsetWidth
+    const startX = event.clientX
+    const startWidth = panel.offsetWidth
+    const minWidth = parseFloat(getComputedStyle(panel).getPropertyValue('--client-profile-drawer-width')) || 400
+    const maxWidth = Math.max(minWidth, startWidth + stage.offsetWidth - 420)
+    resizeState.current = { pointerId: event.pointerId, startX, startWidth, scale, minWidth, maxWidth }
+  }
+  const moveChatResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = resizeState.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { resizeState.current = null; return }
+    setChatWidth(Math.max(drag.minWidth, Math.min(drag.maxWidth, drag.startWidth + (drag.startX - event.clientX) / drag.scale)))
+  }
+  const endChatResize = () => { resizeState.current = null }
   const messagesRef = useRef<HTMLDivElement>(null)
   const latestMessageId = messages.at(-1)?.id
   useEffect(() => {
@@ -1639,7 +1691,6 @@ function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, o
   }, [latestMessageId, collapsed])
   const [playingMessage, setPlayingMessage] = useState<string | null>(null)
   const [emojiOpen, setEmojiOpen] = useState(false)
-  const [quickRepliesOpen, setQuickRepliesOpen] = useState(false)
   const [replyTarget, setReplyTarget] = useState<SocialMessage | null>(null)
   const [contextMessage, setContextMessage] = useState<SocialMessage | null>(null)
   const [contextPoint, setContextPoint] = useState({ x: 0, y: 0 })
@@ -1651,21 +1702,22 @@ function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, o
     return sent
   }
   const send = () => { if (draft.trim() && submitMessage('text', draft.trim(), undefined, replyTarget ? replySnapshot(replyTarget) : undefined)) { setDraft(''); setReplyTarget(null) } }
-  const sendQuickReply = (text: string) => { if (submitMessage('text', text, undefined, replyTarget ? replySnapshot(replyTarget) : undefined)) { setReplyTarget(null); setQuickRepliesOpen(false) } }
   const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send() } }
-  return <section className={`room-chat-panel${collapsed ? ' is-collapsed' : ''}`} aria-label="房间聊天">
+  return <section ref={panelRef} className={`room-chat-panel${collapsed ? ' is-collapsed' : ''}`} style={!collapsed && chatWidth !== null ? { width: chatWidth, flexBasis: chatWidth } : undefined} aria-label="房间聊天">
+    {!collapsed && <div className="room-chat-resize" role="separator" aria-label="调整聊天区域宽度" aria-orientation="vertical" onPointerDown={resizeChat} onPointerMove={moveChatResize} onPointerUp={endChatResize} onPointerCancel={endChatResize} onLostPointerCapture={endChatResize} />}
     <header><div><h2><MessageCircle size={16} />房间聊天</h2></div><button type="button" className="windows-icon-button" onClick={onToggleCollapsed} aria-label={collapsed ? "展开聊天面板" : "折叠聊天面板"} title={collapsed ? "展开聊天面板" : "折叠聊天面板"}>{collapsed ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}</button></header>
     <div className="room-chat-panel__announcement" role="note">官方倡导绿色互动，请勿发布违法、低俗、暴力、广告等内容，禁止违规交易，违规者将被封禁帐号。</div>
-    <div className="room-chat-panel__messages" ref={messagesRef}>{messages.map((message) => {
+    <div className="room-chat-panel__messages" ref={messagesRef}><div className="chat-bottom-spacer" aria-hidden="true" />{messages.map((message) => {
       if (message.systemNotice) {
         const selfPosition = message.content.startsWith('你 给 ') ? 0 : message.content.indexOf(' 给 你 赠送了 ') + 3
         const highlightSelf = selfPosition > 2 || message.content.startsWith('你 给 ')
         return <div className="room-chat-system-notice" role="status" key={message.id}>{highlightSelf ? <>{message.content.slice(0, selfPosition)}<strong>你</strong>{message.content.slice(selfPosition + 1)}</> : message.content}</div>
       }
       const member = members.find((item) => item.id === message.senderId) ?? (message.senderId === currentSocialUser.id ? { ...currentSocialUser, role: 'member' as const, micOn: false, muted: false } : socialFriends.find((friend) => friend.id === message.senderId) ? { ...socialFriends.find((friend) => friend.id === message.senderId)!, role: 'member' as const, micOn: false, muted: false } : undefined)
-      return <ChatMessage key={message.id} message={message} selfId={currentSocialUser.id} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => onOpenProfile?.(message.senderId)} onAvatarContextMenu={member && member.id !== currentSocialUser.id ? (event) => onAvatarContextMenu?.(event, member) : undefined} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
+      return <div key={message.id} data-chat-message-id={message.id}><ChatMessage message={message} selfId={currentSocialUser.id} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => onOpenProfile?.(message.senderId)} onAvatarContextMenu={member && member.id !== currentSocialUser.id ? (event) => onAvatarContextMenu?.(event, member) : undefined} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} /></div>
     })}</div>
-    <div className={`room-chat-composer${userPerspective ? ' room-chat-composer--user' : ''}`}>{replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}{feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}{quickRepliesOpen && <QuickReplyMenu className="room-quick-replies" onSelect={sendQuickReply} />}{emojiOpen && <div className="emoji-picker emoji-picker--library room-emoji-picker" role="group" aria-label="选择表情">{emojiAssets.map((emoji) => <button type="button" key={emoji.id} onClick={() => { if (submitMessage('emoji', emoji.id)) setEmojiOpen(false) }} aria-label={`发送${emojiLabel(emoji.id)}`} title={emojiLabel(emoji.id)}><img src={emoji.url} alt="" /></button>)}</div>}<MentionComposer value={draft} onChange={setDraft} onKeyDown={enter} members={members} placeholder="发送房间消息…" label="房间消息内容" /><div className="room-chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setQuickRepliesOpen(false); setEmojiOpen((value) => !value) }}><span className="chat-tool-icon--grayscale"><Smile size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => submitMessage('image', '房间图片 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift(event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="快捷回复" title="快捷回复" aria-expanded={quickRepliesOpen} onClick={() => { setEmojiOpen(false); setQuickRepliesOpen((open) => !open) }}><span className="chat-tool-icon--grayscale"><MessageSquareText size={15} /></span><img className="chat-tool-icon--high-fidelity" src={chatQuickReplyIcon} alt="" /></button><button type="button" className="room-chat-send" aria-label="发送消息" onClick={send} disabled={!draft.trim()}><Send size={16} /></button></div></div>
+    <MentionJump messages={messages} selfId={currentSocialUser.id} selfName={currentSocialUser.name} listRef={messagesRef} />
+    <div className={`room-chat-composer${userPerspective ? ' room-chat-composer--user' : ''}`}>{replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}{feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}{emojiOpen && <div className="emoji-picker emoji-picker--library room-emoji-picker" role="group" aria-label="选择表情">{emojiAssets.map((emoji) => <button type="button" key={emoji.id} onClick={() => { if (submitMessage('emoji', emoji.id)) setEmojiOpen(false) }} aria-label={`发送${emojiLabel(emoji.id)}`} title={emojiLabel(emoji.id)}><img src={emoji.url} alt="" /></button>)}</div>}<MentionComposer value={draft} onChange={setDraft} onKeyDown={enter} members={members} placeholder="发送房间消息…" label="房间消息内容" /><div className="room-chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setEmojiOpen((value) => !value) }}><span className="chat-tool-icon--grayscale"><Smile size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => submitMessage('image', '房间图片 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift(event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button><button type="button" className="room-chat-send" aria-label="发送消息" onClick={send} disabled={!draft.trim()}><Send size={16} /></button></div></div>
     {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === currentSocialUser.id && !contextMessage.recalled} canReport={contextMessage.senderId !== currentSocialUser.id} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { onRecallMessage(contextMessage.id); setFeedback('消息已撤回'); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
     {reportTarget && <UserReportDialog overlayId="report-room-message" onClose={() => setReportTarget(null)} onSubmit={() => { setFeedback('举报已提交（仅演示）'); setReportTarget(null) }} />}
   </section>

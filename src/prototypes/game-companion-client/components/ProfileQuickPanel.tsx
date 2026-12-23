@@ -6,7 +6,7 @@ import { currentWealthLevel, currentWealthValue, wealthLevels } from '../data/pe
 import { AvatarMark } from './AvatarMark'
 import { UserNameWithLevel } from './UserNameWithLevel'
 
-type QuickAction = 'profile' | 'wealth' | 'friends' | 'following' | 'fans' | 'recharge' | 'withdraw' | 'exchange'
+type QuickAction = 'profile' | 'wealth' | 'friends' | 'following' | 'fans' | 'recharge' | 'withdraw' | 'exchange' | 'logout'
 
 export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavigate, children, initialOpen = false, onDismiss }: {
   initialOpen?: boolean
@@ -62,7 +62,8 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
 
   return <div ref={rootRef} className="client-profile-quick client-profile-quick--sidebar" onKeyDown={handleKeyDown}>
     <button type="button" className="client-sidebar-account" onClick={() => { if (open) dismiss(); else setOpen(true) }} aria-label={open ? '关闭个人快捷面板' : '打开个人快捷面板'} aria-haspopup="true" aria-expanded={open}>
-      {children}<span className="client-sidebar-account__details"><strong><UserNameWithLevel name={profile.nickname} identityId={profile.userId} /></strong><span>{profile.userId}</span></span>
+      {children}
+      <span className="client-sidebar-account__nickname">{profile.nickname}</span>
     </button>
     {open && <section className="client-profile-popover" aria-label="个人资料快捷面板">
       <div className="client-profile-popover__identity">
@@ -81,6 +82,7 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
         <div className="client-profile-popover__asset"><span><Coins size={14} />金豆</span><strong>{diamondBalance.toLocaleString()}</strong><div><button type="button" onClick={() => navigate('recharge')}>购买</button></div></div>
         <div className="client-profile-popover__asset"><span><WalletCards size={14} />糖豆</span><strong>{beanBalance.toLocaleString()}</strong><div><button type="button" onClick={() => navigate('withdraw')}>提现</button><button type="button" onClick={() => navigate('exchange')}>兑换</button></div></div>
       </div>
+      <button type="button" className="client-profile-popover__logout" onClick={() => navigate('logout')}>退出登录</button>
     </section>}
   </div>
 }

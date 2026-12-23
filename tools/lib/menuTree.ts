@@ -13,18 +13,23 @@ const FILE_API = '/api/menu-tree'
 
 // Keep required entries independent of the editable menu tree persisted by the API.
 const withRequiredDefaults = (tree: MenuTree): MenuTree => {
-  const contains = (nodes: MenuNode[]): boolean => nodes.some(node => node.id === '/game-companion-update' || contains(node.children))
+  const hasNode = (nodes: MenuNode[], id: string): boolean => nodes.some(node => node.id === id || hasNode(node.children, id))
+  const frontend = [...(tree.frontend ?? [])]
+  if (!hasNode(frontend, '/game-companion-ranking')) {
+    const index = frontend.findIndex(node => node.id === '/game-companion-talents')
+    frontend.splice(index < 0 ? frontend.length : index + 1, 0, { id: '/game-companion-ranking', children: [] })
+  }
   const adminIds = ['/admin/companion-ui-panels', '/admin/companion-ui-framework', '/admin/companion-ui-tables', '/admin/companion-ui-development', '/admin/companion-ui-icons', '/admin/companion-ui-states']
   const admin = [...(tree.admin ?? [])]
   for (const id of adminIds) {
     const hasId = (nodes: MenuNode[]): boolean => nodes.some(node => node.id === id || hasId(node.children))
     if (!hasId(admin)) admin.push({ id, children: [] })
   }
-  if (contains(tree.frontend ?? [])) return { ...tree, admin }
+  if (hasNode(frontend, '/game-companion-update')) return { ...tree, admin, frontend }
   const insert = (nodes: MenuNode[]): MenuNode[] => nodes.map(node => node.id === '/game-companion-system-settings'
     ? { ...node, children: [...node.children, { id: '/game-companion-update', children: [] }] }
     : { ...node, children: insert(node.children) })
-  return { ...tree, admin, frontend: insert(tree.frontend ?? []) }
+  return { ...tree, admin, frontend: insert(frontend) }
 }
 
 const makeFlatTree = (ids: string[]): MenuNode[] => ids.map(id => ({ id, children: [] }))
@@ -112,8 +117,6 @@ export const loadMenuTreeFromFile = async (idsByCategory: Record<string, string[
     const payload = await response.json() as { tree?: unknown }
     if (!Object.hasOwn(payload, 'tree')) throw new Error('菜单文件接口未返回有效数据')
     const tree = payload.tree ? restoreMenuTree(payload.tree, idsByCategory) : restoreMenuTree(savedLocally, idsByCategory)
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tree)) } catch { /* The API remains the source of truth. */ }
-    if (!payload.tree || JSON.stringify(tree) !== JSON.stringify(payload.tree)) await saveMenuTree(tree)
     return tree
   } catch (error) {
     if (savedLocally) return restoreMenuTree(savedLocally, idsByCategory)
