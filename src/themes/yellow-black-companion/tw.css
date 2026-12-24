@@ -1,2 +1,23 @@
 @import "tailwindcss";
 @theme { --color-companion-brand:#FFD60A; --color-companion-ink:#1D2129; --color-companion-canvas:#F6F7FD; --color-companion-surface:#FFFFFF; --color-companion-secondary:#4E5969; }
+
+@theme {
+  --color-companion-dark-canvas: #15171D;
+  --color-companion-dark-input: #1C1F27;
+  --color-companion-dark-surface: #272B34;
+  --color-companion-dark-surface-muted: #303540;
+  --color-companion-dark-ink: #F1F2F5;
+  --color-companion-dark-secondary: #C3C8D2;
+  --color-companion-dark-muted: #A8B0BE;
+  --color-companion-dark-border: #3C424F;
+  --color-companion-dark-control-border: #646E80;
+  --color-companion-dark-brand: #FFD60A;
+  --color-companion-dark-on-brand: #1D2129;
+  --color-companion-dark-selection: #49401F;
+  --color-companion-dark-danger: #FF797D;
+  --color-companion-dark-danger-fill: #C52F40;
+  --color-companion-dark-success: #8FDBAD;
+  --color-companion-dark-blue: #9DC8FF;
+  --color-companion-dark-rating: #FFC276;
+  --color-companion-dark-progress-track: #404857;
+}

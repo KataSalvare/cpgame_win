@@ -234,14 +234,14 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
   )
 }
 
-export function LoginPage(props: PrototypePreviewProps<LoginPageState>) {
+export function LoginPage(props: PrototypePreviewProps<LoginPageState> & { appearance: 'light' | 'dark' }) {
   const [pageState, setPageState] = usePrototypeState<LoginPageState>('normal', props)
   const [activeAgreement, setActiveAgreement] = useState<Agreement | null>(null)
 
-  if (pageState === 'loading' || pageState === 'error') return <main className="gc-login-state-wrap"><PageStatePanel state={pageState} title="页面暂时无法显示" description="请稍后重试" actionLabel="重新加载" onAction={() => setPageState('normal')} /></main>
+  if (pageState === 'loading' || pageState === 'error') return <main className={`gc-login-state-wrap client-appearance--${props.appearance}`}><PageStatePanel state={pageState} title="页面暂时无法显示" description="请稍后重试" actionLabel="重新加载" onAction={() => setPageState('normal')} /></main>
 
   return (
-    <div className="gc-login-page">
+    <div className={`gc-login-page client-appearance--${props.appearance}`}>
       <LoginContent onOpenAgreement={setActiveAgreement} />
       {activeAgreement && <AgreementDialog agreement={activeAgreement} onClose={() => setActiveAgreement(null)} />}
     </div>

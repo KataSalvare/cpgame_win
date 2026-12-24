@@ -28,7 +28,7 @@ export function useMatchLogic() {
     const uniqueServices = new Map<string, Service>()
     eligibleCompanions.forEach((companion) => ([...(servicesByCompanion[companion.id] ?? []), ...(quickMatchServicesByCompanion[companion.id] ?? [])]).forEach((service) => {
       if (service.gameId !== gameId) return
-      const key = `${service.gameId}:${service.playName}:${service.levelName}:${service.unit}:${service.price}`
+      const key = `${service.gameId}:${service.playName}:${service.levelName}:${service.unit}`
       if (!uniqueServices.has(key)) uniqueServices.set(key, service)
     }))
     return [...uniqueServices.values()]

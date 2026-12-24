@@ -316,7 +316,7 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
         </section>}
         <section className="match-field match-field--wide match-service-field" aria-label="选择服务" ref={servicePickerRef} onKeyDown={(event) => { if (event.key === 'Escape') setServicePickerOpen(false) }}>
           <span>选择服务 <span className="match-field__required" aria-label="必填">*</span></span>
-          <button type="button" className="match-service-trigger" aria-haspopup="dialog" aria-expanded={servicePickerOpen} aria-invalid={!logic.selectedService} onClick={() => setServicePickerOpen((open) => !open)}><span>{logic.selectedService ? `${logic.playName} · ${logic.levelName} · ${logic.selectedService.unit}服务 · ${logic.selectedService.price} 金豆` : '请选择您想要下单的服务'}</span><ChevronDown size={14} /></button>
+          <button type="button" className="match-service-trigger" aria-haspopup="dialog" aria-expanded={servicePickerOpen} aria-invalid={!logic.selectedService} onClick={() => setServicePickerOpen((open) => !open)}><span>{logic.selectedService ? `${logic.playName} · ${logic.levelName} · ${logic.selectedService.unit}服务` : '请选择您想要下单的服务'}</span><ChevronDown size={14} /></button>
           {servicePickerOpen && <div className="match-service-cascade" role="dialog" aria-label="玩法、等级和服务级联选择">
             <section className="match-service-cascade__column" role="listbox" aria-label="玩法">
               {logic.playOptions.map((option) => <button type="button" role="option" aria-selected={logic.playName === option} key={option} className={`match-service-cascade__option${logic.playName === option ? ' is-selected' : ''}`} onClick={() => logic.choosePlay(option)}><span>{option}</span><ChevronRight size={13} /></button>)}
@@ -325,7 +325,7 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
               {logic.levelOptions.length ? logic.levelOptions.map((option) => <button type="button" role="option" aria-selected={logic.levelName === option} key={option} className={`match-service-cascade__option${logic.levelName === option ? ' is-selected' : ''}`} onClick={() => logic.chooseLevel(option)}><span>{option}</span><ChevronRight size={13} /></button>) : <p className="match-service-cascade__empty">选择玩法</p>}
             </section>
             <section className="match-service-cascade__column" role="listbox" aria-label="服务">
-              {logic.serviceOptions.length ? logic.serviceOptions.map((service) => <button type="button" role="option" aria-selected={logic.selectedService?.id === service.id} key={service.id} className={`match-service-cascade__option${logic.selectedService?.id === service.id ? ' is-selected' : ''}`} onClick={() => { logic.setServiceId(service.id); setServicePickerOpen(false) }}><span>{service.unit}服务 · {service.price} 金豆</span></button>) : <p className="match-service-cascade__empty">选择等级</p>}
+              {logic.serviceOptions.length ? logic.serviceOptions.map((service) => <button type="button" role="option" aria-selected={logic.selectedService?.id === service.id} key={service.id} className={`match-service-cascade__option${logic.selectedService?.id === service.id ? ' is-selected' : ''}`} onClick={() => { logic.setServiceId(service.id); setServicePickerOpen(false) }}><span>{service.unit}服务</span></button>) : <p className="match-service-cascade__empty">选择等级</p>}
             </section>
           </div>}
         </section>

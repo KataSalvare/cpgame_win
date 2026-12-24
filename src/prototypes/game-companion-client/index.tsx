@@ -6,7 +6,7 @@ import { SideDrawer as RightDrawer } from '@/themes/grayscale-prototype/componen
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronsLeft, ChevronsRight, Gamepad2, Headphones, Search, X } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, Gamepad2, Headphones, Moon, Search, Sun, X } from 'lucide-react'
 import voiceActiveHeadphones from './assets/voice-active-headphones.webp'
 import { MenuIcon } from './components/MenuIcon'
 import { DialogPanel, NotificationToast, WindowsClientFrame, WindowsSidebar, WindowsTitleBar } from '@/components/WindowsClient'
@@ -70,7 +70,15 @@ import platformLogo from './assets/platform-logo.webp'
 import inviteEntry from './assets/invite-entry.webp'
 import inviteEntryStatic from './assets/invite-entry-static.webp'
 
+const clientAppearanceStorageKey = 'game-companion-client-appearance'
+
 const clientNoticeCycleStorageKey = 'game-companion-client-notice-cycle'
+
+const updateNotes = [
+  '优化首页浏览体验', '优化游戏筛选体验', '优化俱乐部信息展示', '优化陪玩资料展示', '优化搜索体验',
+  '优化消息展示', '优化好友列表体验', '优化语音房体验', '优化订单信息展示', '优化个人中心体验',
+  '优化钱包页面展示', '优化通知提醒', '优化设置页面体验', '提升客户端运行稳定性', '修复部分已知问题',
+]
 
 const PENDING_SEARCH_USER_KEY = 'game-companion-pending-search-user'
 
@@ -87,6 +95,7 @@ import './style.css'
 import './high-fidelity.css'
 import './sidebar-glass.css'
 import './order-tables.css'
+import './dark-appearance.css'
 
 type ClientPageState = 'normal' | 'loading' | 'empty' | 'error'
 type WindowCloseChoice = 'minimize' | 'exit'
@@ -132,9 +141,34 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
   const profileIdentityFlowRoute = profileIdentityRoute && identityRouteParams.get('security') === 'flow'
   const [pageState, setPageState] = usePrototypeState<ClientPageState>('normal', props)
   const closePromptSkippedToday = window.localStorage.getItem(closePromptDateKey) === getLocalDateKey()
+  const [appearance, setAppearance] = useState<'light' | 'dark'>(() => {
+    try {
+      return window.localStorage.getItem(clientAppearanceStorageKey) === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+  const toggleAppearance = () => {
+    const next = appearance === 'dark' ? 'light' : 'dark'
+    setAppearance(next)
+    try {
+      window.localStorage.setItem(clientAppearanceStorageKey, next)
+    } catch { /* Keep the selected appearance for this session. */ }
+  }
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [windowSessionState, setWindowSessionState] = useState<'open' | 'minimized' | 'exited'>(() => props.entryView === 'close-app' && closePromptSkippedToday ? 'minimized' : 'open')
   const [updateReminderClosed, setUpdateReminderClosed] = useState(false)
+  const [updateStarted, setUpdateStarted] = useState(() => {
+    try { return Number(sessionStorage.getItem('game-companion-update-download-start')) || 0 } catch { return 0 }
+  })
+  const [updateProgress, setUpdateProgress] = useState(() => updateStarted ? Math.min(100, Math.max(0, Math.floor((Date.now() - updateStarted) / 50))) : 0)
+  useEffect(() => {
+    if (!updateStarted) return
+    const tick = () => setUpdateProgress(Math.min(100, Math.max(0, Math.floor((Date.now() - updateStarted) / 50))))
+    tick()
+    const timer = window.setInterval(tick, 100)
+    return () => window.clearInterval(timer)
+  }, [updateStarted])
   const [windowCloseDialogOpen, setWindowCloseDialogOpen] = useState(() => props.entryView === 'close-app' && !closePromptSkippedToday)
   const [pendingVoiceRoomEntry, setPendingVoiceRoomEntry] = useState<{ source: 'personal' | 'club'; roomId: string; channelId: string; clubName: string } | null>(null)
   const [windowCloseChoice, setWindowCloseChoice] = useState<WindowCloseChoice>('minimize')
@@ -524,17 +558,17 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       : navigation.page === 'announcements' ? 'announcements'
         : navigation.page === 'club-announcements' ? '' : 'home'
 
-  if (props.entryView === 'login') return <LoginPage {...props} />
-  if (windowSessionState === 'minimized') return <div className="game-client-session-surface" aria-label="超速电竞已最小化到托盘">
+  if (props.entryView === 'login') return <LoginPage {...props} appearance={appearance} />
+  if (windowSessionState === 'minimized') return <div className={`game-client-session-surface client-appearance--${appearance}`} aria-label="超速电竞已最小化到托盘">
     <div className="game-client-session-taskbar"><button type="button" className="game-client-session-app" aria-label="从托盘恢复超速电竞" title="超速电竞" onClick={() => setWindowSessionState('open')}><Gamepad2 size={18} /></button></div>
   </div>
-  if (windowSessionState === 'exited') return <div className="game-client-session-surface game-client-session-surface--exited" aria-label="超速电竞已退出">
+  if (windowSessionState === 'exited') return <div className={`game-client-session-surface game-client-session-surface--exited client-appearance--${appearance}`} aria-label="超速电竞已退出">
     <button type="button" className="game-client-session-launcher" onClick={() => setWindowSessionState('open')}><Gamepad2 size={22} /><span>超速电竞</span></button>
   </div>
 
   return <WindowsClientFrame
-    className={`game-companion-client${isMatching ? ' is-matching' : ''}${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}
-    titleBar={<WindowsTitleBar title="超速电竞" leading={<img className="client-platform-logo" src={platformLogo} alt="" />} onClose={requestWindowClose} actions={<><button type="button" className="client-titlebar-search" onClick={() => { setGlobalSearchOpen(true); navigateToClientOverlay('global-search') }} aria-label="全局搜索" title="搜索语音房、俱乐部和用户"><Search size={15} /><span>搜索语音房、俱乐部或用户</span></button><button type="button" className="client-titlebar-invite" aria-label="邀请" onClick={() => setInviteOpen(true)}><picture><source srcSet={inviteEntryStatic} media="(prefers-reduced-motion: reduce)" /><img src={inviteEntry} alt="" /></picture></button><UpdateEntry onOpen={() => { setUpdateReminderClosed(false); navigateToClientOverlay('update-reminder') }} /><ScreenRecordingFeature autoOpen={props.entryView === 'screen-recording'} onOpen={() => navigateToClientOverlay('screen-recording')} onClose={() => closeClientOverlay('screen-recording')} /><button type="button" className="client-titlebar-support" onClick={() => { setHelpCenterOpen(true); navigateToClientOverlay('help-center') }} aria-label="帮助中心" data-tooltip="帮助中心"><MenuIcon name="help" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { if (navigation.page !== 'system-settings') { setSelectedSearchUser(null); navigateToSystemSettings() } }} aria-label="系统设置" data-tooltip="系统设置"><MenuIcon name="settings" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { setPlatformSupportOpen(true); navigateToClientOverlay('platform-support') }} aria-label="平台客服" data-tooltip="平台客服"><MenuIcon name="support" size={19} /></button><button type="button" className="workbench-notice-button" aria-label="客户端通知" data-tooltip="客户端通知" aria-expanded={noticeMode !== 'closed'} aria-controls="workbench-notifications" onClick={toggleClientNotifications}><MenuIcon name="notification" size={19} /><span className="workbench-notice-count">{pendingNotificationCount}</span></button></>} />}
+    className={`game-companion-client client-appearance--${appearance}${navigation.page === 'talents' ? ' client-view--talents' : ''}${isMatching ? ' is-matching' : ''}${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}
+    titleBar={<WindowsTitleBar title="超速电竞" leading={<img className="client-platform-logo" src={platformLogo} alt="" />} onClose={requestWindowClose} actions={<><button type="button" className="client-titlebar-search" onClick={() => { setGlobalSearchOpen(true); navigateToClientOverlay('global-search') }} aria-label="全局搜索" title="搜索语音房、俱乐部和用户"><Search size={15} /><span>搜索语音房、俱乐部或用户</span></button><button type="button" className="client-titlebar-invite" aria-label="邀请" onClick={() => setInviteOpen(true)}><picture><source srcSet={inviteEntryStatic} media="(prefers-reduced-motion: reduce)" /><img src={inviteEntry} alt="" /></picture></button><UpdateEntry onOpen={() => { setUpdateReminderClosed(false); navigateToClientOverlay('update-reminder') }} /><ScreenRecordingFeature autoOpen={props.entryView === 'screen-recording'} onOpen={() => navigateToClientOverlay('screen-recording')} onClose={() => closeClientOverlay('screen-recording')} /><button type="button" className="client-titlebar-support" onClick={() => { setHelpCenterOpen(true); navigateToClientOverlay('help-center') }} aria-label="帮助中心" data-tooltip="帮助中心"><MenuIcon name="help" size={19} /></button><button type="button" className="client-titlebar-support client-appearance-toggle" aria-label="黑夜模式" aria-pressed={appearance === 'dark'} data-tooltip={appearance === 'dark' ? '切换为浅色模式' : '切换为黑夜模式'} onClick={toggleAppearance}>{appearance === 'dark' ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" className="client-titlebar-support" onClick={() => { if (navigation.page !== 'system-settings') { setSelectedSearchUser(null); navigateToSystemSettings() } }} aria-label="系统设置" data-tooltip="系统设置"><MenuIcon name="settings" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { setPlatformSupportOpen(true); navigateToClientOverlay('platform-support') }} aria-label="平台客服" data-tooltip="平台客服"><MenuIcon name="support" size={19} /></button><button type="button" className="workbench-notice-button" aria-label="客户端通知" data-tooltip="客户端通知" aria-expanded={noticeMode !== 'closed'} aria-controls="workbench-notifications" onClick={toggleClientNotifications}><MenuIcon name="notification" size={19} /><span className="workbench-notice-count">{pendingNotificationCount}</span></button></>} />}
     sidebar={<WindowsSidebar
       collapsed={sidebarCollapsed}
       toggle={<button type="button" className="client-sidebar-toggle" aria-label={sidebarCollapsed ? '展开菜单' : '折叠菜单'} title={sidebarCollapsed ? '展开菜单' : '折叠菜单'} aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}>{sidebarCollapsed ? <ChevronsRight size={20} strokeWidth={1.7} /> : <ChevronsLeft size={20} strokeWidth={1.7} />}</button>}
@@ -640,8 +674,10 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       {inviteOpen && <DialogPanel overlayId="client-invite" title="邀请" width={560} className="client-invite-dialog" onClose={() => setInviteOpen(false)}><div className="client-invite-webview">webview加载H5页面</div></DialogPanel>}
       <ClubGroupApplicationDialog group={clubGroupApplication} onClose={() => setClubGroupApplication(null)} onApply={(group, reason) => { social.applyToClubGroup(group.id, reason); setClubGroupApplicationNotice(`已提交加入「${group.name}」的申请`) }} />
       {clubGroupApplicationNotice && <FeedbackToast message={clubGroupApplicationNotice} variant="success" onDismiss={() => setClubGroupApplicationNotice('')} />}
-      {props.entryView === 'update-reminder' && !updateReminderClosed && <DialogPanel overlayId="client-update-reminder" className="client-update-reminder-dialog" title="更新提醒" onClose={() => { setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }} width={440} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => { setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }}>稍后提醒</button><button type="button" className="client-button client-button--primary" onClick={() => { try { sessionStorage.setItem('game-companion-update-download-start', String(Date.now())); sessionStorage.removeItem('game-companion-update-ready-shown') } catch { /* Storage may be unavailable. */ } setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }}>立即更新</button></>}>
-        <p>发现新版本 v1.1.0</p><p>更新后可体验最新功能与优化。</p>
+      {props.entryView === 'update-reminder' && !updateReminderClosed && <DialogPanel overlayId="client-update-reminder" className="client-update-reminder-dialog" title="更新提醒" onClose={() => { setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }} width={440} footer={!updateStarted ? <><button type="button" className="client-button client-button--secondary" onClick={() => { setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }}>稍后提醒</button><button type="button" className="client-button client-button--primary" onClick={() => { const started = Date.now(); try { sessionStorage.setItem('game-companion-update-download-start', String(started)) } catch { /* Storage may be unavailable. */ } setUpdateProgress(0); setUpdateStarted(started) }}>立即更新</button></> : updateProgress >= 100 ? <><button type="button" className="client-button client-button--secondary" onClick={() => { setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }}>稍后安装</button><button type="button" className="client-button client-button--primary" onClick={() => { try { sessionStorage.removeItem('game-companion-update-download-start') } catch { /* Storage may be unavailable. */ } setUpdateStarted(0); setUpdateProgress(0); setUpdateReminderClosed(true); closeClientOverlay('update-reminder') }}>立即安装</button></> : undefined}>
+        <p className="client-update-version">发现新版本 v1.1.0</p>
+        <div className="client-update-notes" role="region" aria-label="更新内容" tabIndex={0}>{updateNotes.map((note, index) => <p key={note}>{index + 1}. {note}</p>)}</div>
+        {updateStarted > 0 && (updateProgress >= 100 ? <p className="client-update-download" role="status">下载完成，请安装新版本。</p> : <div className="client-update-download"><div className="client-update-download__label"><span>正在下载更新</span><span>{updateProgress}%</span></div><div className="client-update-download__track" role="progressbar" aria-label="下载更新" aria-valuemin={0} aria-valuemax={100} aria-valuenow={updateProgress}><span style={{ width: `${updateProgress}%` }} /></div></div>)}
       </DialogPanel>}
       {windowCloseDialogOpen && <ConfirmationDialog overlayId="client-window-close" title="关闭超速电竞" onCancel={cancelWindowClose} onConfirm={confirmWindowClose} confirmLabel="确定">
         <div className="window-close-options" role="radiogroup" aria-label="关闭方式">

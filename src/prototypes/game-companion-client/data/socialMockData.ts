@@ -283,8 +283,9 @@ export const initialSupportQueue = [
   { id: 'support-user-3', name: '小熊饼干', initials: '熊' },
 ]
 
-export type FixedMessageFeed = 'system' | 'groups'
+export type FixedMessageFeed = 'system' | 'groups' | 'platform-support'
 export const fixedMessageFeeds: { id: FixedMessageFeed; title: string; summary: string }[] = [
+  { id: 'platform-support', title: '平台客服', summary: '您好，请问有什么可以帮助您？' },
   { id: 'system', title: '系统通知', summary: '服务规范、维护及账号消息' },
   { id: 'groups', title: '群通知', summary: '入群申请与处理结果' },
 ]

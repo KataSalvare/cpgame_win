@@ -33,4 +33,34 @@ function ComponentSamples() {
     <NoticeDialog open={noticeDialog} overlayId="yb-example-notice" title="下单须知" onClose={() => setNoticeDialog(false)} onConfirm={() => { setNoticeDialog(false); show('已同意须知（演示）') }} reminder={{checked:skipNotice,onChange:setSkipNotice,label:'不再提醒'}}><div className="yb-notice-example" aria-label="须知图片展示区域"/></NoticeDialog>
   <WindowsSamples/></CompanionTheme>
 }
-export default function Component() { return <div className="yb-theme"><ComponentSamples/><DesignMdBatchShowcase config={config}/></div> }
+function DarkSamples() {
+  const { semantic, materials, statuses } = theme.tokens.dark
+  const statusLabels = [
+    ['待处理', statuses.pending],
+    ['进行中', statuses.active],
+    ['已完成', statuses.completed],
+    ['异常', statuses.error],
+    ['已取消', statuses.neutral],
+  ] as const
+  return <section className="yb-dark-samples">
+    <div className="yb-dark-samples__panel">
+      <h2>暗黑模式</h2>
+      <div className="yb-dark-samples__palette">
+        {theme.display.darkPalette.map(item => <div key={item.labelZh} className="yb-dark-samples__swatch" style={{ background: item.color, color: item.textColor }}>
+          <span>{item.labelZh}</span><code>{item.color}</code>
+        </div>)}
+      </div>
+      <div className="yb-dark-samples__card" aria-label="暗黑操作与选中态样式">
+        <span className="yb-dark-samples__button" style={{ background: materials.primaryGlass, boxShadow: materials.primaryShadow, color: semantic.onBrand }}>确认下单</span>
+        <span className="yb-dark-samples__button" style={{ background: materials.secondaryGlass, boxShadow: materials.secondaryShadow }}>取消</span>
+        <span className="yb-dark-samples__button" style={{ background: semantic.surfaceMuted, color: semantic.muted }}>暂不可用</span>
+        <span className="yb-dark-samples__button" style={{ background: materials.selectedGlass, boxShadow: materials.selectedRim, color: semantic.onBrand }}>已选游戏</span>
+        <span className="yb-dark-samples__button" style={{ background: semantic.selection, color: semantic.brand, border: `1px solid ${semantic.brand}` }}>已选队友</span>
+      </div>
+      <div className="yb-dark-samples__card" aria-label="暗黑订单状态">
+        {statusLabels.map(([label, status]) => <span key={label} className="yb-dark-samples__status" style={{ background: status.background, color: status.text, borderColor: status.border }}>{label}</span>)}
+      </div>
+    </div>
+  </section>
+}
+export default function Component() { return <div className="yb-theme"><ComponentSamples/><DarkSamples/><DesignMdBatchShowcase config={config}/></div> }

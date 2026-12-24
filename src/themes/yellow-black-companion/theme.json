@@ -13,8 +13,8 @@
     "brand": "黄黑陪玩平台",
     "titleZh": "黄黑陪玩平台主题",
     "titleEn": "Yellow Black Companion",
-    "descriptionZh": "面向 Windows 游戏陪玩客户端的黄黑高保真主题。",
-    "descriptionEn": "A yellow and black Windows gaming companion client theme."
+    "descriptionZh": "面向 Windows 游戏陪玩客户端的浅色与暗黑高保真主题。",
+    "descriptionEn": "A yellow and black Windows gaming companion client theme with light and dark appearances."
   },
   "tags": {
     "sourceTags": [],
@@ -25,6 +25,7 @@
     ],
     "designTags": [
       "明亮",
+      "暗黑",
       "游戏陪玩",
       "桌面客户端"
     ],
@@ -123,6 +124,86 @@
       "buttonHeight": "48px",
       "inputHeight": "36px",
       "dialogWidth": "375px"
+    },
+    "dark": {
+      "semantic": {
+        "canvas": "#15171D",
+        "input": "#1C1F27",
+        "surface": "#272B34",
+        "surfaceMuted": "#303540",
+        "ink": "#F1F2F5",
+        "secondary": "#C3C8D2",
+        "muted": "#A8B0BE",
+        "border": "#3C424F",
+        "controlBorder": "#646E80",
+        "brand": "#FFD60A",
+        "onBrand": "#1D2129",
+        "selection": "#49401F",
+        "danger": "#FF797D",
+        "dangerFill": "#C52F40",
+        "success": "#8FDBAD",
+        "blue": "#9DC8FF",
+        "rating": "#FFC276",
+        "progressTrack": "#404857"
+      },
+      "materials": {
+        "primaryGlass": "linear-gradient(155deg, #FFF0A3, #FFD60A 53%, #EAB00B)",
+        "primaryShadow": "inset 0 1px 2px #FFF9CD, inset 0 -2px 4px #9B610044, 0 3px 9px #09070555",
+        "secondaryGlass": "linear-gradient(155deg, #4A5363, #353C49 51%, #2C313C)",
+        "secondaryShadow": "inset 0 1px 2px #A9B5CC80, inset 0 -2px 4px #0E121966, 0 3px 9px #0005",
+        "selectedGlass": "linear-gradient(155deg, #FFF1A6, #FFDF54 54%, #E9AD16)",
+        "selectedRim": "inset 0 0 0 1px #E9B828, inset 0 2px 2px #FFF7CD, 0 2px 5px #0004",
+        "dialogHeader": "linear-gradient(115deg, #3A3941, #494337)",
+        "progressFill": "linear-gradient(90deg, #E6AA2C, #FFDF64)",
+        "elevation": "0 16px 48px rgb(0 0 0 / 40%)",
+        "overlay": "rgb(8 10 14 / 64%)",
+        "confirmationOverlay": "rgb(8 10 14 / 70%)"
+      },
+      "statuses": {
+        "pending": {
+          "text": "#FFCE91",
+          "background": "#473525",
+          "border": "#926438"
+        },
+        "active": {
+          "text": "#B8D9FF",
+          "background": "#263958",
+          "border": "#577AAC"
+        },
+        "completed": {
+          "text": "#A6EBC8",
+          "background": "#243D35",
+          "border": "#4F8873"
+        },
+        "error": {
+          "text": "#FFADB4",
+          "background": "#4B2C34",
+          "border": "#A45663"
+        },
+        "neutral": {
+          "text": "#D2D9E5",
+          "background": "#303644",
+          "border": "#626E81"
+        },
+        "male": {
+          "text": "#B9DDFF",
+          "background": "#213A54",
+          "border": "#577CAA"
+        },
+        "female": {
+          "text": "#FFD0ED",
+          "background": "#4A2C46",
+          "border": "#A25D90"
+        }
+      },
+      "switch": {
+        "off": "#383B42",
+        "on": "#FFD60A",
+        "thumb": "#FFFFFF",
+        "disabledOff": "#2E3139",
+        "disabledOn": "#514A34",
+        "disabledThumb": "#959BA7"
+      }
     }
   },
   "previewImages": [
@@ -134,8 +215,8 @@
   "display": {
     "brand": "黄黑陪玩平台",
     "brandAlias": "Yellow Black Companion",
-    "description": "明亮的 Windows 游戏陪玩客户端主题。",
-    "descriptionEn": "Yellow accents, dark text and cool surfaces.",
+    "description": "Windows 游戏陪玩客户端浅色与暗黑主题。",
+    "descriptionEn": "Yellow accents on light and dark client surfaces.",
     "variant": "windows-client-high-fidelity",
     "distributionTags": [
       "Windows 客户端",
@@ -278,12 +359,14 @@
       "do": [
         "使用黄色主操作与深色文字。",
         "使用背景和形状共同区分选中状态。",
-        "检查键盘焦点和文字对比度。"
+        "检查键盘焦点和文字对比度。",
+        "暗黑模式使用冷灰黑分层、金黄主操作和浅色文字，保留原始图片与二维码。"
       ],
       "dont": [
         "不要用黄色细线独自表示焦点。",
         "不要将普通卡片统一涂黄。",
-        "不要改变原型既有业务规则。"
+        "不要改变原型既有业务规则。",
+        "暗黑模式避免统一反色、将大卡片整块涂黄或把浅字放在金黄按钮上。"
       ]
     },
     "radius": {
@@ -303,6 +386,116 @@
       "xl": "32px",
       "section": "32px",
       "source": "DESIGN.md"
-    }
+    },
+    "darkPalette": [
+      {
+        "color": "#15171D",
+        "labelZh": "画布",
+        "labelEn": "画布",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#1C1F27",
+        "labelZh": "内层背景",
+        "labelEn": "内层背景",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#272B34",
+        "labelZh": "卡片与弹窗",
+        "labelEn": "卡片与弹窗",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#303540",
+        "labelZh": "悬停与禁用背景",
+        "labelEn": "悬停与禁用背景",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#F1F2F5",
+        "labelZh": "主要文字",
+        "labelEn": "主要文字",
+        "textColor": "#1D2129"
+      },
+      {
+        "color": "#C3C8D2",
+        "labelZh": "次级文字",
+        "labelEn": "次级文字",
+        "textColor": "#1D2129"
+      },
+      {
+        "color": "#A8B0BE",
+        "labelZh": "辅助文字",
+        "labelEn": "辅助文字",
+        "textColor": "#1D2129"
+      },
+      {
+        "color": "#3C424F",
+        "labelZh": "分隔线",
+        "labelEn": "分隔线",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#646E80",
+        "labelZh": "控件边界",
+        "labelEn": "控件边界",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#FFD60A",
+        "labelZh": "品牌黄",
+        "labelEn": "品牌黄",
+        "textColor": "#1D2129"
+      },
+      {
+        "color": "#1D2129",
+        "labelZh": "黄色表面文字",
+        "labelEn": "黄色表面文字",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#49401F",
+        "labelZh": "大面积选中",
+        "labelEn": "大面积选中",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#FF797D",
+        "labelZh": "危险",
+        "labelEn": "危险",
+        "textColor": "#1D2129"
+      },
+      {
+        "color": "#C52F40",
+        "labelZh": "危险徽标",
+        "labelEn": "危险徽标",
+        "textColor": "#F1F2F5"
+      },
+      {
+        "color": "#8FDBAD",
+        "labelZh": "成功",
+        "labelEn": "成功",
+        "textColor": "#1D2129"
+      },
+      {
+        "color": "#9DC8FF",
+        "labelZh": "蓝色语义",
+        "labelEn": "蓝色语义",
+        "textColor": "#1D2129"
+      },
+      {
+        "color": "#FFC276",
+        "labelZh": "评分",
+        "labelEn": "评分",
+        "textColor": "#1D2129"
+      },
+      {
+        "color": "#404857",
+        "labelZh": "进度轨道",
+        "labelEn": "进度轨道",
+        "textColor": "#F1F2F5"
+      }
+    ]
   }
 }

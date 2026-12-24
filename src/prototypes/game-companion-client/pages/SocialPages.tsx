@@ -8,7 +8,7 @@ import type { ClientOrder } from '../data/accountMockData'
 import { groupMembersMockData } from '../data/groupMembersMockData'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  BatteryCharging, BellOff, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Globe2, Headphones,
+  BatteryCharging, BellOff, BrushCleaning, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Globe2, Headphones,
   CircleArrowDown, CircleArrowUp, Gift, ImagePlus, List, LockKeyhole, Maximize2, MessageCircle, Mic, MicOff, MoreHorizontal, Pencil,
   Power, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users,
   Volume2, VolumeX, Copy, X,
@@ -25,6 +25,7 @@ import type { GiftRecipient } from '../components/GiftPanel'
 import { AvatarMark } from '../components/AvatarMark'
 import { SystemNotificationIcon } from '../components/SystemNotificationIcon'
 import groupNotificationIcon from '../assets/generated/group-notification-round.webp'
+import platformSupportAvatar from '../assets/platform-support-mascot.png'
 import { OrderNumberCopy } from '../components/OrderNumberCopy'
 import { UserNameWithLevel } from '../components/UserNameWithLevel'
 import { CompanionProfileCard } from '../components/CompanionProfileCard'
@@ -400,12 +401,13 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
         {logic.activeMessagesTab === 'messages' ? <>
           <div className="conversation-filter" aria-label="会话类型">
             {(['all', 'direct', 'group'] as const).map((filter) => <button type="button" key={filter} className={kindFilter === filter ? 'is-active' : ''} onClick={() => setKindFilter(filter)}>{filter === 'all' ? '全部' : filter === 'direct' ? '私聊' : '群聊'}</button>)}
+            <button type="button" className="conversation-mark-all-read" aria-label="一键已读" title="一键已读" onClick={logic.markAllConversationsRead}><BrushCleaning size={18} /></button>
           </div>
           {kindFilter === 'group' && <button type="button" className="conversation-create-group" onClick={() => { setGroupDialog(true); setFeedback('') }}><Users size={15} />创建群聊</button>}
           <div className="conversation-list">
             <div className="conversation-fixed-feeds">
             {fixedMessageFeeds.filter((item) => !logic.chatSearch.trim() || item.title.includes(logic.chatSearch.trim())).map((item) => {
-              return <button type="button" key={item.id} className={`conversation-row conversation-row--fixed${logic.activeFixedFeed === item.id ? ' is-active' : ''}`} onClick={() => { logic.setActiveFixedFeed(item.id); logic.setSelectedProfileId(null); setGroupSettingsOpen(false) }}>{item.id === 'system' ? <SystemNotificationIcon /> : <span className="fixed-notification-icon fixed-notification-icon--group" aria-hidden="true"><img src={groupNotificationIcon} alt="" /></span>}<span className="conversation-row__copy"><span className="conversation-row__title"><strong>{item.title}</strong></span><small>{item.summary}</small></span></button>
+              return <button type="button" key={item.id} className={`conversation-row conversation-row--fixed${logic.activeFixedFeed === item.id ? ' is-active' : ''}`} onClick={() => { logic.setActiveFixedFeed(item.id); logic.setSelectedProfileId(null); setGroupSettingsOpen(false) }}>{item.id === 'platform-support' ? <span className="fixed-notification-icon fixed-notification-icon--support" aria-hidden="true"><img src={platformSupportAvatar} alt="" /><span className="fixed-notification-icon__support-label">客服</span></span> : item.id === 'system' ? <SystemNotificationIcon /> : <span className="fixed-notification-icon fixed-notification-icon--group" aria-hidden="true"><img src={groupNotificationIcon} alt="" /></span>}<span className="conversation-row__copy"><span className="conversation-row__title"><strong>{item.title}</strong></span>{item.summary && <small>{item.summary}</small>}</span></button>
             })}
             </div>
 

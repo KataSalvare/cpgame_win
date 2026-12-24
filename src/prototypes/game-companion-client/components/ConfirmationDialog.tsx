@@ -28,7 +28,7 @@ export function ConfirmationDialog({
     const controls = () => Array.from(wrapper?.querySelectorAll<HTMLElement>(
       'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]',
     ) ?? [])
-    if (!wrapper?.contains(previous)) controls()[0]?.focus()
+    if (!wrapper?.contains(previous)) controls()[0]?.focus({ preventScroll: true })
 
     const handleKey = (event: KeyboardEvent) => {
       if (!wrapper?.contains(document.activeElement)) return
@@ -50,7 +50,7 @@ export function ConfirmationDialog({
     wrapper?.addEventListener('keydown', handleKey)
     return () => {
       wrapper?.removeEventListener('keydown', handleKey)
-      if (previous instanceof HTMLElement && document.activeElement === document.body) previous.focus()
+      if (previous instanceof HTMLElement && document.activeElement === document.body) previous.focus({ preventScroll: true })
     }
   }, [])
 

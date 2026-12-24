@@ -27,6 +27,7 @@ export function DatePicker({ value, onChange, className, label }: DatePickerProp
   const triggerRef = useRef<HTMLInputElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
   const [popoverPosition, setPopoverPosition] = useState({ left: 0, top: 0 })
+  const [portalAppearance, setPortalAppearance] = useState<{ palette?: string; dark: boolean }>({ dark: false })
   const monthLabel = `${visibleMonth.getFullYear()}年${pad(visibleMonth.getMonth() + 1)}月`
   const days = useMemo(() => {
     const firstDay = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1)
@@ -36,6 +37,19 @@ export function DatePicker({ value, onChange, className, label }: DatePickerProp
 
   useEffect(() => {
     if (!open) return
+    const trigger = rootRef.current
+    const paletteRoot = trigger?.closest('[data-prototype-palette]')
+    const clientRoot = trigger?.closest('.game-companion-client, .gc-login-page')
+    const syncAppearance = () => {
+      const palette = paletteRoot?.getAttribute('data-prototype-palette') ?? undefined
+      const dark = clientRoot?.classList.contains('client-appearance--dark') ?? false
+      setPortalAppearance({ palette, dark })
+    }
+    const appearanceObserver = new MutationObserver(syncAppearance)
+    if (paletteRoot) appearanceObserver.observe(paletteRoot, { attributeFilter: ['data-prototype-palette'] })
+    if (clientRoot) appearanceObserver.observe(clientRoot, { attributeFilter: ['class'] })
+    syncAppearance()
+
     const updatePosition = () => {
       const rect = triggerRef.current?.getBoundingClientRect()
       if (!rect) return
@@ -57,6 +71,7 @@ export function DatePicker({ value, onChange, className, label }: DatePickerProp
     window.addEventListener('scroll', updatePosition, true)
     updatePosition()
     return () => {
+      appearanceObserver.disconnect()
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('resize', updatePosition)
@@ -90,7 +105,7 @@ export function DatePicker({ value, onChange, className, label }: DatePickerProp
       <button type="button" aria-label={`选择${label}`} title={`选择${label}`} aria-haspopup="dialog" aria-expanded={open} onClick={openCalendar}>
         <CalendarDays size={15} />
       </button>
-      {open && createPortal(<div ref={popoverRef} className="client-date-picker__popover" data-prototype-palette={document.querySelector('[data-prototype-palette]')?.getAttribute('data-prototype-palette') ?? undefined} role="dialog" aria-label={`${label}日期选择器`} style={{ left: popoverPosition.left, top: popoverPosition.top }}>
+      {open && createPortal(<div ref={popoverRef} className={`client-date-picker__popover${portalAppearance.dark ? ' client-appearance--dark' : ''}`} data-prototype-palette={portalAppearance.palette} role="dialog" aria-label={`${label}日期选择器`} style={{ left: popoverPosition.left, top: popoverPosition.top }}>
         <div className="client-date-picker__header">
           <strong>{monthLabel}</strong>
           <div>
