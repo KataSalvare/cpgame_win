@@ -392,7 +392,9 @@ function maskPhone(phone: string) {
   return phone.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2')
 }
 
-type SecurityView = 'overview' | 'real-name' | 'phone' | 'devices' | 'closure-terms' | 'closure-warning' | 'closure-phone' | 'closure-complete'
+let demoLoginPassword = ''
+
+type SecurityView = 'password' | 'overview' | 'real-name' | 'phone' | 'devices' | 'closure-terms' | 'closure-warning' | 'closure-phone' | 'closure-complete'
 
 function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, endedDeviceIds, onEndDevice, diamondBalance, beanBalance, realNameEntryClicks, onRealNameEntryClick, onNavigateClosure, onBackFromRealName, onReturnLogin, onOpenSupport, onClose }: {
   initialView?: SecurityView
@@ -411,6 +413,9 @@ function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, e
   onClose: () => void
 }) {
   const [view, setView] = useState<SecurityView>(initialView)
+  const [oldPassword, setOldPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [newPhone, setNewPhone] = useState('')
   const [code, setCode] = useState('')
   const [pendingDeviceId, setPendingDeviceId] = useState<string | null>(null)
@@ -455,8 +460,8 @@ function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, e
     setView('closure-complete')
   }
   const pendingDevice = mockDevices.find((device) => device.id === pendingDeviceId)
-  const activeTitle = view === 'overview' ? '账号安全' : view === 'real-name' ? '实名认证信息' : view === 'phone' ? '修改手机号' : view === 'devices' ? '登录设备' : view.startsWith('closure') ? '注销账号' : '结束登录'
-  const activeDescription = view === 'overview' ? '管理账号信息和登录设备。' : view === 'real-name' ? '当前账号已完成实名认证。' : view === 'phone' ? '验证新手机号后更新绑定信息。' : view === 'devices' ? '查看并管理登录中的设备。' : view === 'closure-terms' ? '请阅读注销账号协议。' : view === 'closure-warning' ? '请确认注销后果及账户余额。' : view === 'closure-phone' ? '验证绑定手机号后完成注销。' : view === 'closure-complete' ? '' : '确认结束该设备登录。'
+  const activeTitle = view === 'overview' ? '账号安全' : view === 'real-name' ? '实名认证信息' : view === 'password' ? (demoLoginPassword ? '修改登录密码' : '创建登录密码') : view === 'phone' ? '修改手机号' : view === 'devices' ? '登录设备' : view.startsWith('closure') ? '注销账号' : '结束登录'
+  const activeDescription = view === 'password' ? '' : view === 'overview' ? '管理账号信息和登录设备。' : view === 'real-name' ? '当前账号已完成实名认证。' : view === 'phone' ? '验证新手机号后更新绑定信息。' : view === 'devices' ? '查看并管理登录中的设备。' : view === 'closure-terms' ? '请阅读注销账号协议。' : view === 'closure-warning' ? '请确认注销后果及账户余额。' : view === 'closure-phone' ? '验证绑定手机号后完成注销。' : view === 'closure-complete' ? '' : '确认结束该设备登录。'
   if (pendingDevice) return <ConfirmationDialog overlayId="account-security-dialog" title="结束登录"
     message={activeDescription} confirmLabel="确认结束登录" onCancel={() => setPendingDeviceId(null)} onDismiss={onClose}
     onConfirm={() => { onEndDevice(pendingDevice.id); setPendingDeviceId(null); setFeedback('已结束该设备的登录') }}>
@@ -466,6 +471,8 @@ function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, e
       ? <><button type="button" className="client-button client-button--secondary" onClick={onOpenSupport}>联系客服</button><button type="button" className="client-button client-button--primary" onClick={onReturnLogin}>返回登录</button></>
       : view === 'devices' || view === 'real-name'
       ? <button type="button" className="client-button client-button--primary personal-security-back" onClick={() => { backToOverview(); if (view === 'real-name') onBackFromRealName() }}>返回</button>
+      : view === 'password'
+        ? <><button type="button" className="client-button client-button--secondary" onClick={backToOverview}>返回</button><button type="submit" form="personal-password-form" className="client-button client-button--primary">确认</button></>
       : view === 'phone'
         ? <><button type="button" className="client-button client-button--secondary" onClick={backToOverview}>返回</button><button type="submit" form="personal-phone-form" className="client-button client-button--primary">确认更换</button></>
         : view === 'closure-terms'
@@ -477,10 +484,12 @@ function AccountSecurityDialog({ initialView = 'overview', phone, onSavePhone, e
     {view === 'overview' ? <div className="personal-security-menu">
         <button type="button" className="personal-security-menu__row" onClick={() => { if (onRealNameEntryClick()) setView('real-name') }}><span><strong>实名认证</strong><small>{realNameEntryClicks === 0 ? '已实名' : '未实名'}</small></span><ChevronRight size={17} /></button>
         <button type="button" className="personal-security-menu__row" onClick={() => { setView('phone'); setError(''); setFeedback(''); setCodeSent(false); setNewPhone(''); setCode('') }}><span><strong>手机号</strong><small>{maskPhone(phone)}</small></span><ChevronRight size={17} /></button>
+        <button type="button" className="personal-security-menu__row" onClick={() => { setOldPassword(''); setNewPassword(''); setConfirmPassword(''); setError(''); setView('password') }}><span><strong>登录密码</strong><small>{demoLoginPassword ? '已设置' : '未设置'}</small></span><ChevronRight size={17} /></button>
         <button type="button" className="personal-security-menu__row" onClick={() => { setView('devices'); setError('') }}><span><strong>登录设备</strong><small>{mockDevices.filter((device) => !endedDeviceIds.includes(device.id)).length} 台设备</small></span><ChevronRight size={17} /></button>
         <button type="button" className="personal-security-menu__row is-danger" onClick={beginAccountClosure}><span><strong>注销账号</strong><small>注销后账号相关信息将按协议处理</small></span><ChevronRight size={17} /></button>
         {feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}
       </div>
+      : view === 'password' ? <form id="personal-password-form" className="personal-security-form" onSubmit={(event) => { event.preventDefault(); if (demoLoginPassword && oldPassword !== demoLoginPassword) return setError('原密码不正确。'); if (!newPassword) return setError('请输入新密码。'); if (newPassword !== confirmPassword) return setError('两次输入的密码不一致。'); demoLoginPassword = newPassword; setOldPassword(''); setNewPassword(''); setConfirmPassword(''); setError(''); setView('overview'); setFeedback('登录密码已保存') }}>{demoLoginPassword && <label className="personal-setting-field">原密码<input type="password" autoComplete="current-password" value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} placeholder="请输入原密码" /></label>}<label className="personal-setting-field">新密码<input type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="请输入新密码" /></label><label className="personal-setting-field">确认新密码<input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="请再次输入新密码" /></label>{error && <p className="personal-setting-error" role="alert">{error}</p>}</form>
       : view === 'phone' ? <form id="personal-phone-form" className="personal-security-form" onSubmit={changePhone}><div className="personal-bound-phone"><span>当前手机号</span><strong>{maskPhone(phone)}</strong></div><label className="personal-setting-field" htmlFor="personal-new-phone">新手机号<input id="personal-new-phone" type="tel" inputMode="numeric" maxLength={11} placeholder="请输入 11 位手机号" value={newPhone} onChange={(event) => { setNewPhone(event.target.value.replace(/\D/g, '').slice(0, 11)); setError('') }} /></label><div className="personal-setting-field"><label htmlFor="personal-phone-code">验证码</label><div className="personal-code-field"><input id="personal-phone-code" inputMode="numeric" maxLength={6} placeholder="输入 6 位验证码" value={code} onChange={(event) => { setCode(event.target.value.replace(/\D/g, '').slice(0, 6)); setError('') }} /><button type="button" className="client-button client-button--secondary" disabled={codeCountdown > 0} onClick={() => { if (!/^1\d{10}$/.test(newPhone)) { setError('请先输入正确的 11 位手机号。'); return } setCodeSent(true); setCodeCountdown(60); setFeedback('验证码已发送（演示：任意 6 位数字均可通过）'); setError('') }}>{codeCountdown > 0 ? `${codeCountdown}秒后重新获取` : codeSent ? '重新获取' : '获取验证码'}</button></div></div>{error && <p className="personal-setting-error" role="alert">{error}</p>}{feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}</form>
       : view === 'real-name' ? <dl className="personal-real-name-details"><div><dt>姓名</dt><dd>张**</dd></div><div><dt>身份证</dt><dd>350***********0014</dd></div></dl>
       : view === 'devices' ? <div className="personal-device-list">{mockDevices.filter((device) => !endedDeviceIds.includes(device.id)).map((device) => <article key={device.id}><span className="personal-device-icon"><Monitor size={17} /></span><div><strong>{device.name}{device.current && <small>当前设备</small>}</strong><span>{device.detail}</span></div>{device.current ? <span className="personal-device-current">当前使用</span> : <button type="button" className="client-button client-button--secondary" onClick={() => setPendingDeviceId(device.id)}>结束登录</button>}</article>)}{mockDevices.every((device) => endedDeviceIds.includes(device.id)) && <p className="personal-setting-empty">暂无其他登录设备</p>}{feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}</div>

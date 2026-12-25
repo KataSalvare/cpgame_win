@@ -66,7 +66,16 @@ function AgreementDialog({ agreement, onClose }: { agreement: Agreement; onClose
 
 function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreement) => void }) {
   const navigate = useNavigate()
-  const [activeMethod, setActiveMethod] = useState<'phone' | 'qr'>('phone')
+  const [activeMethod, setActiveMethod] = useState<'phone' | 'password' | 'qr'>('phone')
+  const [account, setAccount] = useState('')
+  const [password, setPassword] = useState('')
+  const [resetOpen, setResetOpen] = useState(false)
+  const [resetPhone, setResetPhone] = useState('')
+  const [resetCode, setResetCode] = useState('')
+  const [resetSent, setResetSent] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [resetError, setResetError] = useState('')
   const [accepted, setAccepted] = useState(true)
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
@@ -154,6 +163,7 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
 
   return (
     <main className="gc-login-layout">
+      {resetOpen && <div className="gc-login-agreement-overlay"><DialogPanel overlayId="login-reset-password" title="忘记密码" onClose={() => setResetOpen(false)} width={480} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setResetOpen(false)}>取消</button><button type="submit" form="reset-password-form" className="client-button client-button--primary">确认修改</button></>}><form id="reset-password-form" className="gc-login-form" onSubmit={(event) => { event.preventDefault(); if (!isPhoneNumber(resetPhone)) return setResetError('请输入正确的 11 位手机号。'); if (!resetSent || !/^\d{6}$/.test(resetCode)) return setResetError('请获取并输入 6 位验证码。'); if (!newPassword) return setResetError('请输入新密码。'); if (newPassword !== confirmPassword) return setResetError('两次输入的密码不一致。'); setResetOpen(false); setResetError(''); setNotice('密码修改成功，请登录') }}><label className="gc-login-field"><span>手机号</span><input type="tel" maxLength={11} value={resetPhone} onChange={(event) => { setResetPhone(event.target.value.replace(/\D/g, '')); setResetSent(false) }} placeholder="请输入手机号" /></label><label className="gc-login-field"><span>验证码</span><span className="gc-login-code-row"><input inputMode="numeric" maxLength={6} value={resetCode} onChange={(event) => setResetCode(event.target.value.replace(/\D/g, ''))} placeholder="6 位验证码" /><button type="button" className="gc-login-code-button" onClick={() => { if (!isPhoneNumber(resetPhone)) return setResetError('请输入正确的 11 位手机号。'); setResetError(''); setResetSent(true); setNotice('验证码已发送') }}>获取验证码</button></span></label><label className="gc-login-field"><span>新密码</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="请输入新密码" /></label><label className="gc-login-field"><span>确认新密码</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="请再次输入新密码" /></label>{resetError && <p className="gc-login-error" role="alert">{resetError}</p>}</form></DialogPanel></div>}
       {closurePending && !supportOpen && <div className="gc-login-agreement-overlay"><DialogPanel overlayId="login-closure-pending" title="账号注销申请审核中" onClose={() => setClosurePending(false)} width={480} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setClosurePending(false)}>返回</button><button type="button" className="client-button client-button--primary" onClick={() => setSupportOpen(true)}>联系客服</button></>}><p>账号注销申请已提交，正在审核中，预计7个工作日完成，如需帮助请联系客服</p></DialogPanel></div>}
       {supportOpen && <div className="gc-login-agreement-overlay"><PlatformSupportDialog open onClose={() => setSupportOpen(false)} /></div>}
       {cropFiles.length > 0 && <ImageCropDialog files={cropFiles} aspect={1} onSave={setAvatarDataUrl} onClose={() => setCropFiles([])} />}
@@ -171,6 +181,7 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
 
         {!completingProfile && <div className="gc-login-tabs" role="tablist" aria-label="登录方式">
           <button type="button" role="tab" id="gc-login-phone-tab" aria-selected={activeMethod === 'phone'} aria-controls="gc-login-phone-panel" onClick={() => { setActiveMethod('phone'); setError(''); setNotice('') }}>手机号登录</button>
+          <button type="button" role="tab" id="gc-login-password-tab" aria-selected={activeMethod === 'password'} aria-controls="gc-login-password-panel" onClick={() => { setActiveMethod('password'); setError(''); setNotice('') }}>账密登录</button>
           <button type="button" role="tab" id="gc-login-qr-tab" aria-selected={activeMethod === 'qr'} aria-controls="gc-login-qr-panel" onClick={() => { setActiveMethod('qr'); setError(''); setNotice('') }}>扫码登录</button>
         </div>}
 
@@ -203,6 +214,14 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
                 <button type="button" className="gc-login-code-button" onClick={sendCode} disabled={codeCountdown > 0}>{codeCountdown > 0 ? `${codeCountdown}秒后重新获取` : codeSent ? '重新获取' : '获取验证码'}</button>
               </span>
             </label>
+            {error && <p className="gc-login-error" role="alert"><CircleAlert size={14} />{error}</p>}
+            <button type="submit" className="gc-login-submit">登录并继续</button>
+          </form>
+        ) : activeMethod === 'password' ? (
+          <form id="gc-login-password-panel" role="tabpanel" aria-labelledby="gc-login-password-tab" className="gc-login-form" onSubmit={(event) => { event.preventDefault(); if (!accepted) return setError('请先勾选同意《用户协议》和《隐私协议》。'); if (!account.trim() || !password) return setError('请输入账号和密码。'); navigate('/game-companion-client') }}>
+            <label className="gc-login-field"><span>账号</span><input autoComplete="username" value={account} onChange={(event) => setAccount(event.target.value)} placeholder="请输入账号" /></label>
+            <label className="gc-login-field"><span>密码</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="请输入密码" /></label>
+            <button type="button" className="gc-login-refresh" onClick={() => { setResetError(''); setResetOpen(true) }}>忘记密码？</button>
             {error && <p className="gc-login-error" role="alert"><CircleAlert size={14} />{error}</p>}
             <button type="submit" className="gc-login-submit">登录并继续</button>
           </form>
