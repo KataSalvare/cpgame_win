@@ -90,6 +90,18 @@ export const games: Game[] = [
   { id: 'yanyun', name: '燕云十六声', shortName: '燕云', icon: new URL('../assets/games/燕云十六声@2x.webp', import.meta.url).href },
 ]
 
+// 仅供首页筛选展示，图标为通用占位素材，不代表游戏官方图标。
+export const homeExtraGames: Game[] = [
+  { id: 'home-apex', name: 'Apex英雄', shortName: 'APEX' },
+  { id: 'home-dnf', name: '地下城与勇士', shortName: 'DNF' },
+  { id: 'home-crossfire', name: '穿越火线', shortName: 'CF' },
+  { id: 'home-genshin', name: '原神', shortName: '原神' },
+  { id: 'home-minecraft', name: '我的世界', shortName: 'MC' },
+  { id: 'home-identity', name: '第五人格', shortName: '第五' },
+  { id: 'home-fc', name: '足球在线', shortName: '足球' },
+  { id: 'home-racing', name: 'QQ飞车', shortName: '飞车' },
+]
+
 export const banners: Banner[] = [
   { id: 'banner-01', eyebrow: '本周推荐', title: '找到一起开黑的好队友', description: '按游戏发现活跃俱乐部，浏览成员与服务资料。', actionLabel: '俱乐部精选' },
   { id: 'banner-02', eyebrow: '游戏专题', title: '战术配合，从默契开始', description: '查看不同游戏的俱乐部与陪玩成员。', actionLabel: '热门游戏' },
@@ -129,7 +141,10 @@ const homeClubMockData: Club[] = [
   { id: 'home-club-025', name: '拾光游戏坊', initials: '拾光', selfOperated: false, rating: 4.7, tags: ['轻松娱乐', '新手友好'], intro: '在友好交流中熟悉游戏，记录每次组队的快乐。', gameIds: ['lol', 'tft'], companionCount: 18, featured: true, followed: false },
   { id: 'home-club-026', name: '启航竞技团', initials: '启航', selfOperated: false, rating: 4.8, tags: ['竞技强队', '周末组队'], intro: '一起交流打法、练习配合，朝着新的目标出发。', gameIds: ['pubg', 'valorant'], companionCount: 22, featured: true, followed: false },
 ]
-export const homepageClubs: Club[] = [...clubs, ...homeClubMockData]
+export const homepageClubs: Club[] = [...clubs, ...homeClubMockData].map((club, index) => ({
+  ...club,
+  gameIds: [...club.gameIds, homeExtraGames[index % homeExtraGames.length].id],
+}))
 
 export const companions: Companion[] = [
   { id: 'companion-001', realNameVerified: true, talentCategories: ['popular', 'star'], onlineStatus: '在线', clubId: 'club-001', name: '林间晚风', initials: '晚风', gender: '女', age: 24, rating: 4.99, status: '接单中', region: '上海', tags: ['战术指挥', '温柔耐心', '稳定在线'], intro: '擅长信息沟通和团队配合，节奏清晰，交流轻松。', voiceMessage: { text: '你好，我是林间晚风，擅长信息沟通和团队配合，期待和你一起开黑。', duration: 8 }, gameIds: ['valorant', 'pubg'], orderCount: 1286 },

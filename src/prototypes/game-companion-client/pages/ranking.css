@@ -57,13 +57,13 @@
 [data-prototype-palette="high-fidelity"] .ranking-mine { border-color: #ead7a4; box-shadow: 0 4px 16px rgb(92 74 37 / 12%); }
 [data-prototype-palette="high-fidelity"] .ranking-mine-rank strong { color: #a66c00; }
 
-/* 排行榜游戏筛选与周期筛选保持同等高度。 */
-.game-companion-client .ranking-game-filter .home-game-list { gap: 8px; padding: 0 2px 4px; }
-.game-companion-client .ranking-game-filter .home-game-list .game-choice { min-height: 40px; height: 40px; flex: 0 0 auto; gap: 8px; padding: 0 12px; }
-.game-companion-client .ranking-game-filter .home-game-choice__mark:has(.game-icon) { width: 24px; height: 24px; flex-basis: 24px; }
-.game-companion-client .ranking-game-filter :is(.game-choice, .home-game-popover__option) > span:last-child { font-size: 16px; font-weight: 500; }
-.game-companion-client .ranking-game-filter .home-game-expand { width: 40px; min-height: 40px; flex-basis: 40px; }
-.game-companion-client .ranking-game-filter .home-game-popover__option { min-height: 40px; padding: 4px 8px; }
+/* 排行榜和俱乐部详情共用紧凑游戏筛选。 */
+.game-companion-client :is(.ranking-game-filter, .club-detail-page .club-game-filter) .home-game-list { gap: 8px; padding: 0 2px 4px; }
+.game-companion-client :is(.ranking-game-filter, .club-detail-page .club-game-filter) .home-game-list .game-choice { min-height: 40px; height: 40px; flex: 0 0 auto; gap: 8px; padding: 0 12px; }
+.game-companion-client :is(.ranking-game-filter, .club-detail-page .club-game-filter) .home-game-choice__mark:has(.game-icon) { width: 24px; height: 24px; flex-basis: 24px; }
+.game-companion-client :is(.ranking-game-filter, .club-detail-page .club-game-filter) :is(.game-choice, .home-game-popover__option) > span:last-child { font-size: 16px; font-weight: 500; }
+.game-companion-client :is(.ranking-game-filter, .club-detail-page .club-game-filter) .home-game-expand { width: 40px; min-height: 40px; flex-basis: 40px; }
+.game-companion-client :is(.ranking-game-filter, .club-detail-page .club-game-filter) .home-game-popover__option { min-height: 40px; padding: 4px 8px; }
 
 /* 四类榜单、周期和游戏筛选共用紧凑选项样式。 */
 .ranking-page .ranking-tabs { min-height: 40px; gap: 8px; padding: 0; }

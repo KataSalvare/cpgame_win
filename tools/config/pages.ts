@@ -67,7 +67,7 @@ const frontendPageConfig: Record<string, PageConfig | PageConfig[]> = {
     { path: '/game-companion-identity-verification', label: '实名认证', entryView: 'identity-verification', states: identityVerificationPageStates },
     { path: '/game-companion-search', label: '搜索', entryView: 'global-search', defaultHash: '#page=home&tool=global-search', states: identityVerificationPageStates },
     { path: '/game-companion-client', label: '首页', entryView: 'home', states: demoPageStates },
-    { path: '/game-companion-quick-match', label: '一键匹配', entryView: 'quick-match', defaultHash: '#page=home&tool=quick-match', states: identityVerificationPageStates },
+    { path: '/game-companion-quick-match', label: '自助下单', entryView: 'quick-match', defaultHash: '#page=home&tool=quick-match', states: identityVerificationPageStates },
     { path: '/game-companion-match-in-progress', label: '匹配中', entryView: 'quick-match-in-progress', defaultHash: '#page=home&tool=quick-match-in-progress', states: identityVerificationPageStates },
     { path: '/game-companion-talents', label: '大神', entryView: 'talents', states: demoPageStates },
     { path: '/game-companion-ranking', label: '排行榜', entryView: 'ranking', defaultHash: '#page=ranking', states: demoPageStates },

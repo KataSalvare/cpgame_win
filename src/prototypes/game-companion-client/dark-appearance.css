@@ -1092,3 +1092,13 @@
     }
   }
 }
+
+/* 首页游戏入口仅在名称上显示选中态。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client.client-appearance--dark :is(.home-page, .talents-page) .home-game-browser--compact .home-game-list .game-choice:is(.is-active, :hover, :not(.is-active)) { background: transparent; border-color: transparent; color: var(--prototype-text); box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client.client-appearance--dark :is(.home-page, .talents-page) .home-game-browser--compact .home-game-list .game-choice.is-active > span:last-child { background: var(--client-dark-selected-glass); box-shadow: var(--client-dark-selected-rim); color: var(--prototype-on-primary); }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client.client-appearance--dark .club-detail-page .club-game-filter {
+  & :is(.game-choice, .home-game-expand, .home-game-popover, .home-game-popover__option) { background: var(--prototype-surface); border-color: var(--prototype-border); color: var(--prototype-text); box-shadow: none; }
+  & :is(.game-choice, .home-game-expand, .home-game-popover__option):hover { background: var(--prototype-surface-muted); }
+  & :is(.game-choice, .home-game-popover__option).is-active { border-color: #e9b828; background: var(--client-dark-selected-glass); color: var(--prototype-on-primary); box-shadow: var(--client-dark-selected-rim); }
+}

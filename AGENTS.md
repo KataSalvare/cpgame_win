@@ -34,9 +34,9 @@
 
 ## 2. 开始任务时的规则路由
 
-按以下顺序读取上下文：
+按任务需要读取上下文，先查看目录、标题或搜索定位，再读取相关章节；跨页面流程、共享状态和全局约束也须覆盖。信息不足、存在冲突或需要全局判断时扩大范围，不得因节省 token 跳过必要检查。
 
-1. 根目录 `AGENTS.md`、`CONTEXT.md` 和 `README.md`。
+1. 根目录 `AGENTS.md`；按任务需要查阅 `CONTEXT.md` 和 `README.md` 的相关内容。
 2. 按修改范围读取对应规则：
 
    | 修改内容 | 必读规则 |
@@ -48,7 +48,7 @@
    | Worker、KV、Cloudflare 或批注 API | `rules/cloudflare-deployment-guide.md` |
    | 检查命令、提交和推送 | `rules/quality-gates-guide.md`、`rules/git-hooks-guide.md` |
 
-3. 涉及业务内容时，再读取目标原型的 PRD、SPEC、主题和补充模型文档。
+3. 涉及业务内容时，查阅目标原型 PRD、SPEC、主题和补充模型文档的相关章节及适用的全局约束。页面设计或视觉调整仍须按第 1 节核对主题、SPEC、模式与公共组件。
 
 规则优先级为：用户明确要求 > 本文件 > 对应 `rules/` > PRD/SPEC/README 中的事实约束 > 现有代码。文档冲突或事实不明确时标记“待确认”，不要从 mock 数据自行推断生产逻辑。
 

@@ -270,10 +270,10 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
       <span className="match-mini-card__content"><strong>{hasCandidateList ? '等待选人' : '匹配中'}</strong>{hasCandidateList && <small>已匹配 {candidates.length} 位</small>}</span>
       <Maximize2 className="match-mini-card__restore" size={15} aria-hidden="true" />
     </div>}
-    {open && <section className={`match-panel${matchPanelDragging ? ' is-dragging' : ''}`} style={matchPanelPosition ? { left: matchPanelPosition.left, top: matchPanelPosition.top, right: 'auto' } : undefined} aria-label={matching ? '匹配中' : '一键匹配'}>
+    {open && <section className={`match-panel${matchPanelDragging ? ' is-dragging' : ''}`} style={matchPanelPosition ? { left: matchPanelPosition.left, top: matchPanelPosition.top, right: 'auto' } : undefined} aria-label={matching ? '匹配中' : '自助下单'}>
       <header className="match-panel__header is-draggable" onPointerDown={startMatchPanelDrag} onPointerMove={moveMatchPanel} onPointerUp={finishMatchPanelDrag} onPointerCancel={finishMatchPanelDrag}>
         <div className="match-panel__title-icon"><img className="client-quick-match-icon" src={quickMatchGamepad} alt="" /></div>
-        <div className="match-panel__heading"><h2>{matching ? '匹配中' : '一键匹配'}</h2></div>
+        <div className="match-panel__heading"><h2>{matching ? '匹配中' : '自助下单'}</h2></div>
         <button type="button" className="windows-icon-button" aria-label="最小化匹配面板" title="最小化" onClick={onMinimize}><Minimize2 size={16} /></button>
       </header>
 

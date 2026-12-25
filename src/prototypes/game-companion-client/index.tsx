@@ -451,7 +451,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     params.set('tool', 'quick-match')
     window.location.hash = params.toString()
   }, [])
-  // 批注定位：从工具层「标注说明」点击批注时，恢复到标注当时的一键匹配浮层状态
+  // 批注定位：从工具层「标注说明」点击批注时，恢复到标注当时的自助下单浮层状态
   useEffect(() => {
     const unregister = registerOverlayReveal('quick-match', () => {
       setIsMatching(false)
@@ -573,7 +573,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       collapsed={sidebarCollapsed}
       toggle={<button type="button" className="client-sidebar-toggle" aria-label={sidebarCollapsed ? '展开菜单' : '折叠菜单'} title={sidebarCollapsed ? '展开菜单' : '折叠菜单'} aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}>{sidebarCollapsed ? <ChevronsRight size={20} strokeWidth={1.7} /> : <ChevronsLeft size={20} strokeWidth={1.7} />}</button>}
       items={[
-        { id: 'quick-match', label: isMatching ? (matchCandidatesAvailable ? '等待选人' : '匹配中') : '一键匹配', icon: <img className="client-quick-match-icon" src={quickMatchGamepad} alt="" />, group: 'quick-match', groupTitle: '', variant: 'primary' },
+        { id: 'quick-match', label: isMatching ? (matchCandidatesAvailable ? '等待选人' : '匹配中') : '自助下单', icon: <img className="client-quick-match-icon" src={quickMatchGamepad} alt="" />, group: 'quick-match', groupTitle: '', variant: 'primary' },
         { id: 'home', label: '首页', icon: <MenuIcon name="home" />, group: 'main', groupTitle: '' },
         { id: 'talents', label: '大神', icon: <MenuIcon name="talents" />, group: 'main' },
         { id: 'ranking', label: '排行榜', icon: <MenuIcon name="ranking" />, group: 'main' },
