@@ -44,6 +44,7 @@ const receivedGiftCount = gifts.reduce((total, gift) => total + gift.count, 0)
 
 function ServiceGameFilter({ gameId, onSelect }: { gameId: string; onSelect: (gameId: string) => void }) {
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const filterRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -51,8 +52,13 @@ function ServiceGameFilter({ gameId, onSelect }: { gameId: string; onSelect: (ga
     document.addEventListener('pointerdown', closeOutside)
     return () => document.removeEventListener('pointerdown', closeOutside)
   }, [open])
-  return <div className="service-game-filter" ref={filterRef} onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}>
-    <span>游戏</span><button type="button" className="service-game-filter__trigger" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((value) => !value)}>{games.find((game) => game.id === gameId)?.name ?? '全部游戏'}<ChevronDown size={16} /></button>
+  return <div className="service-game-filter" ref={filterRef} onKeyDown={event => {
+    if (event.key !== 'Escape' || !open) return
+    event.stopPropagation()
+    setOpen(false)
+    triggerRef.current?.focus()
+  }}>
+    <span>游戏</span><button ref={triggerRef} type="button" className="service-game-filter__trigger" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((value) => !value)}>{games.find((game) => game.id === gameId)?.name ?? '全部游戏'}<ChevronDown size={16} /></button>
     {open && <div className="home-game-popover service-game-filter__popover" role="group" aria-label="游戏筛选">{games.map((game) => <button key={game.id} type="button" className={`home-game-popover__option${gameId === game.id ? ' is-active' : ''}`} aria-pressed={gameId === game.id} onClick={() => { onSelect(game.id); setOpen(false) }}><span className="game-choice__mark home-game-choice__mark">{game.icon && <img className="game-icon" src={game.icon} alt="" />}</span><span>{game.name}</span></button>)}</div>}
   </div>
 }

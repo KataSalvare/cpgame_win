@@ -1,3 +1,4 @@
+import { availableOrderCoupons, orderAmountAfterCoupon } from '../orderPricing'
 import { RechargeCouponSelect } from '../components/RechargeCouponSelect'
 import type { RechargeCoupon } from '../data/storeMockData'
 import { CurrencyInfoButton } from '../components/CurrencyInfoButton'
@@ -10,7 +11,7 @@ import { GlassButton } from '@/themes/yellow-black-companion/components'
 import { NoticeDialog } from '@/themes/grayscale-prototype/components/NoticeDialog'
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 import { GenderAgeBadge } from '../components/GenderAgeBadge'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowLeftRight, ArrowUpFromLine, ChevronDown, ChevronRight, Clock3, Coins, Copy, CreditCard, Gift, History, ImagePlus, MessageCircle, Search, Star, Ticket, WalletCards, X, Plus, BadgeCheck, Trash2 } from 'lucide-react'
 import { BalanceRefreshButton } from '../components/BalanceRefreshButton'
 import { AvatarMark } from '../components/AvatarMark'
@@ -246,6 +247,7 @@ type OrdersPageProps = StateProps & {
   initialTab?: '我的下单' | '我的接单' | '考生订单' | '考官订单'
   onTabChange: (tab: '我的下单' | '我的接单' | '考生订单' | '考官订单') => void
   orders: ClientOrder[]
+  coupons: RechargeCoupon[]
   selectedOrderId: string | null
   diamondBalance: number
   onSelectOrder: (orderId: string | null) => void
@@ -253,7 +255,7 @@ type OrdersPageProps = StateProps & {
   onUpdateStatus: (orderId: string, status: OrderStatus) => void
   onPayPendingOrder: (orderId: string) => boolean
   onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void
-  onRenewOrder: (orderId: string, quantity: number) => boolean
+  onRenewOrder: (orderId: string, quantity: number, couponId?: string) => boolean
   onOpenRecharge: () => void
   onOpenSupport: () => void
   onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void
@@ -268,7 +270,7 @@ type OrdersPageProps = StateProps & {
 }
 const orderStatuses: OrderStatus[] = ['待接单', '待服务', '服务中', '已暂停', '待用户确认', '已完成', '已取消']
 
-export function OrdersPage({ pageState, onRetry, initialTab: tab = '我的下单', onTabChange, orders, selectedOrderId, diamondBalance, onSelectOrder, onReorder, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenRecharge, onOpenSupport, onSaveReview, workbench, examCandidateOrders, examProctorOrders, selectedExamOrderId, onSelectExamOrder, onCancelExamOrder, onSubmitExamMaterials, onPayExamOrder }: OrdersPageProps) {
+export function OrdersPage({ pageState, onRetry, initialTab: tab = '我的下单', onTabChange, orders, selectedOrderId, diamondBalance, coupons, onSelectOrder, onReorder, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenRecharge, onOpenSupport, onSaveReview, workbench, examCandidateOrders, examProctorOrders, selectedExamOrderId, onSelectExamOrder, onCancelExamOrder, onSubmitExamMaterials, onPayExamOrder }: OrdersPageProps) {
   const [filter, setFilter] = useState<'全部' | OrderStatus>('全部')
   const [searchByTab, setSearchByTab] = useState<Record<'我的下单' | '考生订单' | '考官订单', string>>({ 我的下单: '', 考生订单: '', 考官订单: '' })
   const [workbenchFilter, setWorkbenchFilter] = useState('全部')
@@ -308,9 +310,9 @@ export function OrdersPage({ pageState, onRetry, initialTab: tab = '我的下单
       </div>
       {renderOrderSearch('我的下单')}
       </div>
-      {filteredOrders.length === 0 ? <div className="account-empty-inline"><History size={22} /><strong>没有符合条件的订单</strong><button type="button" className="client-button client-button--secondary" onClick={() => { setFilter('全部'); onSelectOrder(null) }}>查看全部订单</button></div> : <div className="orders-list" role="group" aria-label="订单列表">
+      {filteredOrders.length === 0 ? <div className="account-empty-inline"><History size={22} /><strong>没有符合条件的订单</strong><button type="button" className="client-button client-button--secondary" onClick={() => { setFilter('全部'); setSearchByTab(current => ({ ...current, 我的下单: '' })); onSelectOrder(null) }}>查看全部订单</button></div> : <div className="orders-list" role="group" aria-label="订单列表">
         <div className="order-list-header"><span>订单号</span><span>陪玩信息</span><span>服务信息</span><span>时长</span><span className="order-price-columns"><span>单价</span><span>实付</span></span><span className="order-header-grayscale">状态 / 快捷操作</span><span className="order-header-high-fidelity">状态</span><span className="order-header-high-fidelity">操作</span></div>
-        {filteredOrders.map((order) => <OrderCard order={order} key={order.id} selected={selectedOrderId === order.id} diamondBalance={diamondBalance} onSelect={() => onSelectOrder(order.id)} onReorder={() => onReorder(order)} onUpdateStatus={onUpdateStatus} onPayPendingOrder={onPayPendingOrder} onRequestEarlyEnd={onRequestEarlyEnd} onRenewOrder={onRenewOrder} onOpenRecharge={onOpenRecharge} onOpenSupport={onOpenSupport} onSaveReview={onSaveReview} />)}
+        {filteredOrders.map((order) => <OrderCard order={order} key={order.id} selected={selectedOrderId === order.id} diamondBalance={diamondBalance} coupons={coupons} onSelect={() => onSelectOrder(order.id)} onReorder={() => onReorder(order)} onUpdateStatus={onUpdateStatus} onPayPendingOrder={onPayPendingOrder} onRequestEarlyEnd={onRequestEarlyEnd} onRenewOrder={onRenewOrder} onOpenRecharge={onOpenRecharge} onOpenSupport={onOpenSupport} onSaveReview={onSaveReview} />)}
       </div>}
     </section>
     }
@@ -364,12 +366,24 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
   const [remark, setRemark] = useState('')
   const [tipInput, setTipInput] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('wallet')
+  const serviceTrigger = useRef<HTMLButtonElement>(null)
+  const payTrigger = useRef<HTMLButtonElement>(null)
+  const restorePayFocus = useRef(false)
   const [servicePickerOpen, setServicePickerOpen] = useState(false)
   const [selectedGameId, setSelectedGameId] = useState('')
   const [selectedPlayName, setSelectedPlayName] = useState('')
   const [selectedLevelName, setSelectedLevelName] = useState('')
   const [completedOrderId, setCompletedOrderId] = useState<string | null>(null)
   const [checkoutDialog, setCheckoutDialog] = useState<'notice' | 'payment' | 'recharge' | null>(null)
+  const dismissCheckout = () => {
+    restorePayFocus.current = true
+    setCheckoutDialog(null)
+  }
+  useLayoutEffect(() => {
+    if (checkoutDialog || !restorePayFocus.current) return
+    restorePayFocus.current = false
+    payTrigger.current?.focus({ preventScroll: true })
+  }, [checkoutDialog])
   const [noticeTab, setNoticeTab] = useState<'club' | 'service'>('club')
   const [skipNoticeForSession, setSkipNoticeForSession] = useState(false)
   const [noticeSkipped, setNoticeSkipped] = useState(() => sessionStorage.getItem('checkout-order-notice-skipped') === 'true')
@@ -385,10 +399,10 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
   const selectedPaymentCard = paymentCards.find((card) => card.id === paymentMethod)
   const discountRate = selectedPaymentCard?.serviceDiscountRate ?? 1
   const discountedServiceAmount = Math.round(serviceAmount * discountRate)
-  const orderCoupons = coupons.filter(coupon => coupon.kind && coupon.status === '可用')
+  const orderCoupons = availableOrderCoupons(coupons)
   const selectedCoupon = orderCoupons.find(coupon => coupon.id === couponId)
   const beforeCoupon = discountedServiceAmount + tipAmount
-  const amount = selectedCoupon?.kind === 'order-free' ? 0 : selectedCoupon?.kind === 'order-discount' ? Math.round(beforeCoupon * (selectedCoupon.discountRate ?? 1)) : beforeCoupon
+  const amount = orderAmountAfterCoupon(beforeCoupon, selectedCoupon)
   const selectedPaymentBalance = selectedPaymentCard?.balance ?? diamondBalance
   const validTip = tipInput === '' || (Number.isInteger(parsedTipAmount) && parsedTipAmount >= 10 && parsedTipAmount <= 1_000_000)
   const beginPayment = () => {
@@ -428,6 +442,7 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
   const selectService = (serviceId: string) => {
     setQuantity(1)
     setServicePickerOpen(false)
+    serviceTrigger.current?.focus()
     onSelectService(serviceId)
   }
   const selectedGame = serviceTree.find((node) => node.gameId === selectedGameId)
@@ -443,8 +458,18 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
       <section className="client-card checkout-service-card">
         <div className="client-section-heading"><div><h2>服务信息</h2></div><span className="client-badge">{checkoutCompanions.length === 1 ? '单陪服务' : `${checkoutCompanions.length} 人服务`}</span></div>
         <div className="checkout-companion-list">{checkoutCompanions.map((item) => <div className="checkout-companion" key={item.id}><div className="checkout-companion__avatars"><AvatarMark initials={item.initials} size="md" /></div><div className="checkout-companion__details"><div className="checkout-companion__person"><UserNameWithLevel name={item.name} identityId={item.id} /><GenderAgeBadge gender={item.gender} age={item.age} /></div><small className="checkout-companion__club">{clubs.find((club) => club.id === item.clubId)?.name}</small></div><button type="button" className="client-button client-button--primary client-button--small checkout-companion__communicate" onClick={() => onCommunicate(item.id)}><MessageCircle size={14} />马上沟通</button></div>)}</div>
-        <div className="checkout-service-facts"><span>选择服务</span><div className="checkout-service-picker">
-          <button type="button" className="checkout-service-picker__trigger" disabled={orderSelectionMode === 'locked'} aria-expanded={servicePickerOpen} onClick={() => servicePickerOpen ? setServicePickerOpen(false) : openServicePicker()}><span><strong>{games.find((game) => game.id === service.gameId)?.name} · {service.playName} · {service.levelName}{orderSelectionMode === 'locked' ? ` · ${service.unit}服务` : ''}</strong></span>{orderSelectionMode === 'locked' ? <span className="checkout-service-picker__locked">已锁定</span> : <ChevronDown size={16} />}</button>
+        <div className="checkout-service-facts"><span>选择服务</span><div className="checkout-service-picker"
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setServicePickerOpen(false)
+          }}
+          onKeyDown={event => {
+            if (!servicePickerOpen || event.key !== 'Escape') return
+            event.preventDefault()
+            event.stopPropagation()
+            setServicePickerOpen(false)
+            serviceTrigger.current?.focus()
+          }}>
+          <button ref={serviceTrigger} type="button" aria-haspopup="dialog" className="checkout-service-picker__trigger" disabled={orderSelectionMode === 'locked'} aria-expanded={servicePickerOpen} onClick={() => servicePickerOpen ? setServicePickerOpen(false) : openServicePicker()}><span><strong>{games.find((game) => game.id === service.gameId)?.name} · {service.playName} · {service.levelName}{orderSelectionMode === 'locked' ? ` · ${service.unit}服务` : ''}</strong></span>{orderSelectionMode === 'locked' ? <span className="checkout-service-picker__locked">已锁定</span> : <ChevronDown size={16} />}</button>
           {servicePickerOpen && <div className="checkout-service-picker__panel" role="dialog" aria-label="选择服务">
             {orderSelectionMode === 'service' ? <>
               <div className="checkout-cascader-results" role="listbox" aria-label="可选的具体服务">
@@ -463,7 +488,7 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
         </div></div>
         <div className="checkout-service-unit-price"><span>服务单价</span><strong>{service.price} 金豆 / {service.unit}</strong></div>
         <div className="checkout-order-parameters"><fieldset className="checkout-duration"><legend>服务时长</legend><div className="checkout-duration__controls"><button type="button" className="checkout-duration__stepper" aria-label="减少服务时长" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}><span aria-hidden="true">−</span></button><label><input type="number" min="1" step="1" value={quantity} aria-label={`服务时长，${service.unit}`} onChange={(event) => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 1) setQuantity(value) }} /><span>{service.unit}</span></label><button type="button" className="checkout-duration__stepper" aria-label="增加服务时长" onClick={() => setQuantity((value) => value + 1)}><span aria-hidden="true">+</span></button></div>{service.unit === '小时' && <div className="checkout-duration__shortcuts">{[3, 6, 12].map((value) => <button type="button" key={value} className={`client-choice-button${quantity === value ? ' is-active' : ''}`} aria-pressed={quantity === value} onClick={() => setQuantity(value)}>{value} 小时</button>)}</div>}</fieldset>
-          <label className="checkout-tip"><span>加价 <small>选填</small></span><div><input aria-label="加价金额，金豆" type="number" min="10" max="1000000" step="1" inputMode="numeric" value={tipInput} onChange={(event) => setTipInput(event.target.value)} placeholder="加价范围10～100万" /><span>金豆 / 人</span></div>{!validTip && <small className="checkout-tip-error" role="alert">加价需为 10～1,000,000 的整数金豆。</small>}</label>
+          <label className="checkout-tip"><span>加价 <small>选填</small></span><div><input aria-label="加价金额，金豆" aria-invalid={!validTip} type="number" min="10" max="1000000" step="1" inputMode="numeric" value={tipInput} onChange={(event) => setTipInput(event.target.value)} placeholder="加价范围10～100万" /><span>金豆 / 人</span></div>{!validTip && <small className="checkout-tip-error" role="alert">加价需为 10～1,000,000 的整数金豆。</small>}</label>
         </div>
         <label className="checkout-remark"><span>订单备注 <small>选填</small></span><textarea value={remark} maxLength={100} onChange={(event) => setRemark(event.target.value)} placeholder="告诉陪玩你的需求，最多100字" rows={3} /><small className="checkout-remark__count">{remark.length}/100</small></label>
       </section>
@@ -471,21 +496,21 @@ export function CheckoutPage({ pageState, onRetry, orderService, orderSelectionM
         <h2>支付信息</h2>
         <fieldset className="checkout-payment-options"><legend>支付方式</legend>
           <label className={`checkout-payment-option${paymentMethod === 'wallet' ? ' is-active' : ''}`}><input type="radio" name="checkout-payment-source" aria-label="金豆钱包" checked={paymentMethod === 'wallet'} onChange={() => setPaymentMethod('wallet')} /><span><strong>金豆钱包</strong><small>{diamondBalance.toLocaleString()} 金豆</small></span></label>
-          {paymentCards.map((card) => { const cardTotal = Math.round(serviceAmount * card.serviceDiscountRate) + tipAmount; const cardAmount = selectedCoupon?.kind === 'order-free' ? 0 : selectedCoupon?.kind === 'order-discount' ? Math.round(cardTotal * (selectedCoupon.discountRate ?? 1)) : cardTotal; const enough = card.balance >= cardAmount; return <label className={`checkout-payment-option${paymentMethod === card.id ? ' is-active' : ''}${enough ? '' : ' is-disabled'}`} key={card.id}><input type="radio" name="checkout-payment-source" aria-label={`尊享卡 ${card.name}，服务 ${Math.round(card.serviceDiscountRate * 100)} 折，余额 ${card.balance} 金豆${enough ? '' : '，余额不足'}`} checked={paymentMethod === card.id} disabled={!enough} onChange={() => setPaymentMethod(card.id)} /><span><strong>{card.name} · 服务 {Math.round(card.serviceDiscountRate * 100)} 折</strong><small>{card.balance.toLocaleString()} 金豆{enough ? '' : ' · 余额不足'}</small></span></label> })}
+          {paymentCards.map((card) => { const cardTotal = Math.round(serviceAmount * card.serviceDiscountRate) + tipAmount; const cardAmount = orderAmountAfterCoupon(cardTotal, selectedCoupon); const enough = card.balance >= cardAmount; return <label className={`checkout-payment-option${paymentMethod === card.id ? ' is-active' : ''}${enough ? '' : ' is-disabled'}`} key={card.id}><input type="radio" name="checkout-payment-source" aria-label={`尊享卡 ${card.name}，服务 ${Math.round(card.serviceDiscountRate * 100)} 折，余额 ${card.balance} 金豆${enough ? '' : '，余额不足'}`} checked={paymentMethod === card.id} disabled={!enough} onChange={() => setPaymentMethod(card.id)} /><span><strong>{card.name} · 服务 {Math.round(card.serviceDiscountRate * 100)} 折</strong><small>{card.balance.toLocaleString()} 金豆{enough ? '' : ' · 余额不足'}</small></span></label> })}
         </fieldset>
-        <div className="checkout-coupon"><span>优惠券</span><RechargeCouponSelect coupons={orderCoupons} amount={beforeCoupon} selectedCoupon={selectedCoupon ?? null} discount={beforeCoupon - amount} currency="金豆" showDiscount={false} onChange={id => setCouponId(id ?? '')} /></div>
+        <OrderCouponField coupons={orderCoupons} subtotal={beforeCoupon} selectedCoupon={selectedCoupon} onChange={setCouponId} />
         <div className="checkout-summary-line"><span>服务小计</span><strong>{serviceAmount.toLocaleString()} 金豆</strong></div>
         {selectedPaymentCard && discountRate < 1 && <div className="checkout-summary-line"><span>尊享卡优惠（{Math.round(discountRate * 100)} 折）</span><strong>−{(serviceAmount - discountedServiceAmount).toLocaleString()} 金豆</strong></div>}
         {selectedCoupon && <div className="checkout-summary-line"><span>优惠券减免</span><strong>−{(beforeCoupon - amount).toLocaleString()} 金豆</strong></div>}
         <div className="checkout-summary-line"><span>加价</span><strong>{tipAmount.toLocaleString()} 金豆</strong></div>
         <div className="checkout-summary-line checkout-summary-line--balance"><span>{selectedPaymentCard ? '尊享卡余额' : '金豆余额'}</span><strong>{selectedPaymentBalance.toLocaleString()} 金豆</strong></div>
         <div className="checkout-total"><span>应付金额</span><strong>{amount.toLocaleString()} <small>金豆</small></strong></div>
-        {!service.canAcceptOrders ? <div className="checkout-insufficient" role="status"><strong>暂不可接单</strong><button type="button" className="client-button client-button--secondary" onClick={openServicePicker}>选择其他服务</button></div> : <button type="button" className="client-button client-button--primary checkout-pay-button" disabled={!validTip || (selectedPaymentCard !== undefined && selectedPaymentBalance < amount)} onClick={beginPayment}><Coins size={16} />确认支付</button>}
+        {!service.canAcceptOrders ? <div className="checkout-insufficient" role="status"><strong>暂不可接单</strong><button type="button" className="client-button client-button--secondary" onClick={openServicePicker}>选择其他服务</button></div> : <button ref={payTrigger} type="button" className="client-button client-button--primary checkout-pay-button" disabled={!validTip || (selectedPaymentCard !== undefined && selectedPaymentBalance < amount)} onClick={beginPayment}><Coins size={16} />确认支付</button>}
       </aside>
     </div>
-    {checkoutDialog === 'recharge' && !hideRechargePrompt && <ConfirmationDialog overlayId="checkout-recharge-confirmation" title="金豆余额不足" message={<>当前金豆余额不足，还差 <strong>{(amount - diamondBalance).toLocaleString()}</strong> 金豆，是否前去购买？</>} cancelLabel="稍后再说" confirmLabel="去购买" onCancel={() => setCheckoutDialog(null)} onConfirm={() => { setCheckoutDialog(null); onOpenWallet() }} />}
-    {checkoutDialog === 'payment' && <ConfirmationDialog overlayId="checkout-payment-confirmation" title="确认支付" message={<>本单将使用<strong>{selectedPaymentCard?.name ?? '金豆钱包'}</strong>支付，支付金额<strong>{amount.toLocaleString()}</strong>金豆</>} cancelLabel="再想想" confirmLabel="确认支付" onCancel={() => setCheckoutDialog(null)} onConfirm={() => { const id = onComplete(quantity, amount, remark, checkoutCompanions, tipAmount, selectedPaymentCard ? 'premium-card' : 'wallet', selectedPaymentCard?.id, selectedCoupon?.id); if (id && selectedCoupon) onUseCoupon(selectedCoupon.id); setCompletedOrderId(id); setCheckoutDialog(null) }} />}
-    {checkoutDialog === 'notice' && <NoticeDialog overlayId="checkout-order-notice" title="下单须知" onClose={() => setCheckoutDialog(null)} confirmLabel="同意并继续" reminder={{ checked: skipNoticeForSession, onChange: setSkipNoticeForSession }} onConfirm={() => { if (skipNoticeForSession) { sessionStorage.setItem('checkout-order-notice-skipped', 'true'); setNoticeSkipped(true) } setCheckoutDialog('payment') }}>
+    {checkoutDialog === 'recharge' && !hideRechargePrompt && <ConfirmationDialog overlayId="checkout-recharge-confirmation" title="金豆余额不足" message={<>当前金豆余额不足，还差 <strong>{(amount - diamondBalance).toLocaleString()}</strong> 金豆，是否前去购买？</>} cancelLabel="稍后再说" confirmLabel="去购买" onCancel={dismissCheckout} onConfirm={() => { setCheckoutDialog(null); onOpenWallet() }} />}
+    {checkoutDialog === 'payment' && <ConfirmationDialog overlayId="checkout-payment-confirmation" title="确认支付" message={<>应付金额 <strong>{amount.toLocaleString()}</strong> 金豆</>} cancelLabel="再想想" confirmLabel="确认支付" onCancel={dismissCheckout} onConfirm={() => { const id = onComplete(quantity, amount, remark, checkoutCompanions, tipAmount, selectedPaymentCard ? 'premium-card' : 'wallet', selectedPaymentCard?.id, selectedCoupon?.id); if (id && selectedCoupon) onUseCoupon(selectedCoupon.id); setCompletedOrderId(id); setCheckoutDialog(null) }} />}
+    {checkoutDialog === 'notice' && <NoticeDialog overlayId="checkout-order-notice" title="点单须知" onClose={dismissCheckout} confirmLabel="同意并继续" reminder={{ checked: skipNoticeForSession, onChange: setSkipNoticeForSession }} onConfirm={() => { if (skipNoticeForSession) { sessionStorage.setItem('checkout-order-notice-skipped', 'true'); setNoticeSkipped(true) } setCheckoutDialog('payment') }}>
           <div className="checkout-notice__tabs" role="tablist" aria-label="点单须知分类">
             <button type="button" role="tab" aria-selected={noticeTab === 'club'} className={noticeTab === 'club' ? 'is-active' : ''} onClick={() => setNoticeTab('club')}>俱乐部介绍</button>
             <button type="button" role="tab" aria-selected={noticeTab === 'service'} className={noticeTab === 'service' ? 'is-active' : ''} onClick={() => setNoticeTab('service')}>服务说明</button>
@@ -518,7 +543,7 @@ function TransactionList({ entries, showSettlement = false }: { entries: readonl
   </article>)}</div>
 }
 
-function OrderCard({ order, selected, diamondBalance, onSelect, onReorder, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenRecharge, onOpenSupport, onSaveReview }: { order: ClientOrder; selected: boolean; diamondBalance: number; onSelect: () => void; onReorder: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onOpenRecharge: () => void; onOpenSupport: () => void; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
+function OrderCard({ order, selected, diamondBalance, coupons, onSelect, onReorder, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenRecharge, onOpenSupport, onSaveReview }: { order: ClientOrder; selected: boolean; diamondBalance: number; coupons: RechargeCoupon[]; onSelect: () => void; onReorder: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number, couponId?: string) => boolean; onOpenRecharge: () => void; onOpenSupport: () => void; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
   const [activeAction, setActiveAction] = useState<string | null>(null)
   const displayedStatus = order.earlyEndPending ? '待陪玩确认' : order.status === '待用户确认' ? '待确认' : order.status
   const quickActions = order.earlyEndPending ? []
@@ -539,7 +564,7 @@ function OrderCard({ order, selected, diamondBalance, onSelect, onReorder, onUpd
       <span data-status={displayedStatus} className={`order-item__status order-item__status--${order.status === '已取消' ? 'cancelled' : order.status === '已完成' ? 'completed' : 'active'}`}>{displayedStatus}</span>
     </button>
     <div className={`order-item__actions${order.status === '服务中' ? ' order-item__actions--service' : ''}`} role="group" aria-label={`订单 ${order.id} 快捷操作`}>{quickActions.map((action) => <button type="button" key={action} className={`client-button ${action === '确认完成' || action === '支付' ? 'client-button--primary' : 'client-button--secondary'}`} onClick={() => action === '再次下单' ? onReorder() : action === '联系客服' ? onOpenSupport() : setActiveAction(action)}><TableActionLabel action={action} /></button>)}</div>
-    {activeAction && <OrderActionDialog order={order} action={activeAction} clubName={getOrderClubName(order)} diamondBalance={diamondBalance} onClose={() => setActiveAction(null)} onOpenRecharge={() => { setActiveAction(null); onOpenRecharge() }} onUpdateStatus={onUpdateStatus} onPayPendingOrder={onPayPendingOrder} onRequestEarlyEnd={onRequestEarlyEnd} onRenewOrder={onRenewOrder} onSaveReview={onSaveReview} />}
+    {activeAction && <OrderActionDialog order={order} action={activeAction} clubName={getOrderClubName(order)} diamondBalance={diamondBalance} coupons={coupons} onClose={() => setActiveAction(null)} onOpenRecharge={() => { setActiveAction(null); onOpenRecharge() }} onUpdateStatus={onUpdateStatus} onPayPendingOrder={onPayPendingOrder} onRequestEarlyEnd={onRequestEarlyEnd} onRenewOrder={onRenewOrder} onSaveReview={onSaveReview} />}
   </article>
 }
 
@@ -619,9 +644,9 @@ function useOrderDialogFocus(onClose: () => void) {
   return dialogRef
 }
 
-function OrderActionDialog({ order, action, clubName, diamondBalance, onClose, onOpenRecharge, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onSaveReview }: { order: ClientOrder; action: string; clubName: string; diamondBalance: number; onClose: () => void; onOpenRecharge: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
+function OrderActionDialog({ order, action, clubName, diamondBalance, coupons, onClose, onOpenRecharge, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onSaveReview }: { order: ClientOrder; action: string; clubName: string; diamondBalance: number; coupons: RechargeCoupon[]; onClose: () => void; onOpenRecharge: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number, couponId?: string) => boolean; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
   if (action === '评价' || action === '查看评价') return <OrderReviewDialog order={order} clubName={clubName} onClose={onClose} onSaveReview={onSaveReview} />
-  if (action === '续单') return <OrderRenewDialog order={order} diamondBalance={diamondBalance} onClose={onClose} onOpenRecharge={onOpenRecharge} onRenewOrder={onRenewOrder} />
+  if (action === '续单') return <OrderRenewDialog order={order} diamondBalance={diamondBalance} coupons={coupons} onClose={onClose} onOpenRecharge={onOpenRecharge} onRenewOrder={onRenewOrder} />
   if (action === '支付') return <OrderPaymentConfirmationDialog order={order} onClose={onClose} onPayPendingOrder={onPayPendingOrder} />
   return <OrderActionConfirmationDialog order={order} action={action} onClose={onClose} onUpdateStatus={onUpdateStatus} onPayPendingOrder={onPayPendingOrder} onRequestEarlyEnd={onRequestEarlyEnd} />
 }
@@ -655,11 +680,29 @@ function OrderActionConfirmationDialog({ order, action, onClose, onUpdateStatus,
   </ConfirmationDialog>
 }
 
-function OrderRenewDialog({ order, diamondBalance, onClose, onOpenRecharge, onRenewOrder }: { order: ClientOrder; diamondBalance: number; onClose: () => void; onOpenRecharge: () => void; onRenewOrder: (orderId: string, quantity: number) => boolean }) {
+function OrderCouponField({ coupons, subtotal, selectedCoupon, onChange }: {
+  coupons: RechargeCoupon[]
+  subtotal: number
+  selectedCoupon?: RechargeCoupon
+  onChange: (id: string) => void
+}) {
+  return <div className="checkout-coupon">
+    <span>优惠券</span>
+    <RechargeCouponSelect coupons={coupons} amount={subtotal} selectedCoupon={selectedCoupon ?? null}
+      discount={subtotal - orderAmountAfterCoupon(subtotal, selectedCoupon)} currency="金豆" showDiscount={false}
+      onChange={id => onChange(id ?? '')} />
+  </div>
+}
+
+function OrderRenewDialog({ order, diamondBalance, coupons, onClose, onOpenRecharge, onRenewOrder }: { order: ClientOrder; diamondBalance: number; coupons: RechargeCoupon[]; onClose: () => void; onOpenRecharge: () => void; onRenewOrder: (orderId: string, quantity: number, couponId?: string) => boolean }) {
   const [quantity, setQuantity] = useState(1)
   const [result, setResult] = useState<'form' | 'insufficient' | 'success'>('form')
-  const [successSummary, setSuccessSummary] = useState<{ duration: number; amount: number } | null>(null)
-  const amount = order.unitPrice * quantity
+  const [couponId, setCouponId] = useState('')
+  const [successSummary, setSuccessSummary] = useState<{ duration: number; amount: number; paid: number } | null>(null)
+  const subtotal = order.unitPrice * quantity
+  const orderCoupons = availableOrderCoupons(coupons)
+  const selectedCoupon = orderCoupons.find(coupon => coupon.id === couponId && subtotal >= coupon.threshold)
+  const amount = orderAmountAfterCoupon(subtotal, selectedCoupon)
   const updatedDuration = order.duration + quantity
   const updatedAmount = order.amount + amount
 
@@ -667,20 +710,26 @@ function OrderRenewDialog({ order, diamondBalance, onClose, onOpenRecharge, onRe
     title="金豆余额不足" message={<>当前金豆余额 {diamondBalance.toLocaleString()}，续单需要 {amount.toLocaleString()}，还差 <strong>{Math.max(0, amount - diamondBalance).toLocaleString()} 金豆</strong>。打开购买弹窗补充余额吗？</>} cancelLabel="稍后再说" confirmLabel="去购买"
     onCancel={() => setResult('form')} onConfirm={onOpenRecharge} />
 
-  if (result === 'success') return <ConfirmationDialog overlayId="order-renew-success" illustrationKind="paymentSuccess" title="续单成功"
-    message={<>已续 {quantity} {order.durationUnit}，支付 {amount.toLocaleString()} 金豆。订单总时长更新为 {successSummary?.duration ?? updatedDuration} {order.durationUnit}，订单总价为 {(successSummary?.amount ?? updatedAmount).toLocaleString()} 金豆。</>}
+  if (result === 'success' && successSummary) return <ConfirmationDialog overlayId="order-renew-success" illustrationKind="paymentSuccess" title="续单成功"
+    message={<>已续 {quantity} {order.durationUnit}，支付 {successSummary.paid.toLocaleString()} 金豆。订单总时长更新为 {successSummary.duration} {order.durationUnit}，订单总价为 {successSummary.amount.toLocaleString()} 金豆。</>}
     confirmLabel="完成" onConfirm={onClose} />
 
   return <ConfirmationDialog overlayId="order-renew" title="续单" cancelLabel="取消" confirmLabel="支付并续单" onCancel={onClose} onConfirm={() => {
-    if (onRenewOrder(order.id, quantity)) {
-      setSuccessSummary({ duration: updatedDuration, amount: updatedAmount })
+    if (onRenewOrder(order.id, quantity, selectedCoupon?.id)) {
+      setSuccessSummary({ duration: updatedDuration, amount: updatedAmount, paid: amount })
       setResult('success')
     } else {
       setResult('insufficient')
     }
   }}>
       <label className="order-renew-quantity"><span>续单数量</span><div className="order-renew-quantity__control"><button type="button" className="client-button client-button--secondary" aria-label="减少续单数量" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button><input type="number" min="1" step="1" value={quantity} aria-label={`续单数量，单位${order.durationUnit}`} onChange={(event) => setQuantity(Math.max(1, Math.floor(Number(event.target.value) || 1)))} /><button type="button" className="client-button client-button--secondary" aria-label="增加续单数量" onClick={() => setQuantity((value) => value + 1)}>＋</button></div></label>
-      <div className="order-renew-summary"><div><span>服务单价</span><strong>{order.unitPrice.toLocaleString()} 金豆 / {order.durationUnit}</strong></div><div><span>支付方式</span><strong>金豆钱包</strong></div><div><span>实付</span><strong>{amount.toLocaleString()} 金豆</strong></div></div>
+      <div className="order-renew-summary">
+        <div><span>服务单价</span><strong>{order.unitPrice.toLocaleString()} 金豆 / {order.durationUnit}</strong></div>
+        <div><span>支付方式</span><strong>金豆钱包</strong></div>
+        <OrderCouponField coupons={orderCoupons} subtotal={subtotal} selectedCoupon={selectedCoupon} onChange={setCouponId} />
+        {selectedCoupon && <div><span>优惠券减免</span><strong>−{(subtotal - amount).toLocaleString()} 金豆</strong></div>}
+        <div><span>实付</span><strong>{amount.toLocaleString()} 金豆</strong></div>
+      </div>
   </ConfirmationDialog>
 }
 
@@ -754,7 +803,7 @@ function OrderReviewDialog({ order, clubName, onClose, onSaveReview }: { order: 
   </div>{confirmDelete && <ConfirmationDialog overlayId="order-review-delete-confirm" title="删除评价" message={`确认删除${confirmDelete === 'companion' ? '陪玩' : '俱乐部'}评价吗？`} confirmLabel="确认删除" onCancel={() => setConfirmDelete(null)} onConfirm={() => { if (order.review) { const review = { ...order.review, [confirmDelete]: { ...order.review[confirmDelete], deleted: true } }; onSaveReview(order.id, review); setDrafts(current => ({ ...current, [confirmDelete]: review[confirmDelete] })) } setConfirmDelete(null) }} />}</>
 }
 
-export function OrderDetailPanel({ order, companion, diamondBalance, onContact, onReorder, onOpenRecharge, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenSupport, onSaveReview }: { order: ClientOrder; companion: Companion | undefined; diamondBalance: number; onContact: () => void; onReorder: () => void; onOpenRecharge: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number) => boolean; onOpenSupport: () => void; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
+export function OrderDetailPanel({ order, companion, diamondBalance, coupons, onContact, onReorder, onOpenRecharge, onUpdateStatus, onPayPendingOrder, onRequestEarlyEnd, onRenewOrder, onOpenSupport, onSaveReview }: { order: ClientOrder; companion: Companion | undefined; diamondBalance: number; coupons: RechargeCoupon[]; onContact: () => void; onReorder: () => void; onOpenRecharge: () => void; onUpdateStatus: (orderId: string, status: OrderStatus) => void; onPayPendingOrder: (orderId: string) => boolean; onRequestEarlyEnd: (orderId: string, completedQuantity?: number) => void; onRenewOrder: (orderId: string, quantity: number, couponId?: string) => boolean; onOpenSupport: () => void; onSaveReview: (orderId: string, review: ClientOrder['review'] | null) => void }) {
   const [activeAction, setActiveAction] = useState<string | null>(null)
   const game = games.find((item) => item.name === order.gameName)
   const countdownDuration = order.status === '待支付' ? 5 * 60 : order.status === '待用户确认' ? 24 * 60 * 60 : null
@@ -798,7 +847,7 @@ export function OrderDetailPanel({ order, companion, diamondBalance, onContact, 
       {!order.earlyEndPending && orderActions[order.status].filter(item => !order.isTransferred || item !== '提前结束').map((item) => { const action = item === '评价' && order.review ? '查看评价' : item; return <button type="button" key={action} className={`client-button ${action === '确认完成' || action === '支付' ? 'client-button--primary' : 'client-button--secondary'}`} onClick={() => action === '再次下单' ? onReorder() : action === '联系客服' ? onOpenSupport() : setActiveAction(action)}><TableActionLabel action={action} /></button> })}
     </div>
 
-    {activeAction && <OrderActionDialog order={order} action={activeAction} clubName={getOrderClubName(order)} diamondBalance={diamondBalance} onClose={() => setActiveAction(null)} onOpenRecharge={() => { setActiveAction(null); onOpenRecharge() }} onUpdateStatus={onUpdateStatus} onPayPendingOrder={onPayPendingOrder} onRequestEarlyEnd={onRequestEarlyEnd} onRenewOrder={onRenewOrder} onSaveReview={onSaveReview} />}
+    {activeAction && <OrderActionDialog order={order} action={activeAction} clubName={getOrderClubName(order)} diamondBalance={diamondBalance} coupons={coupons} onClose={() => setActiveAction(null)} onOpenRecharge={() => { setActiveAction(null); onOpenRecharge() }} onUpdateStatus={onUpdateStatus} onPayPendingOrder={onPayPendingOrder} onRequestEarlyEnd={onRequestEarlyEnd} onRenewOrder={onRenewOrder} onSaveReview={onSaveReview} />}
   </div>
 }
 

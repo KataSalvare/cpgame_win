@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { availableOrderCoupons, orderAmountAfterCoupon } from '../orderPricing'
 import { games, companions, servicesByCompanion, type Companion, type Service } from '../data/mockData'
 import {
   initialBeanBalance,
@@ -86,19 +87,29 @@ export function useAccountLogic() {
     setOrders((current) => current.map((order) => order.id === orderId && ['待接单', '待服务', '服务中', '已暂停'].includes(order.status) && !order.earlyEndPending ? { ...order, earlyEndPending: true, ...(order.durationUnit === '局' ? { earlyEndCompletedQuantity: completedQuantity } : {}) } : order))
   }, [])
 
-  const renewOrder = useCallback((orderId: string, quantity: number) => {
+  const renewOrder = useCallback((orderId: string, quantity: number, couponId?: string) => {
     const order = orders.find((item) => item.id === orderId)
     if (!order || order.status !== '服务中' || !Number.isInteger(quantity) || quantity <= 0) return false
-    const renewalAmount = order.unitPrice * quantity
-    if (!Number.isInteger(renewalAmount) || renewalAmount <= 0 || renewalAmount > diamondBalance) return false
+    const subtotal = order.unitPrice * quantity
+    if (!Number.isInteger(subtotal) || subtotal <= 0) return false
+    const coupon = availableOrderCoupons(coupons).find(item => item.id === couponId)
+    if (couponId && (!coupon || subtotal < coupon.threshold)) return false
+    const renewalAmount = orderAmountAfterCoupon(subtotal, coupon)
+    if (renewalAmount > diamondBalance) return false
     const renewedAt = new Date().toLocaleString('zh-CN', { hour12: false })
     setDiamondBalance((balance) => balance - renewalAmount)
     setDiamondTransactions((current) => [{ id: `D-${Date.now()}`, title: `订单续单 · ${order.serviceName}`, type: '订单续单', relatedOrderId: order.id, date: renewedAt, amount: -renewalAmount }, ...current])
     setOrders((current) => current.map((item) => item.id === orderId
-      ? { ...item, duration: item.duration + quantity, amount: item.amount + renewalAmount }
+      ? {
+          ...item,
+          duration: item.duration + quantity,
+          amount: item.amount + renewalAmount,
+          discountAmount: (item.discountAmount ?? 0) + (subtotal - renewalAmount),
+        }
       : item))
+    if (coupon) setCoupons(current => current.map(item => item.id === coupon.id ? { ...item, status: '已使用' } : item))
     return true
-  }, [diamondBalance, orders])
+  }, [coupons, diamondBalance, orders])
 
   const completePayment = useCallback((service: Service, companion: Companion, gameName: string, quantity: number, amount: number, remark: string, selectedCompanions: Companion[] = [], tipAmount = 0, paymentSource: 'wallet' | 'premium-card' = 'wallet', premiumCardId?: string, couponId?: string): ClientOrder | null => {
     const paymentCard = paymentSource === 'premium-card' ? premiumCards.find((card) => card.id === premiumCardId && card.clubId === companion.clubId && ownedPremiumCardIds.includes(card.id)) : undefined
@@ -107,9 +118,9 @@ export function useAccountLogic() {
     const serviceSubtotal = service.price * quantity * companionCount
     const discountedSubtotal = Math.round(serviceSubtotal * (paymentCard?.serviceDiscountRate ?? 1))
     const beforeCoupon = discountedSubtotal + tipAmount
-    const coupon = coupons.find(item => item.id === couponId && item.kind && item.status === '可用')
+    const coupon = availableOrderCoupons(coupons).find(item => item.id === couponId)
     if (couponId && !coupon) return null
-    const expectedAmount = coupon?.kind === 'order-free' ? 0 : coupon?.kind === 'order-discount' ? Math.round(beforeCoupon * (coupon.discountRate ?? 1)) : beforeCoupon
+    const expectedAmount = orderAmountAfterCoupon(beforeCoupon, coupon)
     if (!Number.isInteger(quantity) || quantity <= 0 || !Number.isInteger(tipAmount) || tipAmount < 0 || !Number.isInteger(amount) || amount !== expectedAmount || amount > availableBalance || (paymentSource === 'premium-card' && !paymentCard)) return null
     const order = makeClientOrder(service, companion, gameName, quantity, amount, remark, selectedCompanions.filter((item) => item.id !== companion.id), tipAmount, paymentSource, paymentCard?.id, serviceSubtotal + tipAmount - expectedAmount)
     if (paymentSource === 'wallet') {

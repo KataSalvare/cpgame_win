@@ -42,6 +42,7 @@ export function CompanionProfileCard({ profile, className = '', followed = false
   const [localFollowed, setLocalFollowed] = useState(false)
   const [localBlocked, setLocalBlocked] = useState(false)
   const [localNote, setLocalNote] = useState('')
+  const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const photoStripRef = useRef<HTMLDivElement>(null)
   const isFollowed = onToggleFollow ? followed : localFollowed
@@ -67,7 +68,10 @@ export function CompanionProfileCard({ profile, className = '', followed = false
       if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
     }
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key === 'Escape' && menuRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false)
+        menuTriggerRef.current?.focus()
+      }
     }
     document.addEventListener('pointerdown', closeOutside)
     document.addEventListener('keydown', closeOnEscape)
@@ -96,7 +100,7 @@ export function CompanionProfileCard({ profile, className = '', followed = false
   }
 
   const moreMenu = <div className="companion-profile-card__more" ref={menuRef}>
-    <button type="button" className="client-icon-button" aria-label="更多功能" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><MoreHorizontal size={17} /></button>
+    <button type="button" ref={menuTriggerRef} className="client-icon-button" aria-label="更多功能" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><MoreHorizontal size={17} /></button>
     {menuOpen && <div className="companion-profile-card__menu" role="menu" aria-label={`${profile.name}更多功能`}>
       {onShare && <button type="button" role="menuitem" onClick={() => { setShareOpen(true); setMenuOpen(false) }}><Share2 size={14} />分享</button>}
       <button type="button" role="menuitem" onClick={openNote}><Pencil size={14} />备注</button>

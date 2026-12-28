@@ -4,7 +4,7 @@ import { SideDrawer as RightDrawer } from '@/themes/grayscale-prototype/componen
  * @name 游戏陪玩平台客户端
  * 玩家端 Windows 客户端原型，包含发现、下单、个人中心、钱包和订单页面。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronsLeft, ChevronsRight, Gamepad2, Headphones, Moon, Search, Sun, X } from 'lucide-react'
 import voiceActiveHeadphones from './assets/voice-active-headphones.webp'
@@ -27,8 +27,8 @@ import { AvatarMark } from './components/AvatarMark'
 import { ProfileQuickPanel } from './components/ProfileQuickPanel'
 import { GiftPanel, type GiftRecipient } from './components/GiftPanel'
 import { GiftAnimation } from './components/GiftAnimation'
-import { ClubSupportChatPanel, ClubSupportSelectionDialog, MessagesPage, VoiceRoomsPage } from './pages/SocialPages'
-import { useSocialLogic } from './hooks/useSocialLogic'
+import { ClubSupportChatPanel, ClubSupportSelectionDialog, MessagesPage, VoiceRoomPasswordDialog, VoiceRoomsPage } from './pages/SocialPages'
+import { useSocialLogic, type VoiceSnapshot } from './hooks/useSocialLogic'
 import { useClientNavigation, type ClientPage } from './useClientNavigation'
 import { clubs, companions, servicesByCompanion, type Companion } from './data/mockData'
 import { CouponsPage, PremiumCardDetailPage, PremiumCardsPage, RechargePage } from './pages/StorePages'
@@ -42,7 +42,7 @@ import { useMatchLogic } from './hooks/useMatchLogic'
 import { GlobalSearchPanel, type GlobalSearchUser } from './components/GlobalSearchPanel'
 import { UserNameWithLevel } from './components/UserNameWithLevel'
 import { initialOnboardingApplications, type OnboardingApplication } from './data/onboardingApplicationMockData'
-import { currentSocialUser, initialVoiceCallNotifications, socialFriends, type VoiceCallNotification } from './data/socialMockData'
+import { currentSocialUser, initialVoiceCallNotifications, socialFriends, type VoiceCallNotification, type VoiceInvitation } from './data/socialMockData'
 import { LoginPage } from './pages/LoginPage'
 import { IdentityVerificationFlow } from './pages/IdentityVerificationFlow'
 import { AnnouncementsPage } from './pages/AnnouncementsPage'
@@ -73,6 +73,9 @@ import inviteEntryStatic from './assets/invite-entry-static.webp'
 const clientAppearanceStorageKey = 'game-companion-client-appearance'
 
 const clientNoticeCycleStorageKey = 'game-companion-client-notice-cycle'
+
+// Workbench preview routes remount the prototype. Carry room state across just the notification transition.
+const voiceTransitions = new Map<string, VoiceSnapshot & { calls: VoiceCallNotification[] }>()
 
 const updateNotes = [
   '优化首页浏览体验', '优化游戏筛选体验', '优化俱乐部信息展示', '优化陪玩资料展示', '优化搜索体验',
@@ -117,6 +120,12 @@ function getProfileSectionForEntry(entryView?: string): PersonalCenterRequestSec
   return section === 'wealth' || section === 'visits' || section === 'favorites' || section === 'clubs' || section === 'onboarding' ? section : 'profile'
 }
 
+function getInitialSocialTab() {
+  const params = new URLSearchParams(window.location.hash.slice(1))
+  const tab = params.get('socialTab')
+  return params.get('section') === 'favorites' && (tab === 'users' || tab === 'fans') ? tab : 'clubs'
+}
+
 function isCompanionOnboardingEntry(entryView?: string) {
   return entryView === 'profile-onboarding'
 }
@@ -132,6 +141,9 @@ function getLocalDateKey() {
   const day = String(now.getDate()).padStart(2, '0')
   return `${now.getFullYear()}-${month}-${day}`
 }
+
+// The workbench remounts the client when the search route closes.
+let returnFocusToSearch = false
 
 export default function GameCompanionClient(props: PrototypePreviewProps<ClientPageState>) {
   const navigate = useNavigate()
@@ -200,6 +212,12 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
   const [hideMatchClubSelector, setHideMatchClubSelector] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('matchSource') === 'club')
   const [inviteOpen, setInviteOpen] = useState(false)
   const [globalSearchOpen, setGlobalSearchOpen] = useState(() => props.entryView === 'global-search')
+  const searchTrigger = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    if (globalSearchOpen || !returnFocusToSearch || !searchTrigger.current) return
+    searchTrigger.current.focus({ preventScroll: true })
+    if (props.entryView !== 'global-search') returnFocusToSearch = false
+  }, [globalSearchOpen, props.entryView])
   const [personalCenterRequest, setPersonalCenterRequest] = useState<{
     entryView: string | undefined
     section: PersonalCenterRequestSection
@@ -212,7 +230,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     section: getProfileSectionForEntry(props.entryView),
     recruitmentOpen: isCompanionOnboardingEntry(props.entryView),
     securityView: isAccountClosureEntry(props.entryView) ? 'closure-terms' as const : profileIdentityInfoRoute ? 'real-name' as const : undefined,
-    socialTab: 'clubs' as 'clubs' | 'users' | 'rooms' | 'fans',
+    socialTab: getInitialSocialTab(),
     version: 0,
   }))
   if (personalCenterRequest.entryView !== props.entryView && !(profileIdentityRoute && personalCenterRequest.entryView === 'profile')) setPersonalCenterRequest({
@@ -220,7 +238,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     section: getProfileSectionForEntry(props.entryView),
     recruitmentOpen: isCompanionOnboardingEntry(props.entryView),
     securityView: isAccountClosureEntry(props.entryView) ? 'closure-terms' : undefined,
-    socialTab: 'clubs',
+    socialTab: getInitialSocialTab(),
     version: personalCenterRequest.version + 1,
   })
   const [selectedSearchUser, setSelectedSearchUser] = useState<GlobalSearchUser | null>(readPendingSearchUser)
@@ -241,13 +259,23 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
   const [clubGroupApplicationNotice, setClubGroupApplicationNotice] = useState('')
   const closePlatformSupport = useCallback(() => {
     setPlatformSupportOpen(false)
-    closeClientOverlay('platform-support')
+    if (new URLSearchParams(window.location.hash.slice(1)).get('support') === 'platform') closeClientOverlay('platform-support')
   }, [])
   const closeHelpCenter = useCallback(() => {
     setHelpCenterOpen(false)
     closeClientOverlay('help-center')
   }, [])
   const closeClientNotifications = () => {
+    if (props.entryView === 'client-notifications' && navigation.page === 'voice-room') {
+      const target = activeVoiceServer === 'club' ? 'club-voice-room' : 'voice-room'
+      voiceTransitions.set(target, {
+        rooms: social.voiceRooms,
+        roomId: social.activeVoiceRoomId,
+        channelId: social.activeSubchannelId,
+        calls: voiceCallNotifications,
+        invitations: social.voiceInvitations,
+      })
+    }
     setNoticeMode('closed')
     window.sessionStorage.removeItem(`${clientNoticeCycleStorageKey}-open`)
     window.sessionStorage.setItem(`${clientNoticeCycleStorageKey}-next`, nextNoticeMode)
@@ -326,7 +354,18 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     return props.entryView === 'client-notifications' ? 'all' : 'panel'
   })
   const [notificationsRead, setNotificationsRead] = useState(false)
-  const [voiceCallNotifications, setVoiceCallNotifications] = useState<VoiceCallNotification[]>(initialVoiceCallNotifications)
+  const [voiceSnapshot] = useState(() => voiceTransitions.get(props.entryView ?? ''))
+  useEffect(() => {
+    if (props.entryView) voiceTransitions.delete(props.entryView)
+  }, [props.entryView])
+  const [voiceCallNotifications, setVoiceCallNotifications] = useState(voiceSnapshot?.calls ?? initialVoiceCallNotifications)
+  const [pendingRoomEntry, setPendingRoomEntry] = useState<{
+    roomId: string
+    channelId: string
+    callId?: string
+    invitation?: VoiceInvitation
+  } | null>(null)
+  const [roomEntryError, setRoomEntryError] = useState('')
   const [voiceCallDialogOpen, setVoiceCallDialogOpen] = useState(false)
   const [selectedVoiceCallId, setSelectedVoiceCallId] = useState(initialVoiceCallNotifications[0]?.id ?? '')
   const messagePreviewConversationId: Record<string, string> = {
@@ -337,7 +376,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     'im-group-owner-view': 'group-squad',
     'im-group-user-view': 'group-ordinary',
   }
-  const social = useSocialLogic(messagePreviewConversationId[props.entryView ?? ''], navigation.voiceRoomSource)
+  const social = useSocialLogic(messagePreviewConversationId[props.entryView ?? ''], navigation.voiceRoomSource, voiceSnapshot)
   useEffect(() => {
     if (navigation.page !== 'messages') return
     try {
@@ -416,19 +455,57 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     if (!voiceCallNotifications.some((notification) => notification.id === selectedVoiceCallId)) setSelectedVoiceCallId(voiceCallNotifications[0].id)
     setVoiceCallDialogOpen(true)
   }
-  const enterVoiceCallRoom = (notificationId: string) => {
-    const notification = voiceCallNotifications.find((item) => item.id === notificationId)
-    if (!notification) return
-    social.selectVoiceSubchannel(notification.roomId, notification.channelId)
-    setVoiceCallNotifications((items) => items.filter((item) => item.id !== notificationId))
-    setVoiceCallDialogOpen(false)
-    setNoticeMode('closed')
-    navigation.goToPage('voice-room')
+  const pendingChannel = social.voiceRooms.find(room => room.id === pendingRoomEntry?.roomId)
+    ?.channels.find(channel => channel.id === pendingRoomEntry?.channelId)
+  const completeRoomEntry = (entry: NonNullable<typeof pendingRoomEntry>) => {
+    const { roomId, channelId, callId, invitation } = entry
+    setPendingRoomEntry(null)
+    if (callId && !voiceCallNotifications.some(call => call.id === callId && call.roomId === roomId && call.channelId === channelId)) return
+    if (invitation && !social.voiceInvitations.some(item => item.id === invitation.id)) return
+    if (callId || invitation) {
+      const joined = social.joinNotifiedRoom({ roomId, channelId }, Boolean(callId))
+      if (!joined) {
+        setRoomEntryError('房间已满或不可用，请重新选择。')
+        return
+      }
+      const calls = voiceCallNotifications.filter(item => item.id !== callId)
+      if (callId) setVoiceCallNotifications(calls)
+      if (invitation) social.ignoreVoiceInvitation(invitation.id)
+      if (props.entryView === 'client-notifications') {
+        const target = activeVoiceServer === 'club' ? 'club-voice-room' : 'voice-room'
+        voiceTransitions.set(target, {
+          ...joined,
+          calls,
+          invitations: social.voiceInvitations.filter(item => item.id !== invitation?.id),
+        })
+        navigation.goToVoiceRoom(activeVoiceServer)
+      }
+      setVoiceCallDialogOpen(false)
+      setNoticeMode('closed')
+      window.sessionStorage.removeItem(`${clientNoticeCycleStorageKey}-open`)
+    } else {
+      social.selectVoiceSubchannel(roomId, channelId)
+    }
+    if (navigation.page !== 'voice-room' && props.entryView !== 'client-notifications') navigation.goToVoiceRoom(activeVoiceServer)
   }
-  const acceptRoomInvitation = (invitation: (typeof social.voiceInvitations)[number]) => {
-    if (!social.acceptVoiceInvitation(invitation)) return
-    setNoticeMode('closed')
-    navigation.goToPage('voice-room')
+  const openRoom = (roomId: string, channelId: string, source: { callId?: string; invitation?: VoiceInvitation } = {}) => {
+    const channel = social.voiceRooms.find(room => room.id === roomId)?.channels.find(item => item.id === channelId)
+    if (!channel) {
+      setRoomEntryError('房间已不存在。')
+      return
+    }
+    const entry = { roomId, channelId, ...source }
+    const alreadyJoined = channel.members.some(member => member.id === currentSocialUser.id)
+    const serviceCall = source.callId && props.entryView === 'club-voice-room-customer-service'
+    if (channel.privacy === '私密' && channel.password && !alreadyJoined && !serviceCall) {
+      setPendingRoomEntry(entry)
+      return
+    }
+    completeRoomEntry(entry)
+  }
+  const enterVoiceCallRoom = (notificationId: string) => {
+    const notification = voiceCallNotifications.find(item => item.id === notificationId)
+    if (notification) openRoom(notification.roomId, notification.channelId, { callId: notification.id })
   }
   const blockedProfiles = useMemo<BlockedProfile[]>(() => social.blockedProfileIds.map((id) => {
     const companion = companions.find((item) => item.id === id)
@@ -477,6 +554,15 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     setNextNoticeMode(followingMode)
     window.sessionStorage.setItem(`${clientNoticeCycleStorageKey}-open`, nextNoticeMode)
     window.sessionStorage.setItem(`${clientNoticeCycleStorageKey}-next`, followingMode)
+    if (navigation.page === 'voice-room') {
+      voiceTransitions.set('client-notifications', {
+        rooms: social.voiceRooms,
+        roomId: social.activeVoiceRoomId,
+        channelId: social.activeSubchannelId,
+        calls: voiceCallNotifications,
+        invitations: social.voiceInvitations,
+      })
+    }
     navigateToClientOverlay('client-notifications')
   }
   const premiumCardsDrawer = navigation.panel === 'club-cards' || navigation.panel === 'my-cards'
@@ -486,6 +572,9 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
   const rechargeRouteOpen = navigation.page === 'recharge'
   const rechargeBackdropPage = rechargeRouteOpen ? navigation.returnTo ?? 'wallet' : navigation.page
   const isWalletPage = rechargeBackdropPage === 'wallet' || (props.entryView === 'wallet-recharge' && !rechargeRouteOpen)
+  const rechargeLabels: Partial<Record<ClientPage, string>> = {
+    checkout: '返回结算', profile: '返回考核', 'my-cards': '返回尊享卡', 'club-cards': '返回尊享卡',
+  }
   const isRechargeModalOpen = navigation.panel === 'diamond-recharge' || rechargeMenuOpen || checkoutRechargeOpen || rechargeRouteOpen
   // A previewed drawer or purchase dialog owns its state; keep the page behind it intact.
   const backdropState = isRechargeModalOpen || ((navigation.page === 'club-detail' || navigation.page === 'talents') && navigation.companion) || ['club-announcements', 'club-cards', 'my-cards', 'coupons'].includes(navigation.panel ?? '') ? 'normal' : pageState
@@ -568,7 +657,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
 
   return <WindowsClientFrame
     className={`game-companion-client client-appearance--${appearance}${navigation.page === 'talents' ? ' client-view--talents' : ''}${isMatching ? ' is-matching' : ''}${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}
-    titleBar={<WindowsTitleBar title="超速电竞" leading={<img className="client-platform-logo" src={platformLogo} alt="" />} onClose={requestWindowClose} actions={<><button type="button" className="client-titlebar-search" onClick={() => { setGlobalSearchOpen(true); navigateToClientOverlay('global-search') }} aria-label="全局搜索" title="搜索语音房、俱乐部和用户"><Search size={15} /><span>搜索语音房、俱乐部或用户</span></button><button type="button" className="client-titlebar-invite" aria-label="邀请" onClick={() => setInviteOpen(true)}><picture><source srcSet={inviteEntryStatic} media="(prefers-reduced-motion: reduce)" /><img src={inviteEntry} alt="" /></picture></button><UpdateEntry onOpen={() => { setUpdateReminderClosed(false); navigateToClientOverlay('update-reminder') }} /><ScreenRecordingFeature autoOpen={props.entryView === 'screen-recording'} onOpen={() => navigateToClientOverlay('screen-recording')} onClose={() => closeClientOverlay('screen-recording')} /><button type="button" className="client-titlebar-support" onClick={() => { setHelpCenterOpen(true); navigateToClientOverlay('help-center') }} aria-label="帮助中心" data-tooltip="帮助中心"><MenuIcon name="help" size={19} /></button><button type="button" className="client-titlebar-support client-appearance-toggle" aria-label="黑夜模式" aria-pressed={appearance === 'dark'} data-tooltip={appearance === 'dark' ? '切换为浅色模式' : '切换为黑夜模式'} onClick={toggleAppearance}>{appearance === 'dark' ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" className="client-titlebar-support" onClick={() => { if (navigation.page !== 'system-settings') { setSelectedSearchUser(null); navigateToSystemSettings() } }} aria-label="系统设置" data-tooltip="系统设置"><MenuIcon name="settings" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { setPlatformSupportOpen(true); navigateToClientOverlay('platform-support') }} aria-label="平台客服" data-tooltip="平台客服"><MenuIcon name="support" size={19} /></button><button type="button" className="workbench-notice-button" aria-label="客户端通知" data-tooltip="客户端通知" aria-expanded={noticeMode !== 'closed'} aria-controls="workbench-notifications" onClick={toggleClientNotifications}><MenuIcon name="notification" size={19} /><span className="workbench-notice-count">{pendingNotificationCount}</span></button></>} />}
+    titleBar={<WindowsTitleBar title="超速电竞" leading={<img className="client-platform-logo" src={platformLogo} alt="" />} onClose={requestWindowClose} actions={<><button type="button" ref={searchTrigger} className="client-titlebar-search" onClick={() => { setGlobalSearchOpen(true); navigateToClientOverlay('global-search') }} aria-label="全局搜索" title="搜索语音房、俱乐部和用户"><Search size={15} /><span>搜索语音房、俱乐部或用户</span></button><button type="button" className="client-titlebar-invite" aria-label="邀请" onClick={() => setInviteOpen(true)}><picture><source srcSet={inviteEntryStatic} media="(prefers-reduced-motion: reduce)" /><img src={inviteEntry} alt="" /></picture></button><UpdateEntry onOpen={() => { setUpdateReminderClosed(false); navigateToClientOverlay('update-reminder') }} /><ScreenRecordingFeature autoOpen={props.entryView === 'screen-recording'} onOpen={() => navigateToClientOverlay('screen-recording')} onClose={() => closeClientOverlay('screen-recording')} /><button type="button" className="client-titlebar-support" onClick={() => { setHelpCenterOpen(true); navigateToClientOverlay('help-center') }} aria-label="帮助中心" data-tooltip="帮助中心"><MenuIcon name="help" size={19} /></button><button type="button" className="client-titlebar-support client-appearance-toggle" aria-label="黑夜模式" aria-pressed={appearance === 'dark'} data-tooltip={appearance === 'dark' ? '切换为浅色模式' : '切换为黑夜模式'} onClick={toggleAppearance}>{appearance === 'dark' ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" className="client-titlebar-support" onClick={() => { if (navigation.page !== 'system-settings') { setSelectedSearchUser(null); navigateToSystemSettings() } }} aria-label="系统设置" data-tooltip="系统设置"><MenuIcon name="settings" size={19} /></button><button type="button" className="client-titlebar-support" onClick={() => { setPlatformSupportOpen(true); navigateToClientOverlay('platform-support') }} aria-label="平台客服" data-tooltip="平台客服"><MenuIcon name="support" size={19} /></button><button type="button" className="workbench-notice-button" aria-label="客户端通知" data-tooltip="客户端通知" aria-expanded={noticeMode !== 'closed'} aria-controls="workbench-notifications" onClick={toggleClientNotifications}><MenuIcon name="notification" size={19} /><span className="workbench-notice-count">{pendingNotificationCount}</span></button></>} />}
     sidebar={<WindowsSidebar
       collapsed={sidebarCollapsed}
       toggle={<button type="button" className="client-sidebar-toggle" aria-label={sidebarCollapsed ? '展开菜单' : '折叠菜单'} title={sidebarCollapsed ? '展开菜单' : '折叠菜单'} aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}>{sidebarCollapsed ? <ChevronsRight size={20} strokeWidth={1.7} /> : <ChevronsLeft size={20} strokeWidth={1.7} />}</button>}
@@ -589,7 +678,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       ]}
       activeId={matchPanelOpen || isMatching ? 'quick-match' : activeNavId}
       onSelect={(id) => { setSelectedRankingUser(null); return id === 'club-admin' ? setClubAdminPreviewOpen(true) : id === 'quick-match' ? openMatchPanel() : id === 'home' ? navigation.goHome() : id === 'voice-room' ? requestVoiceRoomEntry('personal') : navigation.goToPage(id as 'workbench' | 'ranking' | 'talents' | 'profile' | 'wallet' | 'orders' | 'messages' | 'announcements' | 'woodpecker') }}
-      footer={<>{voiceRoomMinimized && <div className="voice-minimized-wrapper"><button type="button" className="voice-minimized-float" aria-label="返回语音房" title={sidebarCollapsed ? "返回语音房" : undefined} onClick={() => { setVoiceRoomMinimized(false); window.sessionStorage.removeItem('voice-room-minimized'); navigation.goToPage('voice-room') }}><Headphones size={17} /><img className="voice-minimized-float__icon" src={voiceActiveHeadphones} alt="" /><span>语音聊天中</span><small>点击返回语音房</small></button><button type="button" className="voice-minimized-close" aria-label="退出语音房" title="退出语音房" onClick={() => setMinimizedVoiceLeaveOpen(true)}><X size={14} /></button></div>}<ProfileQuickPanel initialOpen={props.entryView === 'quick-panel'} profile={profile} diamondBalance={account.diamondBalance} beanBalance={account.beanBalance} onNavigate={(action) => { if (action === 'logout') { setQuickLogoutOpen(true) } else if (action === 'friends') { navigation.goToPage('messages'); window.setTimeout(() => { window.location.hash = 'page=messages&tab=friends' }, 100) } else if (action === 'fans' || action === 'following') { setPersonalCenterRequest((current) => ({ ...current, entryView: 'profile-social', section: 'favorites', socialTab: action === 'fans' ? 'fans' : 'users', version: current.version + 1 })); navigateToProfileSection('favorites') } else if (action === 'wealth') { setPersonalCenterRequest((current) => ({ ...current, entryView: 'profile-wealth', section: 'wealth', socialTab: 'clubs', version: current.version + 1 })); navigateToProfileSection('wealth') } else if (action === 'profile') { setPersonalCenterRequest((current) => ({ ...current, entryView: 'profile', section: 'profile', socialTab: 'clubs', version: current.version + 1 })); navigation.goToPage('profile') } else if (action === 'recharge') { setRechargeReturnLabel('返回'); setCheckoutRechargeOpen(true) } else if (action === 'withdraw') navigation.openBeanWithdraw(); else setBeanExchangeOpen(true) }}>{profile.avatarDataUrl ? <img src={profile.avatarDataUrl} alt="" /> : <AvatarMark initials={profile.initials} size="md" isDemoUser />}</ProfileQuickPanel></>}
+      footer={<>{voiceRoomMinimized && <div className="voice-minimized-wrapper"><button type="button" className="voice-minimized-float" aria-label="返回语音房" title={sidebarCollapsed ? "返回语音房" : undefined} onClick={() => { setVoiceRoomMinimized(false); window.sessionStorage.removeItem('voice-room-minimized'); navigation.goToPage('voice-room') }}><Headphones size={17} /><img className="voice-minimized-float__icon" src={voiceActiveHeadphones} alt="" /><span>语音聊天中</span><small>点击返回语音房</small></button><button type="button" className="voice-minimized-close" aria-label="退出语音房" title="退出语音房" onClick={() => setMinimizedVoiceLeaveOpen(true)}><X size={14} /></button></div>}<ProfileQuickPanel initialOpen={props.entryView === 'quick-panel'} profile={profile} diamondBalance={account.diamondBalance} beanBalance={account.beanBalance} onNavigate={(action) => { if (action === 'logout') { setQuickLogoutOpen(true) } else if (action === 'friends') { navigation.goToPage('messages'); window.setTimeout(() => { window.location.hash = 'page=messages&tab=friends' }, 100) } else if (action === 'fans' || action === 'following') { setPersonalCenterRequest((current) => ({ ...current, entryView: 'profile-social', section: 'favorites', socialTab: action === 'fans' ? 'fans' : 'users', version: current.version + 1 })); navigateToProfileSection('favorites', undefined, action === 'fans' ? 'fans' : 'users') } else if (action === 'wealth') { setPersonalCenterRequest((current) => ({ ...current, entryView: 'profile-wealth', section: 'wealth', socialTab: 'clubs', version: current.version + 1 })); navigateToProfileSection('wealth') } else if (action === 'profile') { setPersonalCenterRequest((current) => ({ ...current, entryView: 'profile', section: 'profile', socialTab: 'clubs', version: current.version + 1 })); navigation.goToPage('profile') } else if (action === 'recharge') { setRechargeReturnLabel('返回'); setCheckoutRechargeOpen(true) } else if (action === 'withdraw') navigation.openBeanWithdraw(); else setBeanExchangeOpen(true) }}>{profile.avatarDataUrl ? <img src={profile.avatarDataUrl} alt="" /> : <AvatarMark initials={profile.initials} size="md" isDemoUser />}</ProfileQuickPanel></>}
     />}
     rightPanel={selectedSearchUser?.companionId ? (() => {
       const companion = companions.find((item) => item.id === selectedSearchUser.companionId)
@@ -632,7 +721,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
         onGift={(anchor) => openGiftPanel([], { id: companion.id, name: companion.name, initials: companion.initials, profileId: companion.id.replace('companion-', 'P-') }, anchor)}
         onChat={() => { social.startDirectMessageWithCompanion(companion.id); navigation.goToPage('messages') }}
       /> : <div className="client-content companion-detail-page companion-detail-page--panel"><CompanionProfileCard key={selectedRankingUser} profile={{ name: selectedRankingUser, initials: selectedRankingUser, status: '在线', gender: '未知', age: 0, userId: `ranking-${selectedRankingUser}`, rating: 0, tags: [], intro: '暂无简介' }} immersive onClose={() => setSelectedRankingUser(null)} /></div>}</RightDrawer>
-    })() : navigation.page === 'orders' && pageState === 'normal' && selectedExamOrderRecord && selectedExamOrder ? <RightDrawer mode="inline" title="考核订单详情" onClose={() => setSelectedExamOrder(null)} className="game-order-drawer" width="100%"><ExamOrderDetailPanel order={selectedExamOrderRecord} role={selectedExamOrder.role} onPay={() => navigation.goToPage('checkout')} onCancel={() => setExamCandidateOrderRecords(current => current.map(order => order.id === selectedExamOrderRecord.id ? { ...order, status: '已取消' } : order))} onContact={() => { setPlatformSupportOpen(true); navigateToClientOverlay('platform-support') }} onChat={() => { setChatCompanionId(null); setChatConversationOverride({ title: selectedExamOrderRecord.person, initials: selectedExamOrderRecord.initials }); social.startDirectMessageToUser(`exam-person-${selectedExamOrderRecord.personId}`, selectedExamOrderRecord.person, selectedExamOrderRecord.initials, `你好，关于考核订单 ${selectedExamOrderRecord.id}，我们可以在这里沟通。`); setCompanionChatOpen(true) }} onSubmit={(submission) => setExamProctorOrderRecords(current => current.map(order => order.id === selectedExamOrderRecord.id ? { ...order, status: '审核中', submission } : order))} /></RightDrawer> : (navigation.page === 'workbench' || navigation.page === 'orders') && pageState === 'normal' && workbench.selectedOrder ? <RightDrawer mode="inline" title="订单详情" onClose={() => { workbench.setSelectedOrderId(null); if (navigation.page === 'orders') window.location.hash = 'page=orders&orderTab=receiving' }} className="game-order-drawer" width="100%"><WorkbenchOrderDetailPanel logic={workbench} onChat={(order) => { setChatCompanionId(null); setChatConversationOverride({ title: order.player, initials: order.playerInitials }); social.startDirectMessageToUser(`workbench-player-${order.player}`, order.player, order.playerInitials); setCompanionChatOpen(true) }} /></RightDrawer> : navigation.panel === 'club-reviews' && navigation.page === 'club-detail' ? <RightDrawer mode="inline" title="俱乐部评价" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><ClubReviewsPanel /></RightDrawer> : navigation.panel === 'club-announcements' && navigation.page === 'club-detail' ? <RightDrawer mode="inline" title="俱乐部公告" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><AnnouncementsPage kind="club" clubName={navigation.club.name} announcements={clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId)} categories={clubAnnouncementCategories} pageState={pageState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId))} onRetry={() => setPageState('normal')} presentation="panel" /></RightDrawer> : navigation.panel === 'club-groups' && navigation.page === 'club-detail' ? <RightDrawer mode="inline" title="俱乐部群聊" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><ClubGroupsPanel groups={social.clubGroups.filter((group) => group.clubId === navigation.clubId)} onRequestJoin={setClubGroupApplication} onOpenChat={(groupId) => { social.openClubGroupChat(groupId); navigation.goToPage('messages') }} /></RightDrawer> : navigation.panel === 'diamond-ledger' ? <RightDrawer mode="inline" title="金豆明细" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><WalletLedgerPanel entries={account.diamondTransactions} /></RightDrawer> : navigation.panel === 'bean-ledger' ? <RightDrawer mode="inline" title="糖豆明细" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><WalletLedgerPanel entries={account.beanTransactions} pendingEntries={walletEntries.pendingBeans} /></RightDrawer> : premiumCardsDrawer ? premiumCardsDrawer : navigation.panel === 'coupons' ? <RightDrawer mode="inline" title="我的优惠券" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><CouponsPage pageState={pageState} onRetry={() => setPageState('normal')} coupons={account.coupons} onBack={navigation.closePanel} /></RightDrawer> : (navigation.page === 'club-detail' || navigation.page === 'talents') && navigation.companion ? <RightDrawer
+    })() : navigation.page === 'orders' && pageState === 'normal' && selectedExamOrderRecord && selectedExamOrder ? <RightDrawer mode="inline" title="考核订单详情" onClose={() => setSelectedExamOrder(null)} className="game-order-drawer" width="100%"><ExamOrderDetailPanel order={selectedExamOrderRecord} role={selectedExamOrder.role} onPay={() => navigation.goToPage('checkout')} onCancel={() => setExamCandidateOrderRecords(current => current.map(order => order.id === selectedExamOrderRecord.id ? { ...order, status: '已取消' } : order))} onContact={() => setPlatformSupportOpen(true)} onChat={() => { setChatCompanionId(null); setChatConversationOverride({ title: selectedExamOrderRecord.person, initials: selectedExamOrderRecord.initials }); social.startDirectMessageToUser(`exam-person-${selectedExamOrderRecord.personId}`, selectedExamOrderRecord.person, selectedExamOrderRecord.initials, `你好，关于考核订单 ${selectedExamOrderRecord.id}，我们可以在这里沟通。`); setCompanionChatOpen(true) }} onSubmit={(submission) => setExamProctorOrderRecords(current => current.map(order => order.id === selectedExamOrderRecord.id ? { ...order, status: '审核中', submission } : order))} /></RightDrawer> : (navigation.page === 'workbench' || navigation.page === 'orders') && pageState === 'normal' && workbench.selectedOrder ? <RightDrawer mode="inline" title="订单详情" onClose={() => { workbench.setSelectedOrderId(null); if (navigation.page === 'orders') window.location.hash = 'page=orders&orderTab=receiving' }} className="game-order-drawer" width="100%"><WorkbenchOrderDetailPanel logic={workbench} onChat={(order) => { setChatCompanionId(null); setChatConversationOverride({ title: order.player, initials: order.playerInitials }); social.startDirectMessageToUser(`workbench-player-${order.player}`, order.player, order.playerInitials); setCompanionChatOpen(true) }} /></RightDrawer> : navigation.panel === 'club-reviews' && navigation.page === 'club-detail' ? <RightDrawer mode="inline" title="俱乐部评价" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><ClubReviewsPanel /></RightDrawer> : navigation.panel === 'club-announcements' && navigation.page === 'club-detail' ? <RightDrawer mode="inline" title="俱乐部公告" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><AnnouncementsPage kind="club" clubName={navigation.club.name} announcements={clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId)} categories={clubAnnouncementCategories} pageState={pageState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId))} onRetry={() => setPageState('normal')} presentation="panel" /></RightDrawer> : navigation.panel === 'club-groups' && navigation.page === 'club-detail' ? <RightDrawer mode="inline" title="俱乐部群聊" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><ClubGroupsPanel groups={social.clubGroups.filter((group) => group.clubId === navigation.clubId)} onRequestJoin={setClubGroupApplication} onOpenChat={(groupId) => { social.openClubGroupChat(groupId); navigation.goToPage('messages') }} /></RightDrawer> : navigation.panel === 'diamond-ledger' ? <RightDrawer mode="inline" title="金豆明细" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><WalletLedgerPanel entries={account.diamondTransactions} /></RightDrawer> : navigation.panel === 'bean-ledger' ? <RightDrawer mode="inline" title="糖豆明细" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><WalletLedgerPanel entries={account.beanTransactions} pendingEntries={walletEntries.pendingBeans} /></RightDrawer> : premiumCardsDrawer ? premiumCardsDrawer : navigation.panel === 'coupons' ? <RightDrawer mode="inline" title="我的优惠券" onClose={navigation.closePanel} className="game-companion-drawer" width="100%"><CouponsPage pageState={pageState} onRetry={() => setPageState('normal')} coupons={account.coupons} onBack={navigation.closePanel} /></RightDrawer> : (navigation.page === 'club-detail' || navigation.page === 'talents') && navigation.companion ? <RightDrawer
       mode="inline"
       className="game-companion-drawer game-companion-drawer--immersive"
       width="100%"
@@ -662,7 +751,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
         onClose={() => { setSelectedOrderId(null); window.location.hash = 'page=orders' }}
         className="game-order-drawer game-order-drawer--client"
         width="100%"
-      ><OrderDetailPanel onOpenSupport={() => setClubSupportSelectionOpen(true)} onSaveReview={account.saveOrderReview} key={selectedOrder.id} order={selectedOrder} companion={companions.find((item) => item.id === selectedOrder.companionId)} diamondBalance={account.diamondBalance} onContact={() => { setChatCompanionId(selectedOrder.companionId); setChatConversationOverride(null); social.startDirectMessageWithCompanion(selectedOrder.companionId); setCompanionChatOpen(true) }} onOpenRecharge={() => { setRechargeReturnLabel('返回订单'); setCheckoutRechargeOpen(true) }} onRequestEarlyEnd={account.requestEarlyEnd} onRenewOrder={account.renewOrder} onReorder={() => {
+      ><OrderDetailPanel coupons={account.coupons} onOpenSupport={() => setClubSupportSelectionOpen(true)} onSaveReview={account.saveOrderReview} key={selectedOrder.id} order={selectedOrder} companion={companions.find((item) => item.id === selectedOrder.companionId)} diamondBalance={account.diamondBalance} onContact={() => { setChatCompanionId(selectedOrder.companionId); setChatConversationOverride(null); social.startDirectMessageWithCompanion(selectedOrder.companionId); setCompanionChatOpen(true) }} onOpenRecharge={() => { setRechargeReturnLabel('返回订单'); setCheckoutRechargeOpen(true) }} onRequestEarlyEnd={account.requestEarlyEnd} onRenewOrder={account.renewOrder} onReorder={() => {
         const services = servicesByCompanion[selectedOrder.companionId] ?? []
         const matchingService = services.find((service) => service.playName === selectedOrder.serviceName && account.getGameName(service.gameId) === selectedOrder.gameName)
           ?? services.find((service) => service.playName === selectedOrder.serviceName)
@@ -705,7 +794,11 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
         clubs={clubs}
         rooms={searchableVoiceRooms}
         users={globalSearchUsers}
-        onClose={() => { setGlobalSearchOpen(false); closeClientOverlay('global-search') }}
+        onClose={() => {
+          returnFocusToSearch = true
+          setGlobalSearchOpen(false)
+          closeClientOverlay('global-search')
+        }}
         onOpenClub={(clubId) => { setSelectedSearchUser(null); setGlobalSearchOpen(false); navigation.openClub(clubId) }}
         onOpenRoom={(roomId) => { setSelectedSearchUser(null); setGlobalSearchOpen(false); social.selectVoiceRoom(roomId); navigation.goToPage('voice-room') }}
         onOpenUser={(user) => {
@@ -755,7 +848,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       />
       {navigation.page === 'wallet' && navigation.panel === 'bean-withdraw' && <BeanWithdrawPanel balance={account.availableBeanBalance} onWithdraw={account.withdrawBeans} onClose={navigation.closePanel} />}
       {(beanExchangeOpen || navigation.panel === 'bean-exchange') && <BeanExchangePanel beanBalance={account.availableBeanBalance} onExchange={account.exchangeBeans} onClose={() => { setBeanExchangeOpen(false); if (navigation.page === 'wallet' && navigation.panel === 'bean-exchange') window.location.hash = 'page=wallet' }} />}
-      {isRechargeModalOpen && <RechargePage presentation="modal" pageState={pageState} onRetry={() => setPageState('normal')} diamondBalance={account.diamondBalance} coupons={account.coupons} onBack={closeRechargeModal} backLabel={rechargeReturnLabel} onComplete={account.completeRecharge} />}
+      {isRechargeModalOpen && <RechargePage presentation="modal" pageState={pageState} onRetry={() => setPageState('normal')} diamondBalance={account.diamondBalance} coupons={account.coupons} onBack={closeRechargeModal} backLabel={checkoutRechargeOpen ? rechargeReturnLabel : rechargeLabels[rechargeBackdropPage] ?? '返回钱包'} onComplete={account.completeRecharge} />}
       <GiftPanel onSuccess={(gift, quantity, recipient) => {
         setGiftToast((value) => value + 1)
         setGiftAnimation((value) => value + 1)
@@ -765,8 +858,15 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
           social.sendRoomGiftMessage(`你 给 ${recipient.name} 赠送了 ${gift.name} ×${quantity}`)
         }
       }} key={giftPanelKey} open={giftPanelOpen} recipients={giftRecipients} fixedRecipient={fixedGiftRecipient} anchor={giftAnchor} balance={account.diamondBalance} onClose={() => setGiftPanelOpen(false)} onPay={(gift, quantity, recipient, amount) => account.payGift(`${gift.name} × ${quantity}`, recipient.name, amount)} onRecharge={() => { setGiftPanelOpen(false); setRechargeReturnLabel('返回送礼'); setCheckoutRechargeOpen(true) }} />
-      <WorkbenchNotifications logic={workbench} mode={noticeMode} voiceCallNotifications={voiceCallNotifications} voiceInvitations={social.voiceInvitations} onMarkAllRead={() => setNotificationsRead(true)} onClose={closeClientNotifications} onOpenVoiceCall={openVoiceCallNotification} onIgnoreVoiceCall={() => setVoiceCallNotifications([])} onIgnoreVoiceInvitation={social.ignoreVoiceInvitation} onAcceptVoiceInvitation={acceptRoomInvitation} />
-      {voiceCallDialogOpen && voiceCallNotifications.length > 0 && <DialogPanel overlayId="voice-call-notification" title="呼叫通知" onClose={() => setVoiceCallDialogOpen(false)} width={500} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setVoiceCallDialogOpen(false)}>稍后</button><button type="button" className="client-button client-button--primary" onClick={() => enterVoiceCallRoom(selectedVoiceCallId)}>加入房间</button></>}>
+      {pendingRoomEntry && pendingChannel && <VoiceRoomPasswordDialog
+        key={pendingChannel.id}
+        channel={pendingChannel}
+        onClose={() => setPendingRoomEntry(null)}
+        onConfirm={() => completeRoomEntry(pendingRoomEntry)}
+      />}
+      {roomEntryError && <NotificationToast message={roomEntryError} onDismiss={() => setRoomEntryError('')} />}
+      <WorkbenchNotifications logic={workbench} mode={pendingRoomEntry ? 'closed' : noticeMode} voiceCallNotifications={voiceCallNotifications} voiceInvitations={social.voiceInvitations} onMarkAllRead={() => setNotificationsRead(true)} onClose={closeClientNotifications} onOpenVoiceCall={openVoiceCallNotification} onIgnoreVoiceCall={() => setVoiceCallNotifications([])} onIgnoreVoiceInvitation={social.ignoreVoiceInvitation} onAcceptVoiceInvitation={invitation => openRoom(invitation.roomId, invitation.channelId ?? social.voiceRooms.find(room => room.id === invitation.roomId)?.channels[0]?.id ?? '', { invitation })} />
+      {!pendingRoomEntry && voiceCallDialogOpen && voiceCallNotifications.length > 0 && <DialogPanel overlayId="voice-call-notification" title="呼叫通知" onClose={() => setVoiceCallDialogOpen(false)} width={500} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setVoiceCallDialogOpen(false)}>稍后</button><button type="button" className="client-button client-button--primary" onClick={() => enterVoiceCallRoom(selectedVoiceCallId)}>加入房间</button></>}>
         <div className="support-queue-summary"><Headphones size={18} /><strong>{voiceCallNotifications.length} 位好友邀请你加入语音房</strong></div>
         <div className="voice-call-invite-list" role="radiogroup" aria-label="选择要加入的用户房间">{voiceCallNotifications.map((invite) => <label className={`voice-call-invite${selectedVoiceCallId === invite.id ? ' is-selected' : ''}`} key={invite.id}>
           <input type="radio" name="voice-call-invite" value={invite.id} checked={selectedVoiceCallId === invite.id} onChange={() => setSelectedVoiceCallId(invite.id)} />
@@ -779,7 +879,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
     </>}
   >
     <>
-    {rechargeBackdropPage === 'ranking' ? <RankingPage profile={profile} pageState={backdropState} onRetry={() => setPageState('normal')} onOpenUser={(name) => { setSelectedSearchUser(null); setSelectedRankingUser(name) }} /> : rechargeBackdropPage === 'system-settings' ? <SystemSettingsPage settings={systemSettings} onSave={setSystemSettings} notifications={notificationPreferences} onUpdateNotifications={setNotificationPreferences} onBack={() => { const returnHash = new URLSearchParams(window.location.hash.slice(1)).get('returnHash'); if (returnHash) window.location.hash = returnHash; else navigation.goToPage(navigation.returnTo && navigation.returnTo !== 'system-settings' ? navigation.returnTo : 'home') }} /> : rechargeBackdropPage === 'workbench' ? <WorkbenchPage onEnterMatchRoom={() => requestVoiceRoomEntry('personal')} logic={workbench} pageState={backdropState} onRetry={() => setPageState('normal')} balance={account.beanBalance} availableBeanBalance={account.availableBeanBalance} pendingBeanSettlementBalance={account.pendingBeanSettlementBalance} entries={account.beanTransactions} onWithdraw={account.withdrawBeans} onOpenExchange={() => setBeanExchangeOpen(true)} onContactMatch={(request) => { setChatCompanionId(null); setChatConversationOverride({ title: request.player, initials: request.playerInitials }); social.startDirectMessageToUser(`workbench-match-${request.id}`, request.player, request.playerInitials, `你好，关于匹配请求 ${request.id}，我们可以在这里沟通。`); setCompanionChatOpen(true) }} initialTab={props.entryView === 'workbench-matches' ? '匹配请求' : props.entryView === 'workbench-orders' ? '订单' : props.entryView === 'workbench-services' || props.entryView === 'workbench-apply-service' ? '服务管理' : '总览'} initialApplicationOpen={props.entryView === 'workbench-apply-service'} onTabChange={(tab) => { const tabValue = tab === '匹配请求' ? 'matches' : tab === '订单' ? 'orders' : tab === '服务管理' ? 'services' : tab === '总览' ? '' : null; if (tabValue === null) return; window.location.hash = tabValue ? `page=workbench&workbenchTab=${tabValue}` : 'page=workbench' }} onApplicationClose={() => { window.location.hash = 'page=workbench&workbenchTab=services' }} /> : rechargeBackdropPage === 'woodpecker' ? <WoodpeckerPage profile={profile} pageState={backdropState} onRetry={() => setPageState('normal')} /> : rechargeBackdropPage === 'announcements' ? <AnnouncementsPage kind="platform" announcements={platformAnnouncements} categories={platformAnnouncementCategories} pageState={backdropState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(platformAnnouncements)} onRetry={() => setPageState('normal')} /> : rechargeBackdropPage === 'club-announcements' ? <AnnouncementsPage kind="club" clubName={navigation.club.name} announcements={clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId)} categories={clubAnnouncementCategories} pageState={backdropState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId))} onRetry={() => setPageState('normal')} onBack={() => navigation.goToPage('club-detail')} /> : rechargeBackdropPage === 'messages' ? <MessagesPage orders={account.orders} logic={social} pageState={backdropState} onRetry={() => setPageState('normal')} onOrder={navigation.beginOrder} onOpenGift={openGiftPanel} /> : rechargeBackdropPage === 'voice-room' ? <VoiceRoomsPage onSwitchServer={(source) => { social.switchVoiceServer(source); setActiveVoiceServer(source) }} pushToTalkShortcut={systemSettings.pushToTalkShortcut} logic={social} ownerSource={activeVoiceServer} userPerspective={props.entryView === 'club-voice-room-user'} customerServicePerspective={props.entryView === 'club-voice-room-customer-service'} callNotificationCount={voiceCallNotifications.length} onOpenCallNotifications={openVoiceCallNotification} pageState={backdropState} onRetry={() => setPageState('normal')} onOrder={navigation.beginOrder} onExitVoice={leaveVoiceRoomPage} onOpenClubSupport={openClubSupportChat} onChatWithCompanion={(id) => { social.startDirectMessageWithCompanion(id); setVoiceRoomMinimized(true); window.sessionStorage.setItem('voice-room-minimized', 'true'); navigation.goToPage('messages') }} onOpenGift={(recipients, fixedRecipient, anchor) => openGiftPanel(recipients, fixedRecipient, anchor)} /> : rechargeBackdropPage === 'profile' ? <PersonalCenterPage
+    {rechargeBackdropPage === 'ranking' ? <RankingPage profile={profile} pageState={backdropState} onRetry={() => setPageState('normal')} onOpenUser={(name) => { setSelectedSearchUser(null); setSelectedRankingUser(name) }} /> : rechargeBackdropPage === 'system-settings' ? <SystemSettingsPage settings={systemSettings} onSave={setSystemSettings} notifications={notificationPreferences} onUpdateNotifications={setNotificationPreferences} onBack={() => { const returnHash = new URLSearchParams(window.location.hash.slice(1)).get('returnHash'); if (returnHash) window.location.hash = returnHash; else navigation.goToPage(navigation.returnTo && navigation.returnTo !== 'system-settings' ? navigation.returnTo : 'home') }} /> : rechargeBackdropPage === 'workbench' ? <WorkbenchPage onEnterMatchRoom={() => requestVoiceRoomEntry('personal')} logic={workbench} pageState={backdropState} onRetry={() => setPageState('normal')} balance={account.beanBalance} availableBeanBalance={account.availableBeanBalance} pendingBeanSettlementBalance={account.pendingBeanSettlementBalance} entries={account.beanTransactions} onWithdraw={account.withdrawBeans} onOpenExchange={() => setBeanExchangeOpen(true)} onContactMatch={(request) => { setChatCompanionId(null); setChatConversationOverride({ title: request.player, initials: request.playerInitials }); social.startDirectMessageToUser(`workbench-match-${request.id}`, request.player, request.playerInitials, `你好，关于匹配请求 ${request.id}，我们可以在这里沟通。`); setCompanionChatOpen(true) }} initialTab={navigation.applyService ? '服务管理' : props.entryView === 'workbench-matches' ? '匹配请求' : props.entryView === 'workbench-orders' ? '订单' : props.entryView === 'workbench-services' || props.entryView === 'workbench-apply-service' ? '服务管理' : '总览'} initialApplicationOpen={navigation.applyService} onTabChange={(tab) => { const tabValue = tab === '匹配请求' ? 'matches' : tab === '订单' ? 'orders' : tab === '服务管理' ? 'services' : tab === '总览' ? '' : null; if (tabValue === null) return; window.location.hash = tabValue ? `page=workbench&workbenchTab=${tabValue}` : 'page=workbench' }} onApplicationClose={() => { window.location.hash = 'page=workbench&workbenchTab=services' }} /> : rechargeBackdropPage === 'woodpecker' ? <WoodpeckerPage profile={profile} pageState={backdropState} onRetry={() => setPageState('normal')} /> : rechargeBackdropPage === 'announcements' ? <AnnouncementsPage kind="platform" announcements={platformAnnouncements} categories={platformAnnouncementCategories} pageState={backdropState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(platformAnnouncements)} onRetry={() => setPageState('normal')} /> : rechargeBackdropPage === 'club-announcements' ? <AnnouncementsPage kind="club" clubName={navigation.club.name} announcements={clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId)} categories={clubAnnouncementCategories} pageState={backdropState} readIds={readAnnouncementIds} onRead={(id) => setReadAnnouncementIds((ids) => ids.includes(id) ? ids : [...ids, id])} onReadAll={() => markAnnouncementsRead(clubAnnouncements.filter((item) => !item.clubId || item.clubId === navigation.clubId))} onRetry={() => setPageState('normal')} onBack={() => navigation.goToPage('club-detail')} /> : rechargeBackdropPage === 'messages' ? <MessagesPage onOpenVoiceRoom={openRoom} orders={account.orders} logic={social} pageState={backdropState} onRetry={() => setPageState('normal')} onOrder={navigation.beginOrder} onOpenGift={openGiftPanel} /> : rechargeBackdropPage === 'voice-room' ? <VoiceRoomsPage onOpenVoiceRoom={openRoom} onSwitchServer={(source) => { social.switchVoiceServer(source); setActiveVoiceServer(source) }} pushToTalkShortcut={systemSettings.pushToTalkShortcut} logic={social} ownerSource={activeVoiceServer} userPerspective={props.entryView === 'club-voice-room-user'} customerServicePerspective={props.entryView === 'club-voice-room-customer-service'} callNotificationCount={voiceCallNotifications.length} onOpenCallNotifications={openVoiceCallNotification} pageState={backdropState} onRetry={() => setPageState('normal')} onOrder={navigation.beginOrder} onExitVoice={leaveVoiceRoomPage} onOpenClubSupport={openClubSupportChat} onChatWithCompanion={(id) => { social.startDirectMessageWithCompanion(id); setVoiceRoomMinimized(true); window.sessionStorage.setItem('voice-room-minimized', 'true'); navigation.goToPage('messages') }} onOpenGift={(recipients, fixedRecipient, anchor) => openGiftPanel(recipients, fixedRecipient, anchor)} /> : rechargeBackdropPage === 'profile' ? <PersonalCenterPage
       key={personalCenterRequest.version}
       initialSection={personalCenterRequest.section}
       initialRecruitmentOpen={personalCenterRequest.recruitmentOpen}
@@ -846,7 +946,7 @@ export default function GameCompanionClient(props: PrototypePreviewProps<ClientP
       onTopUp={account.rechargePremiumCard}
       onOpenDetails={setSelectedPremiumCardId}
       onNotify={setPremiumCardToast}
-    /> : rechargeBackdropPage === 'orders' ? <OrdersPage onOpenSupport={() => setClubSupportSelectionOpen(true)} onSaveReview={account.saveOrderReview}
+    /> : rechargeBackdropPage === 'orders' ? <OrdersPage coupons={account.coupons} onOpenSupport={() => setClubSupportSelectionOpen(true)} onSaveReview={account.saveOrderReview}
       pageState={backdropState}
       initialTab={props.entryView === 'orders-receiving' || props.entryView === 'receiving-order-detail' ? '我的接单' : props.entryView === 'orders-exam-candidate' ? '考生订单' : props.entryView === 'orders-exam-proctor' ? '考官订单' : '我的下单'}
       onTabChange={(tab) => { const value = tab === '我的接单' ? 'receiving' : tab === '考生订单' ? 'exam-candidate' : tab === '考官订单' ? 'exam-proctor' : ''; window.location.hash = value ? `page=orders&orderTab=${value}` : 'page=orders' }}

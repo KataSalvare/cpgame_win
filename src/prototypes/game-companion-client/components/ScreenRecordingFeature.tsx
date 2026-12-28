@@ -48,34 +48,7 @@ export function ScreenRecordingFeature({ autoOpen = false, onOpen, onClose }: { 
   }, [recordingEnded])
 
   useEffect(() => {
-    if (!promptOpen) return
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    startButtonRef.current?.focus()
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation()
-        setPromptOpen(false)
-        return
-      }
-      if (event.key !== 'Tab') return
-      const dialog = document.querySelector<HTMLElement>('[data-overlay="screen-recording-prompt"] [role="dialog"]')
-      const focusable = [...(dialog?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)') ?? [])]
-      if (!focusable.length) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      previousFocus?.focus()
-    }
+    if (promptOpen) startButtonRef.current?.focus()
   }, [promptOpen])
 
   const startRecording = () => {

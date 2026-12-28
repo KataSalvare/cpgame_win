@@ -83,7 +83,7 @@ export function RechargePage({ pageState, onRetry, diamondBalance, coupons, onBa
   const content = paymentPending ? <div className="client-content account-page store-page">
     {presentation === 'page' && <button type="button" className="client-back-link" onClick={() => setPaymentPending(false)}><ArrowLeft size={15} />返回修改</button>}
     <section className="client-card wallet-recharge-payment">
-      <h1>请使用微信扫码支付</h1>
+      <h1>请扫码支付</h1>
       <strong className="wallet-recharge-payment__amount">¥{amount}</strong>
       <div className={`wallet-recharge-payment__code${paymentSeconds === 0 ? ' is-expired' : ''}`}><DemoPaymentQr />{paymentSeconds === 0 && <span>二维码已过期</span>}</div>
       <span className="wallet-recharge-payment__countdown">{paymentSeconds > 0 ? <>支付剩余时间 <strong>{String(Math.floor(paymentSeconds / 60)).padStart(2, '0')}:{String(paymentSeconds % 60).padStart(2, '0')}</strong></> : '支付已超时，请返回重新购买'}</span>

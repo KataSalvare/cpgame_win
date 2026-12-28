@@ -220,8 +220,11 @@ function LoginContent({ onOpenAgreement }: { onOpenAgreement: (agreement: Agreem
         ) : activeMethod === 'password' ? (
           <form id="gc-login-password-panel" role="tabpanel" aria-labelledby="gc-login-password-tab" className="gc-login-form" onSubmit={(event) => { event.preventDefault(); if (!accepted) return setError('请先勾选同意《用户协议》和《隐私协议》。'); if (!account.trim() || !password) return setError('请输入账号和密码。'); navigate('/game-companion-client') }}>
             <label className="gc-login-field"><span>账号</span><input autoComplete="username" value={account} onChange={(event) => setAccount(event.target.value)} placeholder="请输入账号" /></label>
-            <label className="gc-login-field"><span>密码</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="请输入密码" /></label>
-            <button type="button" className="gc-login-refresh" onClick={() => { setResetError(''); setResetOpen(true) }}>忘记密码？</button>
+            <div className="gc-login-field gc-login-password-field">
+              <label htmlFor="gc-login-password">密码</label>
+              <input id="gc-login-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="请输入密码" />
+              <button type="button" className="gc-login-forgot-password" onClick={() => { setResetError(''); setResetOpen(true) }}>忘记密码？</button>
+            </div>
             {error && <p className="gc-login-error" role="alert"><CircleAlert size={14} />{error}</p>}
             <button type="submit" className="gc-login-submit">登录并继续</button>
           </form>

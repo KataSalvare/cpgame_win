@@ -55,7 +55,9 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
   const [miniDragging, setMiniDragging] = useState(false)
   const [matchPanelPosition, setMatchPanelPosition] = useState<{ left: number; top: number } | null>(null)
   const [matchPanelDragging, setMatchPanelDragging] = useState(false)
+  const clubTriggerRef = useRef<HTMLButtonElement>(null)
   const clubPickerRef = useRef<HTMLDivElement>(null)
+  const serviceTriggerRef = useRef<HTMLButtonElement>(null)
   const servicePickerRef = useRef<HTMLDivElement>(null)
   const matchHostRef = useRef<HTMLDivElement>(null)
   const miniDragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number; moved: boolean } | null>(null)
@@ -72,6 +74,11 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
   const hasCandidateList = matching && candidatesReady && candidates.length > 0
 
   useEffect(() => { onCandidatesAvailable(hasCandidateList) }, [hasCandidateList, onCandidatesAvailable])
+
+  useEffect(() => {
+    const selected = clubPickerRef.current?.querySelector('.match-club-strip [aria-pressed="true"]')
+    selected?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [open, matching, hideClubSelector, logic.gameId, logic.clubId])
 
   const startMiniDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
@@ -297,14 +304,19 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
         <div className="match-panel__matching-actions"><button type="button" className="client-button client-button--secondary" onClick={() => setDialog('cancel')}>取消匹配</button><button type="button" className="client-button client-button--primary" disabled={!candidatesReady || selectedIds.length === 0} onClick={() => onChooseCompanions(selectedIds)}>{selectedIds.length === 0 ? '请先选择队友' : '确认下单'}</button></div>
       </div> : <div className="match-panel__form">
         <section className="match-field match-field--wide" aria-label="选择游戏">
-          <GameFilter gameId={logic.gameId} includeAll={false} label="匹配游戏筛选" onSelect={(gameId) => { logic.chooseGame(gameId); setClubSearch(''); setClubPickerOpen(false); setServicePickerOpen(false) }} />
+          <GameFilter gameId={logic.gameId} layout="match" includeAll={false} label="匹配游戏筛选" onSelect={(gameId) => { logic.chooseGame(gameId); setClubSearch(''); setClubPickerOpen(false); setServicePickerOpen(false) }} />
         </section>
-        {!hideClubSelector && <section className="match-field match-field--wide" aria-label="选择俱乐部" ref={clubPickerRef} onKeyDown={(event) => { if (event.key === 'Escape') setClubPickerOpen(false) }}>
+        {!hideClubSelector && <section className="match-field match-field--wide" aria-label="选择俱乐部" ref={clubPickerRef} onKeyDown={event => {
+          if (event.key !== 'Escape' || !clubPickerOpen) return
+          event.stopPropagation()
+          setClubPickerOpen(false)
+          clubTriggerRef.current?.focus()
+        }}>
           <div className="match-club-browser">
             <div className="match-club-strip" role="group" aria-label="匹配俱乐部">
               {logic.availableClubs.map((item) => <button type="button" key={item.id} data-club-id={item.id} className={`match-club-strip__option${logic.clubId === item.id ? ' is-selected' : ''}`} aria-pressed={logic.clubId === item.id} onClick={() => logic.chooseClub(item.id)}><AvatarMark initials={item.initials} size="sm" /><span>{item.name}</span></button>)}
             </div>
-            <button type="button" className={`match-club-expand${clubPickerOpen ? ' is-open' : ''}`} aria-label={clubPickerOpen ? '收起全部俱乐部' : '展开全部俱乐部'} aria-expanded={clubPickerOpen} aria-controls="match-club-popover" onClick={() => { setClubPickerOpen((open) => !open); setClubSearch('') }}><ChevronDown size={17} aria-hidden="true" /></button>
+            <button ref={clubTriggerRef} type="button" className={`match-club-expand${clubPickerOpen ? ' is-open' : ''}`} aria-label={clubPickerOpen ? '收起全部俱乐部' : '展开全部俱乐部'} aria-expanded={clubPickerOpen} aria-controls="match-club-popover" onClick={() => { setClubPickerOpen((open) => !open); setClubSearch('') }}><ChevronDown size={17} aria-hidden="true" /></button>
             <div id="match-club-popover" className="match-club-popover motion-filter" data-open={clubPickerOpen} inert={!clubPickerOpen} role="group" aria-label="全部俱乐部">
               <label className="match-club-search"><Search size={14} /><input type="search" value={clubSearch} onChange={(event) => setClubSearch(event.target.value)} placeholder="搜索俱乐部名称" aria-label="搜索俱乐部名称" /></label>
               <div className="match-club-list" role="listbox" aria-label="俱乐部列表">
@@ -314,9 +326,14 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
             </div>
           </div>
         </section>}
-        <section className="match-field match-field--wide match-service-field" aria-label="选择服务" ref={servicePickerRef} onKeyDown={(event) => { if (event.key === 'Escape') setServicePickerOpen(false) }}>
+        <section className="match-field match-field--wide match-service-field" aria-label="选择服务" ref={servicePickerRef} onKeyDown={event => {
+          if (event.key !== 'Escape' || !servicePickerOpen) return
+          event.stopPropagation()
+          setServicePickerOpen(false)
+          serviceTriggerRef.current?.focus()
+        }}>
           <span>选择服务 <span className="match-field__required" aria-label="必填">*</span></span>
-          <button type="button" className="match-service-trigger" aria-haspopup="dialog" aria-expanded={servicePickerOpen} aria-invalid={!logic.selectedService} onClick={() => setServicePickerOpen((open) => !open)}><span>{logic.selectedService ? `${logic.playName} · ${logic.levelName} · ${logic.selectedService.unit}服务` : '请选择您想要下单的服务'}</span><ChevronDown size={14} /></button>
+          <button ref={serviceTriggerRef} type="button" className="match-service-trigger" aria-haspopup="dialog" aria-expanded={servicePickerOpen} aria-invalid={!logic.selectedService} onClick={() => setServicePickerOpen((open) => !open)}><span>{logic.selectedService ? `${logic.playName} · ${logic.levelName} · ${logic.selectedService.unit}服务` : '请选择您想要下单的服务'}</span><ChevronDown size={14} /></button>
           {servicePickerOpen && <div className="match-service-cascade" role="dialog" aria-label="玩法、等级和服务级联选择">
             <section className="match-service-cascade__column" role="listbox" aria-label="玩法">
               {logic.playOptions.map((option) => <button type="button" role="option" aria-selected={logic.playName === option} key={option} className={`match-service-cascade__option${logic.playName === option ? ' is-selected' : ''}`} onClick={() => logic.choosePlay(option)}><span>{option}</span><ChevronRight size={13} /></button>)}
@@ -331,15 +348,15 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
         </section>
         <div className="match-field"><span>是否试音</span><div className="match-choice-row" role="group" aria-label="是否试音">{(['否', '是'] as const).map((value) => <button type="button" key={value} className={`match-choice${logic.tryout === (value === '是') ? ' is-active' : ''}`} aria-pressed={logic.tryout === (value === '是')} onClick={() => logic.setTryout(value === '是')}>{value === '是' ? '试音' : '不试音'}</button>)}</div></div>
         <fieldset className="match-field match-field--fieldset match-field--gender"><legend>性别</legend><div className="match-choice-row match-choice-row--match-width">{(['不限', '男', '女'] as const).map((value) => <button type="button" key={value} className={`match-choice${logic.gender === value ? ' is-active' : ''}`} aria-pressed={logic.gender === value} onClick={() => logic.setGender(value)}>{value}</button>)}</div></fieldset>
-        <fieldset className="match-field match-field--fieldset match-field--people"><legend>人数</legend><div className="match-choice-row match-choice-row--match-width">{(['单陪', '双陪', '选项数量后台配置'] as const).map((value) => <button type="button" key={value} className={`match-choice${logic.people === value ? ' is-active' : ''}`} aria-pressed={logic.people === value} onClick={() => logic.setPeople(value)}>{value}</button>)}</div></fieldset>
+        <fieldset className="match-field match-field--fieldset match-field--people"><legend>推荐人数</legend><div className="match-choice-row match-choice-row--match-width">{(['单陪', '双陪', '选项数量后台配置'] as const).map((value) => <button type="button" key={value} className={`match-choice${logic.people === value ? ' is-active' : ''}`} aria-pressed={logic.people === value} onClick={() => logic.setPeople(value)}>{value}</button>)}</div></fieldset>
         <label className="match-field"><span>数量</span><span className="match-quantity-field"><span className="match-quantity-control"><button type="button" aria-label="减少数量" disabled={logic.quantity <= 1} onClick={() => stepQuantity(-1)}>−</button><input type="number" min="1" step="1" inputMode="numeric" aria-label={`数量，${logic.selectedService?.unit ?? '小时'}`} aria-invalid={!validQuantity} value={quantityInput} onChange={(event) => { const value = event.target.value; setQuantityInput(value); if (/^\d+$/.test(value) && Number(value) >= 1) logic.setQuantity(Number(value)) }} onBlur={() => { if (!validQuantity) setQuantityInput(String(logic.quantity)) }} /><button type="button" aria-label="增加数量" onClick={() => stepQuantity(1)}>+</button></span><span className="match-quantity-unit">{logic.selectedService?.unit ?? '小时'}</span></span>{!validQuantity && <small className="match-quantity-error" role="alert">请输入大于 0 的整数</small>}</label>
         <label className="match-field match-field--remark"><span>备注</span><textarea value={logic.remark} onChange={(event) => logic.setRemark(event.target.value)} rows={2} placeholder="补充你的游戏偏好或需求" /></label>
         <div className="match-panel__price"><span>推荐单价</span><strong>{logic.recommendedUnitPriceLabel} <small>金豆 / {logic.selectedService?.unit ?? '小时'}</small></strong></div>
         <button type="button" className="client-button client-button--primary match-panel__submit" disabled={!logic.playName || !logic.levelName || !logic.selectedService || !club || !validQuantity} onClick={beginMatching}>{logic.tryout ? <><Headphones size={16} />前往语音房试音</> : <><Search size={16} />开始匹配</>}</button>
       </div>}
 
-      {dialog === 'notice' && <NoticeDialog overlayId="quick-match-notice" revealOverlay="quick-match-notice" title="下单须知" onClose={() => setDialog(null)} confirmLabel="同意并继续" reminder={{ checked: dontRemind, onChange: setDontRemind }} onConfirm={agreeAndContinue}>
-        <div className="match-notice-tabs" role="tablist" aria-label="下单须知内容">
+      {dialog === 'notice' && <NoticeDialog overlayId="quick-match-notice" revealOverlay="quick-match-notice" title="点单须知" onClose={() => setDialog(null)} confirmLabel="同意并继续" reminder={{ checked: dontRemind, onChange: setDontRemind }} onConfirm={agreeAndContinue}>
+        <div className="match-notice-tabs" role="tablist" aria-label="点单须知内容">
           {([{ id: 'tab1', label: '后台配置TAB1' }, { id: 'tab2', label: '后台配置TAB2' }, { id: 'tab3', label: '后台配置TAB3' }] as const).map((tab) => <button type="button" role="tab" id={`match-notice-tab-${tab.id}`} aria-selected={noticeTab === tab.id} aria-controls="match-notice-panel" tabIndex={noticeTab === tab.id ? 0 : -1} key={tab.id} onClick={() => setNoticeTab(tab.id)}>{tab.label}</button>)}
         </div>
         <div className="match-notice-panel" id="match-notice-panel" role="tabpanel" aria-labelledby={`match-notice-tab-${noticeTab}`}>

@@ -69,10 +69,10 @@ export function getMockWealthLevel(identityId: string): number {
 }
 
 export const wealthLevels: WealthLevel[] = [
-  { level: 1, requiredWealth: 0, profileStyle: '基础标识', entranceEffect: '—', weeklyGift: '—', giftDiscount: '—' },
-  { level: 2, requiredWealth: 1000, profileStyle: '进阶标识', entranceEffect: '基础进场效果', weeklyGift: '—', giftDiscount: '—' },
-  { level: 3, requiredWealth: 3000, profileStyle: '银色标识', entranceEffect: '基础进场效果', weeklyGift: '每周 1 份', giftDiscount: '—' },
-  { level: 4, requiredWealth: 6000, profileStyle: '金色标识', entranceEffect: '进阶进场效果', weeklyGift: '每周 2 份', giftDiscount: '—' },
-  { level: 5, requiredWealth: 12000, profileStyle: '星耀标识', entranceEffect: '专属进场效果', weeklyGift: '每周 3 份', giftDiscount: '赠礼 95 折' },
-  { level: 6, requiredWealth: 30000, profileStyle: '典藏标识', entranceEffect: '典藏进场效果', weeklyGift: '每周 5 份', giftDiscount: '赠礼 9 折' },
+  { level: 1, requiredWealth: 0, profileStyle: '青色徽章', entranceEffect: '—', weeklyGift: '—', giftDiscount: '—' },
+  { level: 2, requiredWealth: 1000, profileStyle: '青色徽章', entranceEffect: '基础进场效果', weeklyGift: '—', giftDiscount: '—' },
+  { level: 3, requiredWealth: 3000, profileStyle: '紫色徽章', entranceEffect: '基础进场效果', weeklyGift: '每周 1 份', giftDiscount: '—' },
+  { level: 4, requiredWealth: 6000, profileStyle: '紫色徽章', entranceEffect: '进阶进场效果', weeklyGift: '每周 2 份', giftDiscount: '—' },
+  { level: 5, requiredWealth: 12000, profileStyle: '金色徽章', entranceEffect: '专属进场效果', weeklyGift: '每周 3 份', giftDiscount: '赠礼 95 折' },
+  { level: 6, requiredWealth: 30000, profileStyle: '金色徽章', entranceEffect: '典藏进场效果', weeklyGift: '每周 5 份', giftDiscount: '赠礼 9 折' },
 ]

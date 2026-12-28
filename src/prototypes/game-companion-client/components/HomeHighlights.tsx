@@ -3,13 +3,16 @@ import { DialogPanel } from '@/components/WindowsClient'
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 import { registerOverlayReveal } from '@/lib/overlayReveal'
 import broadcastGift from '../assets/broadcast-gift-ferrari.png'
-import broadcastWealthBadge from '../assets/broadcast-wealth-badge.webp'
+import { WealthLevelIcon } from './WealthLevelBadge'
 import { clubs } from '../data/mockData'
 import { AvatarMark } from './AvatarMark'
 import { getMockWealthLevel } from '../data/personalWealthLevelMockData'
 
 type BroadcastKind = 'gift' | 'level'
-type BroadcastMessage = { id: string; kind: BroadcastKind; sender: string; senderInitials: string; receiver?: string; receiverInitials?: string; count?: number; level?: number }
+type BroadcastMessage = { id: string; sender: string; senderInitials: string } & (
+  | { kind: 'gift'; receiver: string; receiverInitials: string; count: number }
+  | { kind: 'level'; level: number; receiverInitials?: never }
+)
 type BroadcastFilter = 'all' | BroadcastKind
 
 const broadcastMessages: BroadcastMessage[] = [
@@ -25,7 +28,7 @@ const broadcastTabs: readonly { id: BroadcastFilter; label: string }[] = [
 ]
 
 function BroadcastContent({ message }: { message: BroadcastMessage }) {
-  return <><span className="home-broadcast__avatars"><AvatarMark initials={message.senderInitials} size="sm" />{message.receiverInitials && <AvatarMark initials={message.receiverInitials} size="sm" />}</span><span className="home-broadcast__copy">{message.kind === 'gift' ? <><span><strong className="home-broadcast__name">{message.sender}</strong> 送给 <strong className="home-broadcast__name">{message.receiver}</strong></span><span className="home-broadcast__gift"><img className="home-broadcast__gift-icon" src={broadcastGift} alt="" /> <strong className="home-broadcast__accent">法拉利</strong> × {message.count}</span></> : <><span>恭喜 <strong className="home-broadcast__name">{message.sender}</strong> 晋升到</span><span className="home-broadcast__level"><strong className="home-broadcast__accent">财富等级 V{message.level}</strong><img className="home-broadcast__level-badge" src={broadcastWealthBadge} alt="" /></span></>}</span></>
+  return <><span className="home-broadcast__avatars"><AvatarMark initials={message.senderInitials} size="sm" />{message.receiverInitials && <AvatarMark initials={message.receiverInitials} size="sm" />}</span><span className="home-broadcast__copy">{message.kind === 'gift' ? <><span><strong className="home-broadcast__name">{message.sender}</strong> 送给 <strong className="home-broadcast__name">{message.receiver}</strong></span><span className="home-broadcast__gift"><img className="home-broadcast__gift-icon" src={broadcastGift} alt="" /> <strong className="home-broadcast__accent">法拉利</strong> × {message.count}</span></> : <><span>恭喜 <strong className="home-broadcast__name">{message.sender}</strong> 晋升到</span><span className="home-broadcast__level"><strong className="home-broadcast__accent">财富等级 V{message.level}</strong><WealthLevelIcon className="home-broadcast__level-badge" level={message.level} /></span></>}</span></>
 }
 
 function ClubHighlights({ title, items, onOpenClub }: { title: string; items: typeof clubs; onOpenClub: (id: string) => void }) {

@@ -59,6 +59,7 @@ export interface SocialConversation {
   joinApprovalRequired?: boolean
 }
 
+export type VoiceActionScope = 'channel' | 'group' | 'server'
 export type VoiceRole = 'owner' | 'admin' | 'member'
 export const MAX_VOICE_CHANNEL_MEMBERS = 8
 export const MAX_VOICE_GROUP_MEMBERS = 100
@@ -86,6 +87,7 @@ export interface VoiceSubchannel {
   privacy: '公开' | '私密'
   password: string
   members: VoiceMember[]
+  blockedMembers?: VoiceMember[]
 }
 
 export interface VoiceRoom {
@@ -216,7 +218,7 @@ export const initialVoiceRooms: VoiceRoom[] = [
   {
     id: 'room-ranked', name: '分组名称一二三四五六', capacity: Number.MAX_SAFE_INTEGER, currentRole: 'owner', ownerType: 'club', clubId: 'club-001',
     channels: [
-      { id: 'channel-main', name: '房间名称一二三四五六', isDefault: true, micApprovalRequired: true, capacity: MAX_VOICE_CHANNEL_MEMBERS, messageFrequencySeconds: 5, micQueueDurationSeconds: 60, micQueueMemberIds: ['player', 'friend-1', 'friend-3'], privacy: '公开', password: '', members: [{ id: 'player', name: '林小满', initials: '满', role: 'owner', micOn: true, muted: false }, voiceMember(socialFriends[0], 'admin'), voiceMember(socialFriends[2]), { ...voiceMember(socialFriends[4]), micOn: false }, { ...voiceMember(socialFriends[5]), micOn: false }] },
+      { id: 'channel-main', blockedMembers: [voiceMember(socialFriends[3])], name: '房间名称一二三四五六', isDefault: true, micApprovalRequired: true, capacity: MAX_VOICE_CHANNEL_MEMBERS, messageFrequencySeconds: 5, micQueueDurationSeconds: 60, micQueueMemberIds: ['player', 'friend-1', 'friend-3'], privacy: '公开', password: '', members: [{ id: 'player', name: '林小满', initials: '满', role: 'owner', micOn: true, muted: false }, voiceMember(socialFriends[0], 'admin'), voiceMember(socialFriends[2]), { ...voiceMember(socialFriends[4]), micOn: false }, { ...voiceMember(socialFriends[5]), micOn: false }] },
       { id: 'channel-warmup', name: '房间B', capacity: MAX_VOICE_CHANNEL_MEMBERS, messageFrequencySeconds: 5, micQueueDurationSeconds: 60, privacy: '私密', password: '1111', members: [voiceMember(socialFriends[1]), voiceMember(socialFriends[3])] },
     ],
   },

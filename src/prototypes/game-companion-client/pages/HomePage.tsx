@@ -38,7 +38,7 @@ export function HomePage({ pageState, followedClubIds, onOpenClub, onBrowseClub,
 
     <section className="home-clubs" aria-label="俱乐部">
       <div className="home-filters-sticky">
-      <GameFilter gameId={logic.gameId} onSelect={logic.setGameId} homeLayout />
+      <GameFilter gameId={logic.gameId} onSelect={logic.setGameId} layout="home" />
       <div className="club-scope-row">
         <div className="club-filter-group" role="group" aria-label="俱乐部范围筛选">
           <button type="button" className={`client-filter-pill${logic.scope === 'featured' ? ' is-active' : ''}`} aria-pressed={logic.scope === 'featured'} onClick={() => logic.setScope('featured')}>推荐俱乐部</button>

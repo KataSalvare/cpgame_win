@@ -10,12 +10,17 @@ export type ClubInfoTab = 'intro' | 'pricing'
 export function ClubMoreActions({ club, followed, onToggleFollow, onOpenInfo, showFollow = false }: { club: Club; followed: boolean; onToggleFollow: () => void; onOpenInfo: (tab: ClubInfoTab) => void; showFollow?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [dialog, setDialog] = useState<'qualification' | null>(null)
+  const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!menuOpen) return
     const outside = (event: PointerEvent) => { if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false) }
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !menuRef.current?.contains(event.target as Node)) return
+      setMenuOpen(false)
+      menuTriggerRef.current?.focus()
+    }
     document.addEventListener('pointerdown', outside)
     document.addEventListener('keydown', escape)
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
@@ -23,7 +28,7 @@ export function ClubMoreActions({ club, followed, onToggleFollow, onOpenInfo, sh
 
   return <>
     <div className="club-more-actions" ref={menuRef}>
-      <button type="button" className="client-icon-button" aria-label="俱乐部更多功能" title="更多功能" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><MoreHorizontal size={17} /></button>
+      <button type="button" ref={menuTriggerRef} className="client-icon-button" aria-label="俱乐部更多功能" title="更多功能" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><MoreHorizontal size={17} /></button>
       {menuOpen && <div className="companion-profile-card__menu" role="menu" aria-label="俱乐部更多功能">
         {showFollow && <button type="button" role="menuitem" onClick={() => { onToggleFollow(); setMenuOpen(false) }}><Star size={14} />{followed ? '取消关注' : '关注'}</button>}
         <button type="button" role="menuitem" onClick={() => { setDialog('qualification'); setMenuOpen(false) }}><FileCheck2 size={14} />营业资质</button>

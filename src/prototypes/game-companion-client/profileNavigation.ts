@@ -1,12 +1,14 @@
 export type ProfileSection = 'profile' | 'clubs' | 'onboarding' | 'visits' | 'favorites' | 'wealth' | 'cancel-account'
 
-export function navigateToProfileSection(section: ProfileSection, onboardingEntry?: 'companion' | 'club') {
+export function navigateToProfileSection(section: ProfileSection, onboardingEntry?: 'companion' | 'club', socialTab?: 'users' | 'fans') {
   const params = new URLSearchParams(window.location.hash.slice(1))
   params.set('page', 'profile')
   params.delete('tool')
   params.delete('support')
   params.delete('security')
   params.delete('onboarding')
+  params.delete('socialTab')
+  if (section === 'favorites' && socialTab) params.set('socialTab', socialTab)
   if (section === 'profile') params.delete('section')
   else params.set('section', section)
   if (section === 'onboarding' && onboardingEntry) params.set('onboarding', onboardingEntry)

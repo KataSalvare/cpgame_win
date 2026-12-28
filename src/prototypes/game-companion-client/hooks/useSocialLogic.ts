@@ -19,9 +19,10 @@ import {
   type ChatMessageKind,
   type SocialConversation,
   type SocialMessage,
+  type VoiceActionScope,
   type VoiceInvitation,
   type VoiceMember,
-  type VoiceRole,
+
   type VoiceRoom,
   type VoiceSubchannel,
 } from '../data/socialMockData'
@@ -53,7 +54,14 @@ const updateMicQueue = (channel: VoiceSubchannel, memberId: string, micOn: boole
   return { ...channel, micQueueMemberIds, members: channel.members.map((member) => member.id === memberId ? { ...member, micOn } : member) }
 }
 
-export function useSocialLogic(initialConversationId?: string, initialVoiceServer: 'personal' | 'club' = 'personal') {
+export type VoiceSnapshot = {
+  rooms: VoiceRoom[]
+  roomId: string
+  channelId: string
+  invitations: VoiceInvitation[]
+}
+
+export function useSocialLogic(initialConversationId?: string, initialVoiceServer: 'personal' | 'club' = 'personal', initialVoice?: VoiceSnapshot) {
   const [activeFixedFeed, setActiveFixedFeed] = useState<FixedMessageFeed | null>(null)
   const [groupJoinRequests, setGroupJoinRequests] = useState(initialGroupJoinRequests)
   const resolveGroupJoinRequest = (requestId: string, status: 'approved' | 'rejected') => {
@@ -71,8 +79,8 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
   const [chatSearch, setChatSearch] = useState('')
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null)
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null)
-  const [voiceRooms, setVoiceRooms] = useState(initialVoiceRooms)
-  const [blockedVoiceMemberIds, setBlockedVoiceMemberIds] = useState<string[]>([])
+  const [voiceRooms, setVoiceRooms] = useState(initialVoice?.rooms ?? initialVoiceRooms)
+
   const [followedProfileIds, setFollowedProfileIds] = useState<string[]>([])
   const [followedClubIds, setFollowedClubIds] = useState<string[]>(() => clubs.filter((club) => club.followed).map((club) => club.id))
   const [followedChannelIds, setFollowedChannelIds] = useState<string[]>([])
@@ -81,13 +89,13 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
   const [blockedProfileIds, setBlockedProfileIds] = useState<string[]>(initialBlockedProfileIds)
   const [profileNotes, setProfileNotes] = useState<Record<string, string>>({})
   const setProfileNote = (profileId: string, note: string) => setProfileNotes((items) => ({ ...items, [profileId]: note }))
-  const [activeVoiceRoomId, setActiveVoiceRoomId] = useState(initialVoiceRooms[0].id)
-  const [activeSubchannelId, setActiveSubchannelId] = useState(initialVoiceRooms[0].channels[0].id)
+  const [activeVoiceRoomId, setActiveVoiceRoomId] = useState(initialVoice?.roomId ?? initialVoiceRooms[0].id)
+  const [activeSubchannelId, setActiveSubchannelId] = useState(initialVoice?.channelId ?? initialVoiceRooms[0].channels[0].id)
   const [roomMessagesByRoom, setRoomMessagesByRoom] = useState(initialRoomMessagesByRoom)
   const voiceServerSnapshots = useRef<Partial<Record<'personal' | 'club', { rooms: VoiceRoom[]; messages: Record<string, SocialMessage[]> }>>>({})
   const voiceServer = useRef(initialVoiceServer)
   const roomMessageLastSentAt = useRef<Record<string, number>>({})
-  const [voiceInvitations, setVoiceInvitations] = useState(initialVoiceInvitations)
+  const [voiceInvitations, setVoiceInvitations] = useState(initialVoice?.invitations ?? initialVoiceInvitations)
   const [draggedMemberId, setDraggedMemberId] = useState<string | null>(null)
 
   const selectedConversation = conversations.find((item) => item.id === selectedConversationId) ?? conversations[0]
@@ -452,6 +460,7 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
       const sourceChannel = room.channels.find((channel) => channel.members.some((member) => member.id === memberId))
       const targetChannel = room.channels.find((channel) => channel.id === targetChannelId)
       if (!sourceChannel || !targetChannel || sourceChannel.id === targetChannelId || voiceSubchannelIsFull(targetChannel)) return room
+      if (targetChannel.blockedMembers?.some(member => member.id === memberId)) return room
       const member = sourceChannel.members.find((item) => item.id === memberId)
       if (!member) return room
       return { ...room, channels: room.channels.map((channel) => channel.id === sourceChannel.id
@@ -467,6 +476,7 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
     const targetChannel = targetRoom?.channels.find((channel) => channel.id === targetChannelId)
     const member = sourceChannel?.members.find((item) => item.id === memberId)
     if (!sourceChannel || !targetRoom || !targetChannel || !member || sourceChannel.id === targetChannel.id) return false
+    if (targetChannel.blockedMembers?.some(item => item.id === memberId)) return false
     const alreadyInTargetRoom = targetRoom.channels.some((channel) => channel.id !== sourceChannel.id && channel.members.some((item) => item.id === memberId))
     if (alreadyInTargetRoom || voiceSubchannelIsFull(targetChannel)) return false
     if (targetRoom.id !== activeVoiceRoom.id && voiceRoomMemberCount(targetRoom) >= targetRoom.capacity) return false
@@ -489,7 +499,7 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
     if (!sourceRoom || !source || !targetRoom || !target || sourceRoom.currentRole === 'member' || (sourceRoomId === targetRoomId && sourceChannelId === targetChannelId)) return 0
     const memberIdSet = new Set(memberIds)
     const moving = source.members.filter((member) => memberIdSet.has(member.id))
-    if (moving.length > voiceSubchannelOpenSeats(target)) return 0
+    if (moving.length > voiceSubchannelOpenSeats(target) || target.blockedMembers?.some(member => memberIdSet.has(member.id))) return 0
     if (sourceRoomId !== targetRoomId && moving.length > targetRoom.capacity - voiceRoomMemberCount(targetRoom)) return 0
     if (targetRoom.channels.some((channel) => (targetRoomId !== sourceRoomId || channel.id !== sourceChannelId) && channel.members.some((member) => memberIdSet.has(member.id)))) return 0
     if (!moving.length) return 0
@@ -728,7 +738,7 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
       const removed = room.channels.find((channel) => channel.id === channelId)
       const remaining = room.channels.filter((channel) => channel.id !== channelId).map((channel) => ({ ...channel, members: [...channel.members] }))
       for (const member of removed?.members ?? []) {
-        const target = remaining.find((channel) => !voiceSubchannelIsFull(channel))
+        const target = remaining.find((channel) => !voiceSubchannelIsFull(channel) && !channel.blockedMembers?.some(item => item.id === member.id))
         if (target) target.members.push(member)
       }
       return { ...room, channels: remaining.map((channel) => removedChannel?.isDefault ? { ...channel, isDefault: channel.id === nextDefaultId } : channel) }
@@ -750,37 +760,51 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
     setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoomId ? room : { ...room, channels: room.channels.map((channel) => ({ ...channel, members: channel.members.map((member) => member.id === memberId ? { ...member, muted: !member.muted } : member) })) }))
   }
 
-  const blockVoiceMember = (memberId: string) => {
-    if (activeVoiceRoom?.currentRole === 'member' || memberId === currentSocialUser.id || blockedVoiceMemberIds.includes(memberId)) return
-    setBlockedVoiceMemberIds((ids) => [...ids, memberId])
-    setVoiceRooms((rooms) => rooms.map((room) => ({
-      ...room,
-      channels: room.channels.map((channel) => ({ ...channel, members: channel.members.filter((member) => member.id !== memberId) })),
-    })))
-  }
-
-  const setVoiceMemberRole = (memberId: string, role: VoiceRole) => {
-    if (activeVoiceRoom?.currentRole !== 'owner') return
-    setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoomId ? room : {
-      ...room,
-      currentRole: role === 'owner' && memberId !== currentSocialUser.id ? 'member' : room.currentRole,
-      channels: room.channels.map((channel) => ({ ...channel, members: channel.members.map((member) => member.id === memberId ? { ...member, role } : role === 'owner' && member.id === currentSocialUser.id ? { ...member, role: 'member' } : member) })),
+  const updateVoiceMemberScope = (
+    member: VoiceMember,
+    action: 'block' | 'unblock' | 'admin' | 'member',
+    scope: VoiceActionScope,
+    sourceChannelId: string,
+  ) => {
+    const source = voiceRooms.find(room => room.channels.some(channel => channel.id === sourceChannelId))
+    if (!source || source.currentRole === 'member' || member.id === currentSocialUser.id) return
+    if ((action === 'admin' || action === 'member') && source.currentRole !== 'owner') return
+    setVoiceRooms(rooms => rooms.map(room => {
+      if (scope !== 'server' && room.id !== source.id) return room
+      const channels = room.channels.map(channel => {
+        if (scope === 'channel' && channel.id !== sourceChannelId) return channel
+        const blockedMembers = (channel.blockedMembers ?? []).filter(item => item.id !== member.id)
+        if (action === 'unblock') return { ...channel, blockedMembers }
+        if (action === 'block') {
+          return {
+            ...channel,
+            blockedMembers: [...blockedMembers, member],
+            members: channel.members.filter(item => item.id !== member.id),
+            micQueueMemberIds: channel.micQueueMemberIds?.filter(id => id !== member.id),
+          }
+        }
+        return {
+          ...channel,
+          members: channel.members.map(item => item.id === member.id && item.role !== 'owner' ? { ...item, role: action } : item),
+        }
+      })
+      return { ...room, channels }
     }))
   }
 
   const inviteFriendsToRoom = (friendIds: string[]) => friendIds.length
 
-  const acceptVoiceInvitation = (invitation: VoiceInvitation) => {
-    const room = voiceRooms.find((item) => item.id === invitation.roomId)
-    if (!room) return false
-    const channel = room.channels.find((item) => item.id === invitation.channelId) ?? room.channels[0]
-    if (!channel) return false
+  const joinNotifiedRoom = (target: Pick<VoiceInvitation, 'roomId' | 'channelId'>, isCall: boolean) => {
+    const room = voiceRooms.find((item) => item.id === target.roomId)
+    if (!room) return null
+    const channel = room.channels.find((item) => item.id === target.channelId)
+    if (!channel) return null
     const existingRoomChannel = room.channels.find((item) => item.members.some((member) => member.id === currentSocialUser.id))
     const isAlreadyInTarget = existingRoomChannel?.id === channel.id
     const isAlreadyInTargetRoom = Boolean(existingRoomChannel)
-    if (!isAlreadyInTarget && (voiceSubchannelIsFull(channel) || (!isAlreadyInTargetRoom && voiceRoomMemberCount(room) >= room.capacity))) return false
-    const self: VoiceMember = { ...currentSocialUser, role: 'member', micOn: false, muted: false }
-    setVoiceRooms((rooms) => rooms.map((item) => ({
+    if (!isAlreadyInTarget && (voiceSubchannelIsFull(channel) || (!isAlreadyInTargetRoom && voiceRoomMemberCount(room) >= room.capacity))) return null
+    const self: VoiceMember = { ...currentSocialUser, role: room.currentRole, micOn: isCall && (!channel.micApprovalRequired || room.currentRole !== 'member'), muted: false }
+    const rooms = voiceRooms.map((item) => ({
       ...item,
       channels: item.channels.map((subchannel) => {
         if (item.id === room.id && subchannel.id === channel.id && isAlreadyInTarget) return subchannel
@@ -789,11 +813,12 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
           ? { ...subchannel, members: [...members, self] }
           : { ...subchannel, members }
       }),
-    })))
+    }))
+    setVoiceRooms(rooms)
     setActiveVoiceRoomId(room.id)
     setActiveSubchannelId(channel.id)
-    setVoiceInvitations((items) => items.filter((item) => item.id !== invitation.id))
-    return true
+
+    return { rooms, roomId: room.id, channelId: channel.id }
   }
 
   const ignoreVoiceInvitation = (invitationId: string) => setVoiceInvitations((items) => items.filter((item) => item.id !== invitationId))
@@ -813,8 +838,8 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
     roomMessages, voiceInvitations, totalUnread, isMicOn, isSelfMuted, isInVoice,
     setActiveSubchannelId: switchSubchannel, selectVoiceRoom, selectVoiceSubchannel, sendRoomMessage, sendRoomGiftMessage, recallRoomMessage, moveMember, moveVoiceMember, moveMembers, setDraggedMemberId, draggedMemberId,
     joinVoice, leaveVoice, switchVoiceServer, disconnectVoiceAndSelectSubchannel, toggleMic, setVoiceMemberMic, toggleSelfMute, createVoiceRoom, renameVoiceRoom, updateVoiceRoom, moveVoiceRoom, setDefaultVoiceSubchannel, moveVoiceSubchannel, deleteVoiceRoom, createSubchannel,
-    deleteSubchannel, removeVoiceMember, setVoiceMemberMuted, blockVoiceMember, setVoiceMemberRole, inviteFriendsToRoom,
+    deleteSubchannel, removeVoiceMember, setVoiceMemberMuted, updateVoiceMemberScope, inviteFriendsToRoom,
     updateSubchannel,
-    acceptVoiceInvitation, ignoreVoiceInvitation,
+    joinNotifiedRoom, ignoreVoiceInvitation,
   }
 }

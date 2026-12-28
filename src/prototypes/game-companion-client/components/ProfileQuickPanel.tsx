@@ -19,6 +19,7 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
 }) {
   const [open, setOpen] = useState(initialOpen)
   const [copyFeedback, setCopyFeedback] = useState('')
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const currentLevel = wealthLevels.find((item) => item.level === currentWealthLevel) ?? wealthLevels[0]
   const nextLevel = wealthLevels.find((item) => item.level === currentWealthLevel + 1)
@@ -35,8 +36,10 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
   }, [onDismiss])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && open) {
+      event.stopPropagation()
       dismiss()
+      triggerRef.current?.focus()
     }
   }
 
@@ -61,7 +64,7 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
   }, [open, dismiss])
 
   return <div ref={rootRef} className="client-profile-quick client-profile-quick--sidebar" onKeyDown={handleKeyDown}>
-    <button type="button" className="client-sidebar-account" onClick={() => { if (open) dismiss(); else setOpen(true) }} aria-label={open ? '关闭个人快捷面板' : '打开个人快捷面板'} aria-haspopup="true" aria-expanded={open}>
+    <button ref={triggerRef} type="button" className="client-sidebar-account" onClick={() => { if (open) dismiss(); else setOpen(true) }} aria-label={open ? '关闭个人快捷面板' : '打开个人快捷面板'} aria-haspopup="true" aria-expanded={open}>
       {children}
       <span className="client-sidebar-account__nickname">{profile.nickname}</span>
     </button>

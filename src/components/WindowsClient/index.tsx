@@ -1,6 +1,7 @@
 import { Component, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { X, Minus, Square, ArrowLeft, CircleCheck, CircleAlert, CircleX, Info } from 'lucide-react'
 import { createPortal } from 'react-dom'
+import { useDialogFocus } from './useDialogFocus'
 import './style.css'
 
 export interface WindowsClientFrameProps {
@@ -170,10 +171,11 @@ export interface DialogPanelProps {
   className?: string
   draggable?: boolean
   headerArtwork?: ReactNode
+  onEscape?: () => void
 }
 
-export function DialogPanel({ overlayId, children, title, description, footer, onClose, width = 560, className = '', draggable = false, headerArtwork }: DialogPanelProps) {
-  const panelRef = useRef<HTMLElement>(null)
+export function DialogPanel({ overlayId, children, title, description, footer, onClose, width = 560, className = '', draggable = false, headerArtwork, onEscape }: DialogPanelProps) {
+  const panelRef = useDialogFocus()
   const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
   const dragStartRef = useRef<{ pointerId: number; pointerX: number; pointerY: number; rect: DOMRect; bounds: DOMRect; scaleX: number; scaleY: number; x: number; y: number } | null>(null)
   const handlePointerDown = (event: ReactPointerEvent<HTMLElement>) => {
@@ -203,7 +205,11 @@ export function DialogPanel({ overlayId, children, title, description, footer, o
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
   return <div className="windows-dialog-overlay" data-overlay={overlayId}>
-    <section ref={panelRef} className={`windows-dialog-panel ${className}`.trim()} style={{ width, ...(draggable ? { transform: `translate3d(${dragPosition.x}px, ${dragPosition.y}px, 0)` } : {}) }} role="dialog" aria-modal="true" aria-labelledby={title ? `${overlayId}-title` : undefined}>
+    <section ref={panelRef} tabIndex={-1} onKeyDown={event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !onEscape) return
+      event.stopPropagation()
+      onEscape()
+    }} className={`windows-dialog-panel ${className}`.trim()} style={{ width, ...(draggable ? { transform: `translate3d(${dragPosition.x}px, ${dragPosition.y}px, 0)` } : {}) }} role="dialog" aria-modal="true" aria-labelledby={title ? `${overlayId}-title` : undefined}>
       {(title || onClose) && <header className={`windows-dialog-panel__header${draggable ? ' is-draggable' : ''}`} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp}>
         <div>{headerArtwork}{title && <h2 id={`${overlayId}-title`}>{title}</h2>}{description && <p>{description}</p>}</div>
         {onClose && <button type="button" className="windows-icon-button" aria-label="关闭弹窗" onClick={onClose}><X size={16} /></button>}

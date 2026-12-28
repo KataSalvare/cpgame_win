@@ -550,7 +550,6 @@
   /* Compact selection controls use opaque gold; large cards keep a restrained tint. */
   & :is(
     :is(.home-page, .club-detail-page) .home-game-browser :is(.game-choice, .home-game-popover__option).is-active,
-    .home-page .club-filter-group .client-filter-pill.is-active,
     .talents-page :is(.game-choice.is-active, .home-game-popover__option.is-active, .directory-select__option.is-selected, .companion-directory-filters--talents .talent-category-filter .theme-category-tabs__tab.is-active),
     .match-panel :is(.home-game-list .game-choice.is-active, .home-game-popover__option.is-active, .match-club-strip__option.is-selected, .match-club-option.is-selected, .match-choice.is-active, .match-service-cascade__option.is-selected),
     .workbench-services-game-filter :is(.game-choice, .home-game-popover__option).is-active,
@@ -569,6 +568,13 @@
     background: var(--client-dark-selected-glass);
     color: var(--prototype-on-primary);
     box-shadow: var(--client-dark-selected-rim);
+  }
+
+  & .home-page .club-filter-group .client-filter-pill.is-active {
+    border-color: transparent;
+    background: var(--client-dark-selected-glass);
+    color: var(--prototype-on-primary);
+    box-shadow: inset 0 2px 2px #fff7cd, 0 2px 5px #0004;
   }
 
   & .checkout-order-page :is(.checkout-cascader__option, .checkout-cascader-result).is-selected > strong { color: #6d290a; }
@@ -1001,7 +1007,6 @@
       background: #443b25;
       box-shadow: inset 0 1px #746342;
     }
-    & .gift-stage-recipient.is-selected .client-avatar { border-color: var(--prototype-primary); }
     & :is(button, input):focus-visible {
       outline: 2px solid var(--prototype-primary);
       outline-offset: -2px;
@@ -1098,7 +1103,8 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client.client-appearance--dark :is(.home-page, .talents-page) .home-game-browser--compact .home-game-list .game-choice.is-active > span:last-child { background: var(--client-dark-selected-glass); box-shadow: var(--client-dark-selected-rim); color: var(--prototype-on-primary); }
 
 [data-prototype-palette="high-fidelity"] .game-companion-client.client-appearance--dark .club-detail-page .club-game-filter {
-  & :is(.game-choice, .home-game-expand, .home-game-popover, .home-game-popover__option) { background: var(--prototype-surface); border-color: var(--prototype-border); color: var(--prototype-text); box-shadow: none; }
+  & :is(.game-choice, .home-game-expand, .home-game-popover, .home-game-popover__option) { background: var(--prototype-surface); color: var(--prototype-text); box-shadow: none; }
+  & :is(.game-choice, .home-game-expand, .home-game-popover__option) { border-color: transparent; }
   & :is(.game-choice, .home-game-expand, .home-game-popover__option):hover { background: var(--prototype-surface-muted); }
   & :is(.game-choice, .home-game-popover__option).is-active { border-color: #e9b828; background: var(--client-dark-selected-glass); color: var(--prototype-on-primary); box-shadow: var(--client-dark-selected-rim); }
 }

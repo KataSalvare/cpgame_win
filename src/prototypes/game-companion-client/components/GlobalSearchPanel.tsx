@@ -1,5 +1,6 @@
 import { GenderAgeBadge } from './GenderAgeBadge'
 import { useEffect, useMemo, useState } from 'react'
+import { useDialogFocus } from '@/components/WindowsClient/useDialogFocus'
 import { Clock3, Search, Star, Trash2, UsersRound } from 'lucide-react'
 import { AvatarMark } from './AvatarMark'
 import { ClubCard } from './ClubCard'
@@ -88,14 +89,7 @@ export function GlobalSearchPanel({ clubs, rooms, users, onClose, onOpenClub, on
     else setActiveTab('clubs')
   }
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
-
+  const panelRef = useDialogFocus()
   useEffect(() => {
     try {
       window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history))
@@ -124,7 +118,12 @@ export function GlobalSearchPanel({ clubs, rooms, users, onClose, onOpenClub, on
   }
 
   return <div className="global-search-overlay" data-overlay="game-companion-global-search" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-    <section className="global-search-panel" role="dialog" aria-modal="true" aria-label="全局搜索" onMouseDown={(event) => event.stopPropagation()}>
+    <section ref={panelRef} className="global-search-panel" onKeyDown={event => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
+    }} role="dialog" aria-modal="true" aria-label="全局搜索" onMouseDown={(event) => event.stopPropagation()}>
       <form className="global-search-input" onSubmit={(event) => { event.preventDefault(); rememberQuery() }}>
         <label className="global-search-field">
           <Search size={18} aria-hidden="true" />
