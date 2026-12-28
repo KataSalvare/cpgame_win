@@ -2865,7 +2865,20 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
  .game-companion-client .windows-titlebar__actions .client-titlebar-invite { position: absolute; left: 636px; top: 0; height: 40px; display: inline-flex; align-items: center; padding: 0 8px; border: 0; background: transparent; cursor: pointer; }
 .client-titlebar-invite picture, .client-titlebar-invite img { display: block; width: 69px; height: 30px; }
 .client-titlebar-invite:focus-visible { outline: 2px solid #374151; outline-offset: -2px; border-radius: 6px; }
-.client-invite-webview { display: grid; min-height: 480px; place-items: center; background: light-dark(#e5e7eb, var(--client-dark-input, #1c1f27)); color: light-dark(#d32727, var(--prototype-text, #f1f2f5)); font-size: 30px; }
+.game-companion-client .windows-titlebar__actions .client-titlebar-transfer {
+  position: absolute;
+  left: 723px;
+  top: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.client-titlebar-transfer img { display: block; width: 116px; height: 32px; }
+.client-titlebar-transfer:focus-visible { outline: 2px solid var(--prototype-text, #374151); outline-offset: 1px; }
+[data-prototype-palette="grayscale"] .client-titlebar-transfer img { filter: grayscale(1); }
+.client-webview-placeholder { display: grid; min-height: 480px; place-items: center; background: light-dark(#e5e7eb, var(--client-dark-input, #1c1f27)); color: light-dark(#d32727, var(--prototype-text, #f1f2f5)); font-size: 30px; }
 
 .wallet-copy { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .wallet-copy:hover { text-decoration: underline; }
@@ -2875,8 +2888,8 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .order-renew-summary .checkout-coupon { text-align: left; }
 .checkout-coupon .recharge-coupon-select-wrap { margin-top: 8px; font-weight: 400; }
 
-.game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-invite-dialog) > .windows-dialog-panel__content,
-[data-prototype-palette="high-fidelity"] .game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-invite-dialog) > .windows-dialog-panel__content { padding: 0; }
+.game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-webview-dialog) > .windows-dialog-panel__content,
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-webview-dialog) > .windows-dialog-panel__content { padding: 0; }
 /* 紧凑主导航 */
 .game-companion-client:not(.is-sidebar-collapsed) .windows-client-frame__sidebar { width: 180px; min-width: 180px; flex-basis: 180px; }
 .game-companion-client:not(.is-sidebar-collapsed) .windows-sidebar__footer { padding-inline: 0; }
@@ -2910,8 +2923,8 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .currency-info-button:hover { color: var(--prototype-text, #1f2937); }
 .currency-info-button:focus-visible { outline: 2px solid var(--prototype-text, #1f2937); outline-offset: 2px; }
 
-.game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-invite-dialog) > .windows-dialog-panel__content,
-[data-prototype-palette="high-fidelity"] .game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-invite-dialog) > .windows-dialog-panel__content { padding: 0; }
+.game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-webview-dialog) > .windows-dialog-panel__content,
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-dialog-panel:is(.help-center-dialog-panel, .client-webview-dialog) > .windows-dialog-panel__content { padding: 0; }
 
 /* Dialog masks dim and blur the underlying client. */
 .game-companion-client :is(.windows-dialog-overlay, .store-overlay, .global-search-overlay, .system-path-dialog-backdrop, .order-action-overlay, .workbench-overlay, .workbench-order-action-overlay, .gift-overlay--confirming),
