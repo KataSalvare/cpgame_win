@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { directoryCompanions, homepageClubs, servicesByCompanion } from './data/mockData'
 
-export type ClientPage = 'system-settings' | 'workbench' | 'home' | 'ranking' | 'talents' | 'club-detail' | 'checkout' | 'profile' | 'wallet' | 'orders' | 'messages' | 'voice-room' | 'recharge' | 'coupons' | 'club-cards' | 'my-cards' | 'announcements' | 'club-announcements' | 'woodpecker'
+export type ClientPage = 'workbench' | 'home' | 'ranking' | 'talents' | 'club-detail' | 'checkout' | 'profile' | 'wallet' | 'orders' | 'messages' | 'voice-room' | 'recharge' | 'coupons' | 'club-cards' | 'my-cards' | 'announcements' | 'club-announcements' | 'woodpecker'
 
 type StorePanel = 'coupons' | 'club-cards' | 'my-cards' | 'diamond-ledger' | 'bean-ledger' | 'bean-withdraw' | 'bean-exchange' | 'diamond-recharge' | 'club-groups' | 'club-announcements' | 'club-reviews' | null
 type OrderSelectionMode = 'locked' | 'service' | 'cascade'
@@ -9,10 +9,12 @@ type RouteSnapshot = { applyService: boolean; page: ClientPage; clubId: string; 
 
 const DEFAULT_CLUB_ID = 'club-001'
 const DEFAULT_COMPANION_ID = 'companion-001'
-const clientPages: ClientPage[] = ['system-settings', 'workbench', 'home', 'ranking', 'talents', 'club-detail', 'checkout', 'profile', 'wallet', 'orders', 'messages', 'voice-room', 'recharge', 'coupons', 'club-cards', 'my-cards', 'announcements', 'club-announcements', 'woodpecker']
+const clientPages: ClientPage[] = ['workbench', 'home', 'ranking', 'talents', 'club-detail', 'checkout', 'profile', 'wallet', 'orders', 'messages', 'voice-room', 'recharge', 'coupons', 'club-cards', 'my-cards', 'announcements', 'club-announcements', 'woodpecker']
 
 const readRoute = (entryView: string | undefined): RouteSnapshot => {
-  const params = new URLSearchParams(window.location.hash.slice(1))
+  const hash = new URLSearchParams(window.location.hash.slice(1))
+  // Older preview links store the underlying page in returnHash.
+  const params = hash.get('page') === 'system-settings' ? new URLSearchParams(hash.get('returnHash') ?? '') : hash
   const requestedPage = params.get('page')
   const initialView = requestedPage ?? entryView ?? 'home'
   let page: ClientPage = clientPages.includes(initialView as ClientPage)

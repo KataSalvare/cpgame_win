@@ -214,12 +214,14 @@ export const initialConversations: SocialConversation[] = [
 
 const voiceMember = (friend: SocialFriend, role: VoiceRole = 'member'): VoiceMember => ({ ...friend, role, micOn: true, muted: false })
 
+const warmupRoomName = '房间B今晚一起开黑上分欢迎新老朋友来组队'
+
 export const initialVoiceRooms: VoiceRoom[] = [
   {
     id: 'room-ranked', name: '分组名称一二三四五六', capacity: Number.MAX_SAFE_INTEGER, currentRole: 'owner', ownerType: 'club', clubId: 'club-001',
     channels: [
       { id: 'channel-main', blockedMembers: [voiceMember(socialFriends[3])], name: '房间名称一二三四五六', isDefault: true, micApprovalRequired: true, capacity: MAX_VOICE_CHANNEL_MEMBERS, messageFrequencySeconds: 5, micQueueDurationSeconds: 60, micQueueMemberIds: ['player', 'friend-1', 'friend-3'], privacy: '公开', password: '', members: [{ id: 'player', name: '林小满', initials: '满', role: 'owner', micOn: true, muted: false }, voiceMember(socialFriends[0], 'admin'), voiceMember(socialFriends[2]), { ...voiceMember(socialFriends[4]), micOn: false }, { ...voiceMember(socialFriends[5]), micOn: false }] },
-      { id: 'channel-warmup', name: '房间B', capacity: MAX_VOICE_CHANNEL_MEMBERS, messageFrequencySeconds: 5, micQueueDurationSeconds: 60, privacy: '私密', password: '1111', members: [voiceMember(socialFriends[1]), voiceMember(socialFriends[3])] },
+      { id: 'channel-warmup', name: warmupRoomName, capacity: MAX_VOICE_CHANNEL_MEMBERS, messageFrequencySeconds: 5, micQueueDurationSeconds: 60, privacy: '私密', password: '1111', members: [voiceMember(socialFriends[1]), voiceMember(socialFriends[3])] },
     ],
   },
   {
@@ -239,7 +241,7 @@ export const initialVoiceRooms: VoiceRoom[] = [
 ]
 
 export const initialRoomMessages: SocialMessage[] = [
-  { id: 'room-msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:06:00', kind: 'text', content: '我先去房间B调一下灵敏度，等大家准备好了再一起组队开黑。' },
+  { id: 'room-msg-1', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:06:00', kind: 'text', content: `我先去「${warmupRoomName}」调一下灵敏度，等大家准备好了再一起组队开黑。` },
   { id: 'room-msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '20:07:00', kind: 'text', content: '@晚风 好，等大家准备好就开始。' },
   { id: 'room-msg-3', senderId: 'friend-3', senderName: '北岸', initials: '北', time: '20:08:00', kind: 'text', content: '@林小满 收到，等我整理一下装备。' },
   { id: 'room-msg-long', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '20:08:32', kind: 'text', content: '大家准备好了可以先说一声，等队友到齐后我们一起讨论一下路线和分工，今天先打几局热热身，再看看要不要挑战更高难度。' },
@@ -275,7 +277,7 @@ export type VoiceCallNotification = {
 
 export const initialVoiceCallNotifications: VoiceCallNotification[] = [
   { id: 'voice-call-001', callerName: '晚风', callerInitials: '风', roomId: 'room-ranked', channelId: 'channel-main', roomName: '分组名称一二三四五六', channelName: '房间名称一二三四五六' },
-  { id: 'voice-call-002', callerName: '青柠汽水', callerInitials: '柠', roomId: 'room-ranked', channelId: 'channel-warmup', roomName: '分组名称一二三四五六', channelName: '房间B' },
+  { id: 'voice-call-002', callerName: '青柠汽水', callerInitials: '柠', roomId: 'room-ranked', channelId: 'channel-warmup', roomName: '分组名称一二三四五六', channelName: warmupRoomName },
   { id: 'voice-call-003', callerName: '北岸', callerInitials: '北', roomId: 'room-weekend', channelId: 'channel-weekend', roomName: '分组B', channelName: '房间C' },
 ]
 

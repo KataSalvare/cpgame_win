@@ -1,5 +1,36 @@
-export type ClientSystemSettings = { pushToTalkShortcut: string; screenRecordingPath: string; roomRecordingPath: string; inputDevice: string; outputDevice: string; microphoneVolume: number; speakerVolume: number }
+export const settingsTabs = [
+  { id: 'voice', label: '语音设置', icon: 'microphone' },
+  { id: 'notifications', label: '通知设置', icon: 'notification' },
+  { id: 'tools', label: '工具箱', icon: 'toolbox' },
+  { id: 'general', label: '通用设置', icon: 'settings' },
+  { id: 'about', label: '关于我们', icon: 'info' },
+] as const
+
+export type SettingsTab = typeof settingsTabs[number]['id']
+export const voiceModes = ['自由聊天', '按键发言'] as const
+export type Appearance = 'light' | 'dark'
+export type ChatSendMode = 'enter' | 'ctrlEnter'
+export type CloseBehavior = 'ask' | 'minimize' | 'exit'
+export const agreements = ['用户协议', '隐私协议', '陪玩协议'] as const
+export type Agreement = typeof agreements[number]
+export const latestVersion = 'v1.1.0'
+
+export type ClientSystemSettings = {
+  voiceMode: typeof voiceModes[number]
+  pushToTalkShortcut: string
+  screenRecordingPath: string
+  roomRecordingPath: string
+  inputDevice: string
+  outputDevice: string
+  microphoneVolume: number
+  speakerVolume: number
+  closeBehavior: CloseBehavior
+  chatSendMode: ChatSendMode
+}
 export const defaultSystemSettings: ClientSystemSettings = {
+  voiceMode: '自由聊天',
+  closeBehavior: 'ask',
+  chatSendMode: 'enter',
   pushToTalkShortcut: 'F2',
   inputDevice: 'default-input',
   outputDevice: 'default-output',

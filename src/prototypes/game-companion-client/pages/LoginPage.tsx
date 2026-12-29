@@ -1,3 +1,5 @@
+import { AgreementDialog } from '../components/AgreementDialog'
+import type { Agreement } from '../data/systemSettingsMockData'
 import { ImageCropDialog } from '../components/ImageCropDialog'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
@@ -10,7 +12,6 @@ import { PageStatePanel } from '../components/PageStatePanel'
 import { PlatformSupportDialog } from '../components/PlatformSupportDialog'
 
 type LoginPageState = 'normal' | 'loading' | 'empty' | 'error'
-type Agreement = '用户协议' | '隐私协议'
 
 const isPhoneNumber = (value: string) => /^1\d{10}$/.test(value) || value === '22222222222'
 
@@ -51,16 +52,6 @@ function DemoQrCode({ revision }: { revision: number }) {
         ? <rect key={`${x}-${y}`} x={x + 4} y={y + 4} width="1" height="1" fill="#1f2937" />
         : null))}
     </svg>
-  )
-}
-
-function AgreementDialog({ agreement, onClose }: { agreement: Agreement; onClose: () => void }) {
-  return (
-    <div className="gc-login-agreement-overlay" onMouseDown={(event) => { if ((event.target as HTMLElement).classList.contains('windows-dialog-overlay')) onClose() }}>
-      <DialogPanel overlayId="login-agreement" title={`《${agreement}》`} onClose={onClose} width={480} footer={<button type="button" className="client-button client-button--primary" onClick={onClose}>关闭</button>}>
-        <p>协议内容待补充。</p>
-      </DialogPanel>
-    </div>
   )
 }
 
@@ -265,7 +256,11 @@ export function LoginPage(props: PrototypePreviewProps<LoginPageState> & { appea
   return (
     <div className={`gc-login-page client-appearance--${props.appearance}`}>
       <LoginContent onOpenAgreement={setActiveAgreement} />
-      {activeAgreement && <AgreementDialog agreement={activeAgreement} onClose={() => setActiveAgreement(null)} />}
+      {activeAgreement && <div className="gc-login-agreement-overlay" onMouseDown={event => {
+        if (event.target === event.currentTarget.firstElementChild) setActiveAgreement(null)
+      }}>
+        <AgreementDialog agreement={activeAgreement} overlayId="login-agreement" onClose={() => setActiveAgreement(null)} />
+      </div>}
     </div>
   )
 }

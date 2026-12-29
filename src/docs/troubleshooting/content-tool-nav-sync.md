@@ -16,7 +16,7 @@
 
 - `tools/App.tsx` 根据 hash 解析内容层目标入口；调用 `navigate` 切换 pathname 时必须附带当前 `window.location.hash`。
 - 叠加式工具入口使用 `tool` 或 `support` 标记；打开时保留底层 `page`、`section` 等上下文，关闭时移除标记，让 pathname 回到对应入口。
-- 系统设置属于整页路由；进入时把原 hash 序列化到 `returnHash`，返回时恢复，不能只靠跨路由组件 ref。
+- 系统设置从标题栏或语音房原位打开弹窗，保留底层路由。独立预览仍支持旧版 `page=system-settings` 和 `returnHash`，关闭时恢复原地址。
 - 个人中心模块入口必须同时维护三处映射：工具页面配置的 `entryView`/`defaultHash`、`App.tsx` 的 hash 解析与规范化、内容层模块状态初始化。
 - 内容层个人中心 Tab 通过 `profileNavigation.ts` 更新 hash；财富等级、我的访问、我的社交、陪玩入驻、我的俱乐部和注销账号分别映射到对应工具入口。快捷面板中的财富和社交快捷入口也使用相同路由助手。
 - 新增工具层入口时，同时验收“从工具导航进入”和“从内容层触发”两条路径，并确认关闭浮层或返回后恢复预期上下文。

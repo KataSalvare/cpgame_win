@@ -273,7 +273,7 @@
   & .companion-profile-card__menu button.is-danger:not(:disabled),
   & .service-offer__price { color: var(--prototype-danger); }
 
-  & :is(.windows-dialog-overlay, .store-overlay, .global-search-overlay, .system-path-dialog-backdrop, .order-action-overlay, .workbench-overlay, .workbench-order-action-overlay, .gift-overlay--confirming) {
+  & :is(.windows-dialog-overlay, .store-overlay, .global-search-overlay, .order-action-overlay, .workbench-overlay, .workbench-order-action-overlay, .gift-overlay--confirming) {
     background: var(--client-dark-overlay);
   }
 
@@ -560,7 +560,7 @@
     .companion-onboarding .assessment-cascader .checkout-cascader__option.is-selected,
     .checkout-order-page :is(.checkout-cascader__option.is-selected, .checkout-cascader-result.is-selected),
     .directory-select__option.is-selected,
-    .voice-page :is(.voice-mode-menu, .voice-server-menu, .voice-mic-mode__options) button.is-selected,
+    .voice-page :is(.voice-mode-menu, .voice-server-menu) button.is-selected,
     .voice-page .voice-quick-action.is-active,
     .mention-picker button[aria-selected="true"]
   ) {
@@ -648,43 +648,23 @@
   --client-dark-switch-thumb: #fff;
   --client-dark-switch-thumb-shadow: 0 0 0 1px rgb(0 0 0 / 32%);
 
-  & :is(button.group-settings-toggle, button.workbench-service-switch, .workbench-auto-grab__track, .personal-notification-table input[type="checkbox"], .order-review-anonymous input) {
+  & :is(button.group-settings-toggle, button.workbench-service-switch, .workbench-auto-grab__track, .order-review-anonymous input) {
     border-color: transparent;
     background: var(--client-dark-switch-off);
     box-shadow: none;
   }
 
   & :is(.group-settings-toggle > span, .workbench-service-switch > span, .workbench-auto-grab__track > span),
-  & :is(.personal-notification-table input[type="checkbox"], .order-review-anonymous input)::before {
+  & .order-review-anonymous input::before {
     background: var(--client-dark-switch-thumb);
     box-shadow: var(--client-dark-switch-thumb-shadow);
   }
 
-  & :is(.group-settings-toggle[aria-checked="true"], .workbench-service-switch[aria-checked="true"], .workbench-auto-grab[aria-checked="true"] .workbench-auto-grab__track, .personal-notification-table input[type="checkbox"]:checked, .order-review-anonymous input:checked) {
+  & :is(.group-settings-toggle[aria-checked="true"], .workbench-service-switch[aria-checked="true"], .workbench-auto-grab[aria-checked="true"] .workbench-auto-grab__track, .order-review-anonymous input:checked) {
     background: var(--client-dark-switch-on);
   }
 
-  & .personal-notification-table input[type="checkbox"] {
-    appearance: none;
-    display: inline-grid;
-    width: 40px;
-    height: 22px;
-    align-items: center;
-    justify-items: start;
-    border: 0;
-    border-radius: 999px;
-    padding: 3px;
-    vertical-align: middle;
-    &::before {
-      content: '';
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-    }
-    &:checked::before { transform: translateX(18px); }
-  }
-
-  & :is(.group-settings-toggle, .workbench-service-switch, .workbench-auto-grab, .personal-notification-table input[type="checkbox"], .order-review-anonymous input):focus-visible {
+  & :is(.group-settings-toggle, .workbench-service-switch, .workbench-auto-grab, .order-review-anonymous input):focus-visible {
     outline: 2px solid var(--prototype-primary);
     outline-offset: 2px;
   }

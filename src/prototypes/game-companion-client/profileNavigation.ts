@@ -43,10 +43,3 @@ export function closeClientOverlay(overlay: ClientOverlay) {
   const nextHash = params.toString()
   if (window.location.hash.slice(1) !== nextHash) window.location.hash = nextHash
 }
-
-export function navigateToSystemSettings() {
-  const returnHash = window.location.hash.slice(1)
-  const params = new URLSearchParams({ page: 'system-settings' })
-  if (returnHash) params.set('returnHash', returnHash)
-  window.location.hash = params.toString()
-}

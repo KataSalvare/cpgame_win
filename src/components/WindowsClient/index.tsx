@@ -1,5 +1,5 @@
 import { Component, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { X, Minus, Square, ArrowLeft, CircleCheck, CircleAlert, CircleX, Info } from 'lucide-react'
+import { X, Minus, Square, Copy, ArrowLeft, CircleCheck, CircleAlert, CircleX, Info } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useDialogFocus } from './useDialogFocus'
 import './style.css'
@@ -68,33 +68,50 @@ export function WindowsClientFrame({
   </div>
 }
 
-export interface WindowsTitleBarProps {
+interface WindowActions {
+  onMinimize?: () => void
+  onToggleMaximize?: () => void
+  maximized?: boolean
+  onClose?: () => void
+}
+
+export interface WindowsTitleBarProps extends WindowActions {
   title: string
   leading?: ReactNode
   actions?: ReactNode
   showWindowControls?: boolean
-  onClose?: () => void
+  controlIcons?: WindowsControlButtonsProps['icons']
   className?: string
 }
 
-export function WindowsTitleBar({ title, leading, actions, showWindowControls = true, onClose, className = '' }: WindowsTitleBarProps) {
-  return <header className={`windows-titlebar ${className}`.trim()}>
+export function WindowsTitleBar({ title, leading, actions, showWindowControls = true, controlIcons, className = '', ...windowActions }: WindowsTitleBarProps) {
+  return <header className={`windows-titlebar ${className}`.trim()} onDoubleClick={event => {
+    if (event.target instanceof Element && event.target.closest('.windows-titlebar__actions, .windows-control-buttons')) return
+    windowActions.onToggleMaximize?.()
+  }}>
     <div className="windows-titlebar__identity">{leading}<span>{title}</span></div>
     {actions && <div className="windows-titlebar__actions">{actions}</div>}
-    {showWindowControls && <WindowsControlButtons onClose={onClose} />}
+    {showWindowControls && <WindowsControlButtons {...windowActions} icons={controlIcons} />}
   </header>
 }
 
-export interface WindowsControlButtonsProps {
-  onClose?: () => void
+export interface WindowsControlButtonsProps extends WindowActions {
+  icons?: { minimize: ReactNode; maximize: ReactNode; close: ReactNode }
   className?: string
 }
 
-export function WindowsControlButtons({ onClose, className = '' }: WindowsControlButtonsProps) {
+export function WindowsControlButtons({ onMinimize, onToggleMaximize, maximized = false, onClose, icons, className = '' }: WindowsControlButtonsProps) {
+  const minimizeIcon = icons?.minimize ?? <Minus size={14} strokeWidth={1.5} />
+  const maximizeIcon = icons?.maximize ?? (maximized ? <Copy size={11} strokeWidth={1.5} /> : <Square size={11} strokeWidth={1.5} />)
+  const maximizeLabel = maximized ? '还原' : '最大化'
   return <div className={`windows-control-buttons ${className}`.trim()} aria-label="窗口控制按钮">
-    <span className="windows-control-buttons__button" aria-label="最小化"><Minus size={14} strokeWidth={1.5} /></span>
-    <span className="windows-control-buttons__button" aria-label="最大化"><Square size={11} strokeWidth={1.5} /></span>
-    <button type="button" className="windows-control-buttons__button windows-control-buttons__button--close" aria-label="关闭" onClick={onClose}><X size={14} strokeWidth={1.5} /></button>
+    {onMinimize
+      ? <button type="button" className="windows-control-buttons__button" aria-label="最小化" onClick={onMinimize}>{minimizeIcon}</button>
+      : <span className="windows-control-buttons__button" aria-label="最小化">{minimizeIcon}</span>}
+    {onToggleMaximize
+      ? <button type="button" className="windows-control-buttons__button" aria-label={maximizeLabel} onClick={onToggleMaximize}>{maximizeIcon}</button>
+      : <span className="windows-control-buttons__button" aria-label={maximizeLabel}>{maximizeIcon}</span>}
+    <button type="button" className="windows-control-buttons__button windows-control-buttons__button--close" aria-label="关闭" onClick={onClose}>{icons?.close ?? <X size={14} strokeWidth={1.5} />}</button>
   </div>
 }
 

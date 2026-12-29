@@ -1,4 +1,5 @@
-import { navigateToSystemSettings } from '../profileNavigation'
+import { voiceModes as inputModes, type ChatSendMode, type ClientSystemSettings } from '../data/systemSettingsMockData'
+import { DirectorySelect } from '../components/DirectorySelect'
 import { ImageCropDialog } from '../components/ImageCropDialog'
 import { FeedbackToast } from '../components/FeedbackToast'
 import { GlassButton } from '@/themes/yellow-black-companion/components'
@@ -38,6 +39,28 @@ import chatVoiceIcon from '../assets/chat-voice.webp'
 import chatImageIcon from '../assets/chat-image.webp'
 import chatEmojiIcon from '../assets/chat-emoji.webp'
 import '../social.css'
+
+const MAX_VOICE_NAME_LENGTH = 20
+
+function VoiceNameField({ label, value, onChange, required = false }: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  required?: boolean
+}) {
+  return <label className="social-form-field voice-name-field">
+    <span>{label}{required && <span className="social-required-mark" aria-hidden="true">*</span>}</span>
+    <input
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      maxLength={MAX_VOICE_NAME_LENGTH}
+      placeholder={required ? '请输入房间名称' : '输入分组名称'}
+      required={required}
+      aria-describedby="voice-name-count"
+    />
+    <small id="voice-name-count" aria-hidden="true">{value.length}/{MAX_VOICE_NAME_LENGTH}</small>
+  </label>
+}
 
 const scopeLabels = {
   channel: '仅当前房间',
@@ -146,6 +169,13 @@ const clubAftersaleStaff = [
 ]
 type MentionMember = { id: string; name: string; initials: string }
 
+function handleChatEnter(event: KeyboardEvent<HTMLTextAreaElement>, mode: ChatSendMode, send: () => void) {
+  if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.shiftKey || event.altKey || event.metaKey) return
+  if (event.ctrlKey !== (mode === 'ctrlEnter')) return
+  event.preventDefault()
+  send()
+}
+
 function MentionComposer({ value, onChange, onKeyDown, members, placeholder, label }: { value: string; onChange: (value: string) => void; onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void; members: MentionMember[]; placeholder: string; label: string }) {
   const [cursor, setCursor] = useState(0)
   const [dismissed, setDismissed] = useState(false)
@@ -179,7 +209,7 @@ function MentionComposer({ value, onChange, onKeyDown, members, placeholder, lab
     <textarea value={value} onChange={(event) => { onChange(event.target.value); setCursor(event.target.selectionStart); setDismissed(false); setMultiple(false); setSelected([]); setActive(0) }} onClick={(event) => { setCursor(event.currentTarget.selectionStart); setDismissed(false); setMultiple(false); setSelected([]) }} onKeyDown={(event) => {
       if (open && event.key === 'Escape') { event.preventDefault(); setDismissed(true); setMultiple(false); setSelected([]); return }
       if (open && options.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) { event.preventDefault(); setActive((index) => (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length); return }
-      if (open && options.length && event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); select(options[Math.min(active, options.length - 1)]); return }
+      if (open && options.length && event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.nativeEvent.isComposing) { event.preventDefault(); select(options[Math.min(active, options.length - 1)]); return }
       onKeyDown(event)
     }} placeholder={placeholder} aria-label={label} aria-expanded={open} />
   </>
@@ -249,7 +279,7 @@ function NonNormalPageState({ pageState, onRetry }: PageStateProps) {
   /></div>
 }
 
-export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpenGift, onOpenVoiceRoom }: PageStateProps & { onOpenVoiceRoom: (roomId: string, channelId: string) => void; logic: SocialLogic; orders: ClientOrder[]; onOrder: (serviceId: string, companionId: string) => void; onOpenGift: (recipients: GiftRecipient[], fixedRecipient?: GiftRecipient, anchor?: HTMLButtonElement) => void }) {
+export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOrder, onOpenGift, onOpenVoiceRoom }: PageStateProps & { sendMode: ChatSendMode; onOpenVoiceRoom: (roomId: string, channelId: string) => void; logic: SocialLogic; orders: ClientOrder[]; onOrder: (serviceId: string, companionId: string) => void; onOpenGift: (recipients: GiftRecipient[], fixedRecipient?: GiftRecipient, anchor?: HTMLButtonElement) => void }) {
   const [orderDialogConversationId, setOrderDialogConversationId] = useState<string | null>(null)
   const [selectedSendOrderId, setSelectedSendOrderId] = useState('')
   const [kindFilter, setKindFilter] = useState<'all' | 'direct' | 'group'>('all')
@@ -321,9 +351,7 @@ export function MessagesPage({ logic, orders, pageState, onRetry, onOrder, onOpe
     setReplyTarget(null)
     setEmojiOpen(false)
   }
-  const handleEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendText() }
-  }
+  const handleEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => handleChatEnter(event, sendMode, sendText)
   const createGroup = () => {
     if (!groupName.trim() || groupMembers.length < 2) return
     logic.createGroup(groupName, groupMembers)
@@ -708,7 +736,7 @@ function GroupMemberRemoveDialog({ friends, onClose, onSubmit }: { friends: Soci
   </DialogPanel>
 }
 
-export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice, onOpenClubSupport, onOpenCallNotifications, onOpenVoiceRoom, onOpenGift, onChatWithCompanion, onSwitchServer, pushToTalkShortcut, ownerSource = 'personal', userPerspective = false, customerServicePerspective = false, callNotificationCount = 0 }: PageStateProps & { logic: SocialLogic; onOrder: (serviceId: string, companionId: string) => void; onExitVoice: () => void; onOpenClubSupport: () => void; onOpenCallNotifications: () => void; onOpenVoiceRoom: (roomId: string, channelId: string) => void; onOpenGift: (recipients: GiftRecipient[], fixedRecipient?: GiftRecipient, anchor?: HTMLButtonElement) => void; onChatWithCompanion: (companionId: string) => void; onSwitchServer: (source: 'personal' | 'club') => void; pushToTalkShortcut: string; ownerSource?: 'personal' | 'club'; userPerspective?: boolean; customerServicePerspective?: boolean; callNotificationCount?: number }) {
+export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice, onOpenClubSupport, onOpenCallNotifications, onOpenVoiceRoom, onOpenGift, onChatWithCompanion, onSwitchServer, settings, onChangeSettings, onOpenSettings, ownerSource = 'personal', userPerspective = false, customerServicePerspective = false, callNotificationCount = 0 }: PageStateProps & { logic: SocialLogic; onOrder: (serviceId: string, companionId: string) => void; onExitVoice: () => void; onOpenClubSupport: () => void; onOpenCallNotifications: () => void; onOpenVoiceRoom: (roomId: string, channelId: string) => void; onOpenGift: (recipients: GiftRecipient[], fixedRecipient?: GiftRecipient, anchor?: HTMLButtonElement) => void; onChatWithCompanion: (companionId: string) => void; onSwitchServer: (source: 'personal' | 'club') => void; settings: ClientSystemSettings; onChangeSettings: (changes: Partial<ClientSystemSettings>) => void; onOpenSettings: () => void; ownerSource?: 'personal' | 'club'; userPerspective?: boolean; customerServicePerspective?: boolean; callNotificationCount?: number }) {
   const voicePageRef = useRef<HTMLDivElement>(null)
   const [serverMenuOpen, setServerMenuOpen] = useState(false)
   const [switchRoomOpen, setSwitchRoomOpen] = useState(false)
@@ -804,9 +832,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
     window.addEventListener('keydown', closeOnEscape)
     return () => { window.removeEventListener('keydown', closeOnEscape); entryButton?.focus({ preventScroll: true }) }
   }, [recordingPromptOpen])
-  const [micInputVolume, setMicInputVolume] = useState(70)
-  const [micMode, setMicMode] = useState('自由聊天')
-  const [outputVolume, setOutputVolume] = useState(78)
+  const { microphoneVolume, speakerVolume, voiceMode: micMode, pushToTalkShortcut } = settings
   const [volumePopover, setVolumePopover] = useState<'speaker' | null>(null)
   const [supportDialogOpen, setSupportDialogOpen] = useState(false)
   const [supportQueued, setSupportQueued] = useState(false)
@@ -1363,17 +1389,28 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
           {searchableVoiceRooms.length === 0 && <div className="social-empty-inline">{roomQuery ? '没有匹配的房间' : '暂无可发现的语音房'}</div>}
         </div>
         <section className="voice-device-panel" aria-label="语音设备控制">
-          <div className="voice-device-panel__heading"><span><i className={`voice-status-dot${logic.isInVoice ? ' is-connected' : ''}`} />{channel?.name ?? '未选择房间'}</span><button type="button" className="voice-leave-button" onClick={() => setLeaveDialogOpen(true)} disabled={!logic.isInVoice} aria-label="退出房间" data-tooltip="退出房间"><Power size={22} strokeWidth={2.7} /></button></div>
+          <div className="voice-device-panel__heading"><span><i className={`voice-status-dot${logic.isInVoice ? ' is-connected' : ''}`} /><span>{channel?.name ?? '未选择房间'}</span></span><button type="button" className="voice-leave-button" onClick={() => setLeaveDialogOpen(true)} disabled={!logic.isInVoice} aria-label="退出房间" data-tooltip="退出房间"><Power size={22} strokeWidth={2.7} /></button></div>
           <div className="voice-quick-actions" ref={voiceAudioControlsRef}>
-            <div className="voice-mic-mode"><button type="button" className="voice-settings-button" aria-label="系统设置" title="系统设置" onClick={navigateToSystemSettings}><SlidersHorizontal size={14} /></button><select value={micMode} onChange={(event) => setMicMode(event.target.value)} aria-label="语音模式"><option>自由聊天</option><option value="按键发言">按键发言（{pushToTalkShortcut}）</option></select><details className="voice-mic-mode__glass" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}><summary aria-label="语音模式">{micMode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : micMode}<ChevronDown size={14} /></summary><div className="voice-mic-mode__options">{['自由聊天', '按键发言'].map((mode) => <button type="button" key={mode} className={micMode === mode ? 'is-selected' : ''} onClick={(event) => { setMicMode(mode); event.currentTarget.closest('details')?.removeAttribute('open') }}>{mode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : mode}{micMode === mode && <Check size={14} />}</button>)}</div></details></div>
+            <div className="voice-mic-mode">
+              <button type="button" className="voice-settings-button" aria-label="系统设置" title="系统设置"
+                data-overlay-trigger="client-system-settings" onClick={onOpenSettings}>
+                <SlidersHorizontal size={14} />
+              </button>
+              <DirectorySelect label="语音模式" value={micMode} scrollContainer=".voice-page"
+                options={inputModes.map(mode => ({
+                  value: mode,
+                  label: mode === '按键发言' ? `按键发言（${pushToTalkShortcut}）` : mode,
+                }))}
+                onChange={voiceMode => onChangeSettings({ voiceMode: voiceMode as ClientSystemSettings['voiceMode'] })} />
+            </div>
             {!userPerspective && <button type="button" className={`voice-quick-action voice-quick-action--icon${recording ? ' is-active' : ''}`} ref={recordingEntryButton} onClick={requestRoomRecording} disabled={!logic.isInVoice} aria-label={recording ? '停止录音' : '录音'} data-tooltip={recording ? '停止录音' : '录音'}><Circle size={15} />{recording && <i />}</button>}
             <div className="voice-device-control">
               <button type="button" className={`voice-quick-action voice-quick-action--icon${logic.isInVoice && logic.isSelfMuted ? ' is-active' : ''}`} onClick={logic.toggleSelfMute} disabled={!logic.isInVoice} aria-label={logic.isSelfMuted ? '解除静麦' : '静麦'}>{logic.isSelfMuted ? <MicOff size={15} /> : <Mic size={15} />}</button>
-              <div className="voice-volume-popover"><label><output>{micInputVolume}</output><input type="range" min="0" max="100" value={micInputVolume} onChange={(event) => setMicInputVolume(Number(event.target.value))} aria-label="麦克风音量" /></label></div>
+              <div className="voice-volume-popover"><label><output>{microphoneVolume}</output><input type="range" min="0" max="100" value={microphoneVolume} onChange={(event) => onChangeSettings({ microphoneVolume: Number(event.target.value) })} aria-label="麦克风音量" /></label></div>
             </div>
             <div className={`voice-device-control${volumePopover === 'speaker' ? ' is-open' : ''}`}>
               <button type="button" className={`voice-quick-action voice-quick-action--icon${volumePopover === 'speaker' ? ' is-active' : ''}`} onClick={() => setVolumePopover((current) => current === 'speaker' ? null : 'speaker')} aria-label="扬声器音量" aria-expanded={volumePopover === 'speaker'}><Volume2 size={15} /></button>
-              <div className="voice-volume-popover"><label><output>{outputVolume}</output><input type="range" min="0" max="100" value={outputVolume} onChange={(event) => setOutputVolume(Number(event.target.value))} aria-label="扬声器音量" /></label></div>
+              <div className="voice-volume-popover"><label><output>{speakerVolume}</output><input type="range" min="0" max="100" value={speakerVolume} onChange={(event) => onChangeSettings({ speakerVolume: Number(event.target.value) })} aria-label="扬声器音量" /></label></div>
             </div>
           </div>
           <div className="voice-device-panel__join">
@@ -1456,7 +1493,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
       {pendingServer && <ConfirmationDialog overlayId="voice-server-switch-confirm" title="切换服务器" message={<>切换至<strong>{pendingServer === 'personal' ? '个人服务器' : clubs[0].name}</strong>将退出当前语音房并断开语音连接，是否继续？</>} confirmLabel="确认切换" onCancel={() => setPendingServer(null)} onConfirm={() => { onSwitchServer(pendingServer); setPendingServer(null); setRoomSearch('') }} />}
       {pricingOpen && roomClub && <ClubInfoDialog club={roomClub} initialTab="pricing" onClose={() => setPricingOpen(false)} />}
 
-      <RoomChatPanel key={logic.activeVoiceRoomId} collapsed={roomChatCollapsed} userPerspective={userPerspective} onToggleCollapsed={() => setRoomChatCollapsed((value) => !value)} messages={logic.roomMessages} onRecallMessage={logic.recallRoomMessage} onSend={(kind, text, duration, replyTo) => logic.sendRoomMessage(kind, text, duration, replyTo)} onOpenProfile={openMemberProfile} onAvatarContextMenu={openMemberContextMenu} onOpenGift={(anchor) => onOpenGift(activeStageMembers.filter((member) => member.id !== currentSocialUser.id).map((member) => ({ id: member.id, name: member.name, initials: member.initials, profileId: socialFriends.find((friend) => friend.id === member.id)?.profileId })), undefined, anchor)} members={channel?.members ?? []} />
+      <RoomChatPanel sendMode={settings.chatSendMode} key={logic.activeVoiceRoomId} collapsed={roomChatCollapsed} userPerspective={userPerspective} onToggleCollapsed={() => setRoomChatCollapsed((value) => !value)} messages={logic.roomMessages} onRecallMessage={logic.recallRoomMessage} onSend={(kind, text, duration, replyTo) => logic.sendRoomMessage(kind, text, duration, replyTo)} onOpenProfile={openMemberProfile} onAvatarContextMenu={openMemberContextMenu} onOpenGift={(anchor) => onOpenGift(activeStageMembers.filter((member) => member.id !== currentSocialUser.id).map((member) => ({ id: member.id, name: member.name, initials: member.initials, profileId: socialFriends.find((friend) => friend.id === member.id)?.profileId })), undefined, anchor)} members={channel?.members ?? []} />
       {selectedProfile && <aside className="social-profile-panel voice-profile-panel theme-side-surface" aria-label={`${selectedProfile.name}陪玩详情`}>
         {!selectedProfileCard && <header><h2><UserNameWithLevel name={selectedProfile.name} identityId={selectedProfile.id} /></h2><button type="button" className="windows-icon-button" aria-label="关闭陪玩详情" onClick={() => setVoiceProfileId(null)}><X size={17} /></button></header>}
         {linkedCompanion && selectedProfileCard ? <CompanionDetailPage
@@ -1522,7 +1559,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
 
     {removalDialog}
     {roomDialog && <DialogPanel overlayId="voice-room-dialog" title={roomDialog === 'create' ? '创建分组' : '编辑分组'} onClose={() => setRoomDialog(null)} width={500} className="voice-group-dialog" footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setRoomDialog(null)}>取消</button><button type="button" className="client-button client-button--primary" onClick={saveRoom} disabled={!roomName.trim()}>{roomDialog === 'create' ? '创建分组' : '保存'}</button></>}>
-      <label className="social-form-field">分组名称<input value={roomName} onChange={(event) => setRoomName(event.target.value)} maxLength={24} placeholder="输入分组名称" /></label>
+      <VoiceNameField label="分组名称" value={roomName} onChange={setRoomName} />
     </DialogPanel>}
     {deleteVoiceRoomId && <ConfirmationDialog overlayId="delete-voice-group-dialog" title={`删除「${deletingVoiceRoom?.name ?? '分组'}」`} confirmLabel="确认删除" confirmDisabled={!canDeleteVoiceGroup} onCancel={() => setDeleteVoiceRoomId(null)} onConfirm={() => { const removed = logic.deleteVoiceRoom(deleteVoiceRoomId, deleteVoiceRoomWithChannels); setFeedback(removed ? deleteVoiceRoomWithChannels ? '分组及房间已删除，成员已移入其他房间。' : '分组已删除，房间已移至未分组。' : '其他房间没有足够的空位，无法删除。'); setDeleteVoiceRoomId(null) }}>
       <fieldset className="voice-delete-group-options" aria-label="删除范围"><label><input type="radio" name="voice-delete-group-scope" checked={!deleteVoiceRoomWithChannels} onChange={() => setDeleteVoiceRoomWithChannels(false)} /><span><strong>仅删除分组</strong><small>保留房间</small></span></label><label><input type="radio" name="voice-delete-group-scope" checked={deleteVoiceRoomWithChannels} onChange={() => setDeleteVoiceRoomWithChannels(true)} /><span><strong>删除分组及房间</strong><small>删除当前分组下的全部房间，房间内成员从被删除的房间内移出</small></span></label></fieldset>
@@ -1542,7 +1579,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
 
     {channelDialog && <DialogPanel overlayId="voice-channel-dialog" title={channelDialog.mode === 'create' ? '创建房间' : '编辑房间'} description={channelDialog.mode === 'create' && !channelDialogIsUngrouped ? `添加到「${channelDialogRoom?.name ?? ''}」` : undefined} onClose={() => setChannelDialog(null)} width={500} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setChannelDialog(null)}>取消</button><button type="button" className="client-button client-button--primary" onClick={saveChannel} disabled={!channelDialogCanSave}>{channelDialog.mode === 'create' ? '创建房间' : '保存'}</button></>}>
       <div className="voice-channel-form">
-        <label className="social-form-field"><span>房间名称<span className="social-required-mark" aria-hidden="true">*</span></span><input value={channelName} onChange={(event) => setChannelName(event.target.value)} maxLength={20} placeholder="请输入房间名称" required /></label>
+        <VoiceNameField label="房间名称" value={channelName} onChange={setChannelName} required />
         <div className="social-form-field"><span>房间图片<span className="social-required-mark" aria-hidden="true">*</span></span><label className="voice-room-image-upload" aria-required={channelDialog.mode === 'create' ? 'true' : undefined}>{channelImageDataUrl ? <img src={channelImageDataUrl} alt="房间图片预览" /> : <ImagePlus size={20} />}<span>{channelImageDataUrl ? '更换图片' : '上传图片'}</span><input type="file" accept="image/*" aria-label="上传房间图片（必填）" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setChannelImageDataUrl(reader.result) }; reader.readAsDataURL(file); input.value = '' }} /></label></div>
         <label className="social-form-field">人数上限<input type="number" min={1} max={channelCapacityLimit} value={channelCapacity} onChange={(event) => setChannelCapacity(event.target.value)} placeholder="控制进入房间的人数上限，置空表示不限制。" aria-label="人数上限，置空表示不限制" /></label>
         <label className="social-form-field voice-frequency-field">发言频控（秒）<input type="number" min={1} step={1} value={channelMessageFrequency} onChange={(event) => setChannelMessageFrequency(event.target.value)} placeholder="控制房间内连续发言的频率，置空表示不限制。" aria-label="发言频控秒数，置空表示不限制" /></label>
@@ -1619,7 +1656,7 @@ export function ClubSupportSelectionDialog({ onClose, onConsult }: { onClose: ()
   </DialogPanel>
 }
 
-export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, onSend, onSendOrder, onReview, onRecall, onOpenGift }: { conversation?: NonNullable<SocialLogic['selectedConversation']>; orders: ClientOrder[]; onClose: () => void; onExpand: () => void; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => void; onSendOrder: (order?: ClientOrder) => void; onReview: (messageId: string, rating: number, submitted: boolean) => void; onRecall: (messageId: string) => boolean; onOpenGift: (recipient: GiftRecipient, anchor: HTMLButtonElement) => void }) {
+export function ClubSupportChatPanel({ sendMode, conversation, orders, onClose, onExpand, onSend, onSendOrder, onReview, onRecall, onOpenGift }: { sendMode: ChatSendMode; conversation?: NonNullable<SocialLogic['selectedConversation']>; orders: ClientOrder[]; onClose: () => void; onExpand: () => void; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => void; onSendOrder: (order?: ClientOrder) => void; onReview: (messageId: string, rating: number, submitted: boolean) => void; onRecall: (messageId: string) => boolean; onOpenGift: (recipient: GiftRecipient, anchor: HTMLButtonElement) => void }) {
   const [draft, setDraft] = useState('')
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [replyTarget, setReplyTarget] = useState<SocialMessage | null>(null)
@@ -1647,7 +1684,7 @@ export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, 
     setDraft('')
     setReplyTarget(null)
   }
-  const handleEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submit() } }
+  const handleEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => handleChatEnter(event, sendMode, submit)
   const startDrag = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest('button, input, textarea, a, select, [data-no-drag]')) return
     const panel = draggablePanelRef.current
@@ -1694,7 +1731,7 @@ export function ClubSupportChatPanel({ conversation, orders, onClose, onExpand, 
   </section>
 }
 
-function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, onToggleCollapsed, onOpenProfile, onAvatarContextMenu, onOpenGift, members = [], userPerspective = false }: { messages: SocialMessage[]; onRecallMessage: (messageId: string) => boolean; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => boolean; collapsed?: boolean; onToggleCollapsed?: () => void; onOpenProfile?: (memberId: string) => void; onAvatarContextMenu?: (event: ReactMouseEvent, member: VoiceMember) => void; onOpenGift: (anchor: HTMLButtonElement) => void; members?: VoiceMember[]; userPerspective?: boolean }) {
+function RoomChatPanel({ sendMode, messages, onSend, onRecallMessage, collapsed = false, onToggleCollapsed, onOpenProfile, onAvatarContextMenu, onOpenGift, members = [], userPerspective = false }: { sendMode: ChatSendMode; messages: SocialMessage[]; onRecallMessage: (messageId: string) => boolean; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => boolean; collapsed?: boolean; onToggleCollapsed?: () => void; onOpenProfile?: (memberId: string) => void; onAvatarContextMenu?: (event: ReactMouseEvent, member: VoiceMember) => void; onOpenGift: (anchor: HTMLButtonElement) => void; members?: VoiceMember[]; userPerspective?: boolean }) {
   const [draft, setDraft] = useState('')
   const [chatWidth, setChatWidth] = useState<number | null>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -1739,7 +1776,7 @@ function RoomChatPanel({ messages, onSend, onRecallMessage, collapsed = false, o
     return sent
   }
   const send = () => { if (draft.trim() && submitMessage('text', draft.trim(), undefined, replyTarget ? replySnapshot(replyTarget) : undefined)) { setDraft(''); setReplyTarget(null) } }
-  const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send() } }
+  const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => handleChatEnter(event, sendMode, send)
   return <section ref={panelRef} className={`room-chat-panel${collapsed ? ' is-collapsed' : ''}`} style={!collapsed && chatWidth !== null ? { width: chatWidth, flexBasis: chatWidth } : undefined} aria-label="房间聊天">
     {!collapsed && <div className="room-chat-resize" role="separator" aria-label="调整聊天区域宽度" aria-orientation="vertical" onPointerDown={resizeChat} onPointerMove={moveChatResize} onPointerUp={endChatResize} onPointerCancel={endChatResize} onLostPointerCapture={endChatResize} />}
     <header><div><h2><MessageCircle size={16} />房间聊天</h2></div><button type="button" className="windows-icon-button" onClick={onToggleCollapsed} aria-label={collapsed ? "展开聊天面板" : "折叠聊天面板"} title={collapsed ? "展开聊天面板" : "折叠聊天面板"}>{collapsed ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}</button></header>

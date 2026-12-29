@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, LayoutGrid } from 'lucide-react'
+import { LayoutGrid } from 'lucide-react'
+import { MenuIcon } from './MenuIcon'
 import { games, homeExtraGames } from '../data/mockData'
 
 type Props = {
@@ -80,11 +81,11 @@ export function GameFilter({ gameId, onSelect, label = '游戏筛选', includeAl
       onClick={() => setAllGamesOpen((open) => !open)}
     >
       {homeLayout && <span className="home-game-expand__icon" aria-hidden="true">
-        {allGamesOpen ? <ChevronDown size={22} /> : <img src={homeMoreGamesIcon} alt="" />}
+        {allGamesOpen ? <MenuIcon name="chevron-down" size={22} /> : <img src={homeMoreGamesIcon} alt="" />}
       </span>}
       {homeLayout && <span className="home-game-expand__label">更多</span>}
       {(layout === 'club' || layout === 'match') && <img src={homeMoreGamesIcon} alt="" />}
-      {layout === 'default' && <ChevronDown size={18} aria-hidden="true" />}
+      {layout === 'default' && <MenuIcon name="chevron-down" size={18} />}
     </button>
     <div id="all-games-popover" className="home-game-popover motion-filter" data-open={allGamesOpen} inert={!allGamesOpen} role="group" aria-label="全部游戏">
       {choices.map((game) => <button key={game.id} type="button" className={`home-game-popover__option${gameId === game.id ? ' is-active' : ''}`} aria-pressed={gameId === game.id} onClick={() => selectGame(game.id)}>
