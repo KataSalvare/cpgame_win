@@ -111,7 +111,7 @@ export function PersonalCenterPage({ pageState, initialSection, initialRecruitme
   const [nicknameEditsRemaining, setNicknameEditsRemaining] = useState(3)
   const [feedback, setFeedback] = useState('')
   const [joinedClubId, setJoinedClubId] = useState<string | null>(null)
-  const [clubMembershipStatus, setClubMembershipStatus] = useState<'idle' | 'joining'>('idle')
+  const [clubMembershipStatus, setClubMembershipStatus] = useState<'idle' | 'joining' | 'leave-submitted' | 'leaving'>('idle')
   const [choosingClub, setChoosingClub] = useState(false)
   const [clubSearch, setClubSearch] = useState('')
   const normalizedClubSearch = clubSearch.trim().toLocaleLowerCase()
@@ -140,14 +140,17 @@ export function PersonalCenterPage({ pageState, initialSection, initialRecruitme
   }
 
   useEffect(() => {
-    if (clubMembershipStatus === 'idle' || confirmCancelClubApplication) return
+    if (clubMembershipStatus === 'idle' || clubMembershipStatus === 'leave-submitted' || confirmCancelClubApplication) return
     const timer = window.setTimeout(() => {
-      if (clubMembershipStatus === 'joining') {
-        setFeedback('')
+      setFeedback('')
+      if (clubMembershipStatus === 'leaving') {
+        setJoinedClubId(null)
+        onNotify('已退出俱乐部')
+      } else {
         onNotify('加入申请已通过')
       }
       setClubMembershipStatus('idle')
-    }, 3000)
+    }, clubMembershipStatus === 'leaving' ? 5000 : 3000)
     return () => window.clearTimeout(timer)
   }, [clubMembershipStatus, confirmCancelClubApplication, onNotify])
 
@@ -212,7 +215,7 @@ export function PersonalCenterPage({ pageState, initialSection, initialRecruitme
     <main className="personal-center-content" aria-live="polite">
         {section === 'profile' && <ProfileOverview profile={profile} onSaveProfile={onSaveProfile} orders={orders} diamondBalance={diamondBalance} beanBalance={beanBalance} onOpenWallet={onOpenWallet} onOpenOrders={onOpenOrders} feedback={feedback} onFeedback={setFeedback} onOpenSetting={setActiveSetting} />}
         {section === 'clubs' && <section className="personal-module personal-club-module">
-          {joinedClub ? <article className="client-card personal-club-card" data-club-id={joinedClub.id}><AvatarMark initials={joinedClub.initials} size="md" /><div className="personal-club-card__body"><div className="personal-card-title"><h3>{joinedClub.name}</h3><span className="personal-status">{clubMembershipStatus === 'idle' && <Check size={12} />}{clubMembershipStatus === 'joining' ? '待审核' : '已加入'}</span></div><p>{joinedClub.intro}</p><div className="personal-card-meta"><span><Star size={13} />{joinedClub.rating.toFixed(1)}</span></div></div><div className="personal-club-card__actions">{clubMembershipStatus === 'idle' ? <><button type="button" className="client-button client-button--secondary" onClick={() => onOpenClub(joinedClub.id)}>查看详情</button><button type="button" className="client-button client-button--secondary personal-club-card__leave" onClick={() => setConfirmLeaveClub(true)}>退出俱乐部</button></> : <><button type="button" className="client-button client-button--secondary" disabled>待审核</button><button type="button" className="client-button client-button--secondary" onClick={() => setConfirmCancelClubApplication(true)}>取消申请</button></>}</div></article> : <EmptyPanel icon={<img className="personal-club-empty-art" src={clubOnboardingArt} alt="" />} title="还没有加入俱乐部" action="加入俱乐部" actionClassName="client-button--primary" onAction={() => { setClubSearch(''); setChoosingClub(true) }} />}
+          {joinedClub ? <article className="client-card personal-club-card" data-club-id={joinedClub.id}><AvatarMark initials={joinedClub.initials} size="md" /><div className="personal-club-card__body"><div className="personal-card-title"><h3>{joinedClub.name}</h3><span className="personal-status">{clubMembershipStatus === 'idle' && <Check size={12} />}{clubMembershipStatus === 'idle' ? '已加入' : '待审核'}</span></div><p>{joinedClub.intro}</p><div className="personal-card-meta"><span><Star size={13} />{joinedClub.rating.toFixed(1)}</span></div></div><div className="personal-club-card__actions">{clubMembershipStatus === 'idle' ? <><button type="button" className="client-button client-button--secondary" onClick={() => onOpenClub(joinedClub.id)}>查看详情</button><button type="button" className="client-button client-button--secondary personal-club-card__leave" onClick={() => setConfirmLeaveClub(true)}>退出俱乐部</button></> : <><button type="button" className="client-button client-button--secondary" disabled>待审核</button><button type="button" className="client-button client-button--secondary" onClick={() => setConfirmCancelClubApplication(true)}>取消申请</button></>}</div></article> : <EmptyPanel icon={<img className="personal-club-empty-art" src={clubOnboardingArt} alt="" />} title="还没有加入俱乐部" action="加入俱乐部" actionClassName="client-button--primary" onAction={() => { setClubSearch(''); setChoosingClub(true) }} />}
           {feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}
         </section>}
         {section === 'onboarding' && (recruitmentOpen ? <CompanionOnboarding balance={diamondBalance} onBack={() => setRecruitmentOpen(false)} onChat={onAssessmentChat} onRecharge={onAssessmentRecharge} onPay={onAssessmentPay} onSubmitted={(submission) => { onSubmitOnboarding(submission); setRecruitmentOpen(false); setFeedback('支付成功，入驻申请已提交') }} /> : <section className="personal-module">
@@ -256,8 +259,17 @@ export function PersonalCenterPage({ pageState, initialSection, initialRecruitme
     {clubApplicationId && <DialogPanel overlayId="club-join-application-dialog" title="加入俱乐部申请" description={`申请加入「${clubs.find((club) => club.id === clubApplicationId)?.name ?? ''}」。`} onClose={() => setClubApplicationId(null)} width={560} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => { setClubApplicationId(null); setChoosingClub(true) }}>返回选择</button><button type="submit" form="club-join-application" className="client-button client-button--primary" disabled={!clubJoinReason.trim()}>提交申请</button></>}>
       <form id="club-join-application" className="personal-club-application" onSubmit={submitClubJoinApplication}><label className="personal-field">加入原因<textarea required maxLength={200} rows={5} value={clubJoinReason} onChange={(event) => setClubJoinReason(event.target.value)} placeholder="介绍一下你想加入俱乐部的原因" /></label><small>{clubJoinReason.length}/200</small></form>
     </DialogPanel>}
-    {confirmCancelClubApplication && joinedClub && <ConfirmationDialog overlayId="cancel-club-application-dialog" title="取消申请" message={`确定不加入「${joinedClub.name}」了吗？取消后，本次申请将不再审核。`} cancelLabel="返回" confirmLabel="确认取消申请" onCancel={() => setConfirmCancelClubApplication(false)} onConfirm={cancelClubApplication} />}
-    {confirmLeaveClub && joinedClub && <ConfirmationDialog overlayId="leave-club-confirmation" title="退出俱乐部" message={`确定退出「${joinedClub.name}」吗？退出后您将失去俱乐部的所有角色和权限。`} confirmLabel="确认退出" onCancel={() => setConfirmLeaveClub(false)} onConfirm={() => { setJoinedClubId(null); setClubMembershipStatus('idle'); setFeedback(''); setConfirmLeaveClub(false); onNotify('已退出俱乐部') }} />}
+    {confirmCancelClubApplication && joinedClub && <ConfirmationDialog overlayId="cancel-club-application-dialog" title="取消申请" message={clubMembershipStatus === 'leaving'
+      ? `确定取消退出「${joinedClub.name}」的申请吗？取消后，您将继续留在俱乐部。`
+      : `确定不加入「${joinedClub.name}」了吗？取消后，本次申请将不再审核。`} cancelLabel="返回" confirmLabel="确认取消申请" onCancel={() => setConfirmCancelClubApplication(false)} onConfirm={cancelClubApplication} />}
+    {confirmLeaveClub && joinedClub && <ConfirmationDialog overlayId="leave-club-confirmation" title="退出俱乐部" message={`确定退出「${joinedClub.name}」吗？复核通过后，您将失去俱乐部的所有角色和权限。`} confirmLabel="确认退出" onCancel={() => setConfirmLeaveClub(false)} onConfirm={() => { setConfirmLeaveClub(false); setClubMembershipStatus('leave-submitted') }} />}
+    {clubMembershipStatus === 'leave-submitted' && <ConfirmationDialog
+      overlayId="leave-club-ticket-submitted"
+      title="退出俱乐部"
+      message="退出工单已提交，请等待俱乐部复核。"
+      confirmLabel="知道了"
+      onConfirm={() => setClubMembershipStatus('leaving')}
+    />}
     {confirmClearVisitRecords && <ConfirmationDialog overlayId="clear-personal-visit-records-dialog" title="清除访问记录" message="确认清除足迹、访客和进房记录的全部内容吗？清除后所有访问记录将无法恢复哦~" confirmLabel="确认清除" onCancel={() => setConfirmClearVisitRecords(false)} onConfirm={() => { setFootprints([]); setVisitors([]); setRoomVisits([]); setConfirmClearVisitRecords(false); onNotify('访问记录已清除') }} />}
     {cropRequest && <ImageCropDialog files={cropRequest.files} aspect={1} onClose={() => setCropRequest(null)} onSave={(image) => setProfileDraft(current => cropRequest.kind === 'avatar' ? { ...current, avatarDataUrl: image } : { ...current, lifePhotoDataUrls: [...current.lifePhotoDataUrls, image] })} />}
     {editingProfile && <DialogPanel overlayId="edit-player-profile-dialog" title="编辑个人资料" onClose={closeProfileEditor} width={560} footer={<><button type="button" className="client-button client-button--secondary" onClick={closeProfileEditor}>取消</button><button type="submit" form="edit-player-profile" className="client-button client-button--primary" disabled={!profileDraft.nickname.trim()}>保存资料</button></>}>
