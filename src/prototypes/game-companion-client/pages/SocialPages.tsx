@@ -7,9 +7,9 @@ import { GenderAgeBadge } from '../components/GenderAgeBadge'
 import { useRemovalConfirmation } from '../components/RemovalConfirmation'
 import type { ClientOrder } from '../data/accountMockData'
 import { groupMembersMockData } from '../data/groupMembersMockData'
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  BatteryCharging, BellOff, BrushCleaning, HandHeart, Heart, Orbit, Sparkles, UsersRound, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Globe2, Headphones,
+  BellOff, BrushCleaning, Heart, Star, ReceiptText, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, Clipboard, Eraser, Flag, Globe2, Headphones,
   CircleArrowDown, CircleArrowUp, Gift, ImagePlus, List, LockKeyhole, Maximize2, MessageCircle, Mic, MicOff, MoreHorizontal, Pencil,
   Power, Pin, Play, Pause, Plus, Reply, Search, Send, SlidersHorizontal, Smile, Trash2, Undo2, UserPlus, Users,
   Volume2, VolumeX, Copy, X,
@@ -17,7 +17,8 @@ import {
 import { DialogPanel, NotificationToast } from '@/components/WindowsClient'
 import { ConfirmationDialog } from '@/prototypes/game-companion-client/components/ConfirmationDialog'
 import { currentSocialUser, initialSupportQueue, MAX_VOICE_CHANNEL_MEMBERS, MAX_VOICE_GROUP_MEMBERS, UNASSIGNED_VOICE_ROOM_ID, socialFriends, voiceSubchannelIsFull, voiceSubchannelOpenSeats, type ChatMessageKind, type SocialFriend, type SocialMessage, type VoiceActionScope, type VoiceMember, type VoiceRole, type VoiceSubchannel } from '../data/socialMockData'
-import { clubs, companions, gifts } from '../data/mockData'
+import { clubs, companions } from '../data/mockData'
+import { GiftArtwork } from '../components/GiftArtwork'
 import { PageStatePanel } from '../components/PageStatePanel'
 import type { useSocialLogic } from '../hooks/useSocialLogic'
 import { FixedMessageFeedPanel } from '../components/FixedMessageFeedPanel'
@@ -176,7 +177,48 @@ function handleChatEnter(event: KeyboardEvent<HTMLTextAreaElement>, mode: ChatSe
   send()
 }
 
-function MentionComposer({ value, onChange, onKeyDown, members, placeholder, label }: { value: string; onChange: (value: string) => void; onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void; members: MentionMember[]; placeholder: string; label: string }) {
+function useKeepChatAtBottom(listRef: React.RefObject<HTMLDivElement | null>, visible: boolean) {
+  useEffect(() => {
+    const list = listRef.current
+    if (!visible || !list) return
+    let atBottom = true
+    const trackScroll = () => {
+      atBottom = list.scrollHeight - list.scrollTop - list.clientHeight <= 2
+    }
+    const observer = new ResizeObserver(() => {
+      if (atBottom) list.scrollTop = list.scrollHeight
+    })
+    list.addEventListener('scroll', trackScroll)
+    observer.observe(list)
+    return () => {
+      list.removeEventListener('scroll', trackScroll)
+      observer.disconnect()
+    }
+  }, [listRef, visible])
+}
+
+function useChatDraft() {
+  const [draft, setDraft] = useState('')
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const focusAfterEdit = useRef(false)
+
+  useLayoutEffect(() => {
+    const input = inputRef.current
+    if (!focusAfterEdit.current || !input) return
+    focusAfterEdit.current = false
+    input.focus()
+    input.setSelectionRange(draft.length, draft.length)
+    input.scrollTop = input.scrollHeight
+  }, [draft])
+
+  const reedit = (content: string) => {
+    focusAfterEdit.current = true
+    setDraft((current) => current + content)
+  }
+  return { draft, setDraft, inputRef, reedit }
+}
+
+function MentionComposer({ inputRef, value, onChange, onKeyDown, members, placeholder, label }: { inputRef: React.RefObject<HTMLTextAreaElement | null>; value: string; onChange: (value: string) => void; onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void; members: MentionMember[]; placeholder: string; label: string }) {
   const [cursor, setCursor] = useState(0)
   const [dismissed, setDismissed] = useState(false)
   const [active, setActive] = useState(0)
@@ -205,8 +247,8 @@ function MentionComposer({ value, onChange, onKeyDown, members, placeholder, lab
     setSelected(next)
   }
   return <>
-    {open && <div className="mention-picker"><div className="mention-picker__header"><span>选择提醒的人</span><button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { if (multiple) { setMultiple(false); setDismissed(true) } else if (match) { setSelectionRange({ start: cursor - match[0].length, end: cursor }); setMultiple(true) } setSelected([]) }}>{multiple ? '完成' : '多选'}</button></div><div role="listbox" aria-label="选择要提醒的成员" aria-multiselectable={multiple}>{options.length ? options.map((member, index) => <button type="button" role="option" aria-selected={multiple ? selected.some((item) => item.id === member.id) : index === active} key={member.id} onMouseDown={(event) => event.preventDefault()} onClick={() => select(member)}>{multiple && <span className="mention-picker__check" aria-hidden="true">{selected.some((item) => item.id === member.id) ? '✓' : ''}</span>}<AvatarMark initials={member.initials} size="sm" /><span>{member.name}</span></button>) : <div className="mention-picker__empty">没有匹配的成员</div>}</div></div>}
-    <textarea value={value} onChange={(event) => { onChange(event.target.value); setCursor(event.target.selectionStart); setDismissed(false); setMultiple(false); setSelected([]); setActive(0) }} onClick={(event) => { setCursor(event.currentTarget.selectionStart); setDismissed(false); setMultiple(false); setSelected([]) }} onKeyDown={(event) => {
+    {open && <div className="mention-picker"><div className="mention-picker__header"><span>选择提醒的人</span><button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { if (multiple) { setMultiple(false); setDismissed(true) } else if (match) { setSelectionRange({ start: cursor - match[0].length, end: cursor }); setMultiple(true) } setSelected([]) }}>{multiple ? '完成' : '多选'}</button></div><div role="listbox" aria-label="选择要提醒的成员" aria-multiselectable={multiple}>{options.length ? options.map((member, index) => <button type="button" role="option" aria-selected={multiple ? selected.some((item) => item.id === member.id) : index === active} key={member.id} onMouseDown={(event) => event.preventDefault()} onClick={() => select(member)}>{multiple && <span className="mention-picker__check" aria-hidden="true">{selected.some((item) => item.id === member.id) ? '✓' : ''}</span>}<AvatarMark initials={member.initials} identityId={member.id} size="sm" /><span>{member.name}</span></button>) : <div className="mention-picker__empty">没有匹配的成员</div>}</div></div>}
+    <textarea ref={inputRef} value={value} onFocus={() => { setDismissed(true); setMultiple(false); setSelected([]) }} onChange={(event) => { onChange(event.target.value); setCursor(event.target.selectionStart); setDismissed(false); setMultiple(false); setSelected([]); setActive(0) }} onClick={(event) => { setCursor(event.currentTarget.selectionStart); setDismissed(false); setMultiple(false); setSelected([]) }} onKeyDown={(event) => {
       if (open && event.key === 'Escape') { event.preventDefault(); setDismissed(true); setMultiple(false); setSelected([]); return }
       if (open && options.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) { event.preventDefault(); setActive((index) => (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length); return }
       if (open && options.length && event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.nativeEvent.isComposing) { event.preventDefault(); select(options[Math.min(active, options.length - 1)]); return }
@@ -288,13 +330,15 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
   const [groupMembers, setGroupMembers] = useState<string[]>([])
   const [groupInviteOpen, setGroupInviteOpen] = useState(false)
   const [groupInvitees, setGroupInvitees] = useState<string[]>([])
-  const [draft, setDraft] = useState('')
+  const { draft, setDraft, inputRef, reedit } = useChatDraft()
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [playingMessage, setPlayingMessage] = useState<string | null>(null)
   const [voiceRecordingOpen, setVoiceRecordingOpen] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [globalNotice, setGlobalNotice] = useState('')
   const [groupSettingsOpen, setGroupSettingsOpen] = useState(true)
+  const [directSettingsId, setDirectSettingsId] = useState<string | null>(null)
+  const settingsButtonRef = useRef<HTMLButtonElement>(null)
   const [groupManagementAction, setGroupManagementAction] = useState<GroupManagementAction | null>(null)
   const [groupMemberDialog, setGroupMemberDialog] = useState<'admin' | 'remove' | null>(null)
   const [replyTarget, setReplyTarget] = useState<SocialMessage | null>(null)
@@ -306,6 +350,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
 
   const conversation = logic.selectedConversation
   const chatMessagesRef = useRef<HTMLDivElement>(null)
+  useKeepChatAtBottom(chatMessagesRef, pageState === 'normal' && Boolean(conversation) && !logic.activeFixedFeed && logic.activeMessagesTab === 'messages')
   const latestChatMessageId = conversation?.messages.at(-1)?.id
   useEffect(() => {
     const list = chatMessagesRef.current
@@ -317,9 +362,14 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
   const directCompanion = (directFriend?.companionId ? companions.find((companion) => companion.id === directFriend.companionId) : undefined)
     ?? companions.find((companion) => companion.id === directMemberId)
   const directUserTags = directFriend?.tags ?? directCompanion?.tags ?? []
+  const directSettingsOpen = conversation?.kind === 'direct' && conversation.id === directSettingsId
+    && logic.activeMessagesTab === 'messages' && !logic.activeFixedFeed && !logic.selectedProfile
+  const directName = directFriend?.name ?? directCompanion?.name ?? conversation?.title.replace(/-用户视角|-客服视角/, '') ?? ''
+  const directProfileId = directCompanion?.id ?? directMemberId
   const selectedProfile = logic.selectedProfile
-  const selectedProfileFriend = selectedProfile ? socialFriends.find((friend) => friend.id === selectedProfile.id) : undefined
-  const linkedCompanion = selectedProfileFriend?.companionId ? companions.find((item) => item.id === selectedProfileFriend.companionId) : undefined
+  const selectedProfileFriend = socialFriends.find((friend) => friend.id === selectedProfile?.id)
+  const fallbackProfile = !selectedProfile && directMemberId && logic.selectedProfileId === directMemberId
+  const linkedCompanion = fallbackProfile ? directCompanion : companions.find((item) => item.id === selectedProfileFriend?.companionId)
   const selectedProfileCard: ProfileCardData | undefined = selectedProfile ? {
     name: selectedProfile.name,
     initials: selectedProfile.initials,
@@ -360,7 +410,11 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
     setGroupDialog(false)
   }
   const toggleGroupMember = (id: string) => setGroupMembers((members) => members.includes(id) ? members.filter((item) => item !== id) : [...members, id])
-  const showFriendProfile = (friendId: string) => { setGroupSettingsOpen(false); logic.setSelectedProfileId(friendId) }
+  const showFriendProfile = (friendId: string) => {
+    setDirectSettingsId(null)
+    setGroupSettingsOpen(false)
+    logic.setSelectedProfileId(friendId)
+  }
   const openGroupSettings = () => { logic.setSelectedProfileId(null); setGroupSettingsOpen(true) }
   const availableGroupFriends = conversation?.kind === 'group' ? socialFriends.filter((friend) => !conversation.members.includes(friend.id)) : []
   const submitGroupInvite = () => {
@@ -430,7 +484,13 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
   const confirmConversationAction = () => {
     if (!conversationAction) return
     const { type, conversation: target } = conversationAction
-    if (type === 'clear') logic.clearConversationMessages(target.id)
+    if (type === 'clear') {
+      logic.clearConversationMessages(target.id)
+      if (target.id === conversation?.id) {
+        setReplyTarget(null)
+        setPlayingMessage(null)
+      }
+    }
     if (type === 'delete') logic.deleteConversation(target.id)
     setGlobalNotice(type === 'clear' ? '聊天记录已清空' : '聊天已删除')
     setFeedback('')
@@ -445,11 +505,11 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
 
   return <div className="social-page messages-page">
     {globalNotice && <NotificationToast message={globalNotice} onDismiss={() => setGlobalNotice('')} />}
-    <div className={`messages-layout${!logic.activeFixedFeed && (logic.selectedProfile || (groupSettingsOpen && conversation?.kind === 'group')) ? ' messages-layout--profile-open' : ''}`}>
+    <div className={`messages-layout${!logic.activeFixedFeed && (selectedProfile || fallbackProfile || directSettingsOpen || (groupSettingsOpen && conversation?.kind === 'group')) ? ' messages-layout--profile-open' : ''}`}>
       <aside className="messages-list-panel" aria-label="会话和好友">
         <div className="social-segmented" role="tablist" aria-label="消息内容">
           <button type="button" role="tab" aria-selected={logic.activeMessagesTab === 'messages'} className={logic.activeMessagesTab === 'messages' ? 'is-active' : ''} onClick={() => { logic.setActiveMessagesTab('messages'); logic.setSelectedFriendId(null) }}>会话{logic.totalUnread > 0 && <span className="social-unread-count">{logic.totalUnread}</span>}</button>
-          <button type="button" role="tab" aria-selected={logic.activeMessagesTab === 'friends'} className={logic.activeMessagesTab === 'friends' ? 'is-active' : ''} onClick={() => { logic.setActiveFixedFeed(null); logic.setActiveMessagesTab('friends'); setGroupSettingsOpen(false) }}>好友</button>
+          <button type="button" role="tab" aria-selected={logic.activeMessagesTab === 'friends'} className={logic.activeMessagesTab === 'friends' ? 'is-active' : ''} onClick={() => { logic.setActiveFixedFeed(null); logic.setActiveMessagesTab('friends'); setDirectSettingsId(null); setGroupSettingsOpen(false) }}>好友</button>
         </div>
         <label className="social-search"><Search size={16} /><input value={logic.chatSearch} onChange={(event) => logic.setChatSearch(event.target.value)} placeholder={logic.activeMessagesTab === 'friends' ? '搜索好友' : '搜索会话'} aria-label={logic.activeMessagesTab === 'friends' ? '搜索好友' : '搜索会话'} /></label>
         {logic.activeMessagesTab === 'messages' ? <>
@@ -461,7 +521,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
           <div className="conversation-list">
             <div className="conversation-fixed-feeds">
             {fixedMessageFeeds.filter((item) => !logic.chatSearch.trim() || item.title.includes(logic.chatSearch.trim())).map((item) => {
-              return <button type="button" key={item.id} className={`conversation-row conversation-row--fixed${logic.activeFixedFeed === item.id ? ' is-active' : ''}`} onClick={() => { logic.setActiveFixedFeed(item.id); logic.setSelectedProfileId(null); setGroupSettingsOpen(false) }}>{item.id === 'platform-support' ? <span className="fixed-notification-icon fixed-notification-icon--support" aria-hidden="true"><img src={platformSupportAvatar} alt="" /><span className="fixed-notification-icon__support-label">客服</span></span> : item.id === 'system' ? <SystemNotificationIcon /> : <span className="fixed-notification-icon fixed-notification-icon--group" aria-hidden="true"><img src={groupNotificationIcon} alt="" /></span>}<span className="conversation-row__copy"><span className="conversation-row__title"><strong>{item.title}</strong></span>{item.summary && <small>{item.summary}</small>}</span></button>
+              return <button type="button" key={item.id} className={`conversation-row conversation-row--fixed${logic.activeFixedFeed === item.id ? ' is-active' : ''}`} onClick={() => { logic.setActiveFixedFeed(item.id); setDirectSettingsId(null); logic.setSelectedProfileId(null); setGroupSettingsOpen(false) }}>{item.id === 'platform-support' ? <span className="fixed-notification-icon fixed-notification-icon--support" aria-hidden="true"><img src={platformSupportAvatar} alt="" /><span className="fixed-notification-icon__support-label">客服</span></span> : item.id === 'system' ? <SystemNotificationIcon /> : <span className="fixed-notification-icon fixed-notification-icon--group" aria-hidden="true"><img src={groupNotificationIcon} alt="" /></span>}<span className="conversation-row__copy"><span className="conversation-row__title"><strong>{item.title}</strong></span>{item.summary && <small>{item.summary}</small>}</span></button>
             })}
             </div>
 
@@ -470,8 +530,8 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
               const member = socialFriends.find(friend => friend.id === item.members[0])
               const memberCompanion = companions.find(companion => companion.id === (member?.companionId ?? item.members[0]))
               const isOnline = item.kind === 'direct' && (member?.online ?? (memberCompanion ? memberCompanion.onlineStatus === '在线' : item.status === '在线'))
-              return <button type="button" className={`conversation-row${item.pinned ? ' is-pinned' : ''}${!logic.activeFixedFeed && conversation?.id === item.id ? ' is-active' : ''}`} key={item.id} onClick={() => { logic.openConversation(item); logic.setSelectedProfileId(null); if (item.kind !== 'group') setGroupSettingsOpen(false) }} onContextMenu={(event) => openConversationMenu(event, item)}>
-                <span className="social-avatar-wrap"><AvatarMark initials={item.initials} imageUrl={item.avatarDataUrl} size="md" />{isOnline && <i className="is-online" aria-label="在线" />}{item.unread > 0 && <span className={`social-unread-count conversation-row__unread${item.muted ? ' conversation-unread--muted' : ''}`} aria-label={item.muted ? '有未读消息' : `${item.unread}条未读消息`}>{item.muted ? null : item.unread}</span>}</span>
+              return <button type="button" className={`conversation-row${item.pinned ? ' is-pinned' : ''}${!logic.activeFixedFeed && conversation?.id === item.id ? ' is-active' : ''}`} key={item.id} onClick={() => { logic.openConversation(item); setDirectSettingsId(null); logic.setSelectedProfileId(null); if (item.kind !== 'group') setGroupSettingsOpen(false) }} onContextMenu={(event) => openConversationMenu(event, item)}>
+                <span className="social-avatar-wrap"><AvatarMark initials={item.initials} imageUrl={item.avatarDataUrl} identityId={item.kind === 'direct' ? item.members[0] : undefined} size="md" />{isOnline && <i className="is-online" aria-label="在线" />}{item.unread > 0 && <span className={`social-unread-count conversation-row__unread${item.muted ? ' conversation-unread--muted' : ''}`} aria-label={item.muted ? '有未读消息' : `${item.unread}条未读消息`}>{item.muted ? null : item.unread}</span>}</span>
                 <span className="conversation-row__copy"><span className="conversation-row__title"><strong>{item.kind === 'direct' ? <UserNameWithLevel name={item.title} supportLabel={item.label === '客服'} identityId={socialFriends.find((friend) => friend.id === item.members[0])?.profileId ?? companions.find((companion) => companion.id === item.members[0])?.id ?? item.members[0] ?? item.id} /> : item.title}</strong>{item.label && item.label !== '客服' && <span className={`conversation-group-tag${item.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{item.label}</span>}{item.kind === 'group' && <span className="conversation-group-tag">群</span>}</span><small>{item.kind === 'group' && item.unread > 0 && item.messages.slice(-item.unread).some((message) => message.senderId !== (item.self?.id ?? currentSocialUser.id) && mentionsSelf(message, item.self?.name)) && <span className="mention-text--received">[有人@我] </span>}{item.muted && item.unread > 0 && `[${item.unread}条] `}{last ? <>{item.kind === 'group' && !last.systemNotice && `${last.senderName}：`}{messagePreview(last)}</> : '开始一段新对话'}</small></span>
                 <span className="conversation-row__meta"><small>{last?.time}</small>{item.muted && <BellOff className="conversation-row__muted" size={14} role="img" aria-label="消息免打扰已开启" />}</span>
               </button>
@@ -481,7 +541,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
         </> : <div className="social-friend-list">
           <div className="social-list-caption">好友 · {logic.visibleFriends.length}</div>
           {logic.visibleFriends.map((friend) => <div className={`social-friend-row${logic.selectedFriendId === friend.id ? ' is-active' : ''}`} key={friend.id}>
-            <button type="button" className="social-friend-identity" onClick={() => { logic.startDirectMessage(friend.id); logic.setSelectedProfileId(friend.id); setGroupSettingsOpen(false) }} aria-label={`打开与${friend.name}的聊天和资料`}><span className="social-avatar-wrap"><AvatarMark initials={friend.initials} size="md" /><i className={friend.online ? 'is-online' : ''} /></span><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></button>
+            <button type="button" className="social-friend-identity" onClick={() => { logic.startDirectMessage(friend.id); logic.setSelectedProfileId(friend.id); setGroupSettingsOpen(false) }} aria-label={`打开与${friend.name}的聊天和资料`}><span className="social-avatar-wrap"><AvatarMark initials={friend.initials} identityId={friend.id} size="md" /><i className={friend.online ? 'is-online' : ''} /></span><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></button>
             <button type="button" className="windows-icon-button" aria-label={`查看${friend.name}资料`} onClick={() => showFriendProfile(friend.id)}><MoreHorizontal size={18} /></button>
           </div>)}
         </div>}
@@ -494,19 +554,24 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
       /> : <section className="chat-empty-state"><Users size={28} /><h2>选择一位好友</h2></section> : logic.activeFixedFeed ? <FixedMessageFeedPanel feed={logic.activeFixedFeed} requests={logic.groupJoinRequests} onResolve={logic.resolveGroupJoinRequest} /> : conversation ? <section className="chat-panel" aria-label={`${conversation.title}聊天`}>
         <header className="chat-panel__header">
           <div className="chat-panel__identity">
-            <button type="button" className="chat-avatar-trigger" aria-expanded={conversation.kind === 'group' ? groupSettingsOpen : Boolean(logic.selectedProfile)} onClick={() => conversation.kind === 'direct' ? showFriendProfile(conversation.members[0]) : openGroupSettings()} aria-label={conversation.kind === 'group' ? `打开${conversation.title}群设置` : `查看${conversation.title}资料`}><span className="social-avatar-wrap"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="md" />{conversation.kind === 'direct' && (directFriend?.online ?? (directCompanion ? directCompanion.onlineStatus === '在线' : conversation.status === '在线')) && <i className="is-online" aria-label="在线" />}</span></button>
+            <button type="button" className="chat-avatar-trigger" aria-expanded={conversation.kind === 'group' ? groupSettingsOpen : Boolean(logic.selectedProfile)} onClick={() => conversation.kind === 'direct' ? showFriendProfile(conversation.members[0]) : openGroupSettings()} aria-label={conversation.kind === 'group' ? `打开${conversation.title}群设置` : `查看${conversation.title}资料`}><span className="social-avatar-wrap"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} identityId={directMemberId} size="md" />{conversation.kind === 'direct' && (directFriend?.online ?? (directCompanion ? directCompanion.onlineStatus === '在线' : conversation.status === '在线')) && <i className="is-online" aria-label="在线" />}</span></button>
             <div>{conversation.kind === 'direct' ? <>
               <div className="chat-panel__titleline"><h2><UserNameWithLevel name={conversation.title} supportLabel={conversation.label === '客服'} identityId={directFriend?.profileId ?? directCompanion?.id ?? directMemberId ?? conversation.id} /></h2>{(conversation.status || directCompanion) && <span className="chat-companion-status" data-person-status={conversation.supportAction && conversation.status === '在线' ? '空闲中' : conversation.status ?? directCompanion?.status} aria-label="状态">{conversation.supportAction && conversation.status === '在线' ? '空闲中' : conversation.status ?? directCompanion?.status}</span>}{conversation.label && conversation.label !== '客服' && <span className={`conversation-group-tag${conversation.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{conversation.label}</span>}</div>
               {directUserTags.length > 0 && <div className="chat-user-tags" aria-label="用户标签">{directUserTags.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div>}
             </> : <><h2>{conversation.title}</h2><small>{conversation.members.length + 1} 位成员</small></>}</div>
           </div>
-          {!logic.selectedProfile && !(conversation.kind === 'group' && groupSettingsOpen) && <button type="button" className="windows-icon-button" aria-label={conversation.kind === 'group' ? '更多功能：群聊管理' : '更多功能：用户详情'} title="更多功能" onClick={() => conversation.kind === 'group' ? openGroupSettings() : showFriendProfile(conversation.members[0])}><MoreHorizontal size={18} /></button>}
+          {conversation.kind === 'direct' ? <button type="button" ref={settingsButtonRef} className="windows-icon-button"
+            aria-label="私聊设置" aria-expanded={directSettingsOpen} title="私聊设置" onClick={() => {
+              logic.setSelectedProfileId(null)
+              setDirectSettingsId(directSettingsOpen ? null : conversation.id)
+            }}><MoreHorizontal size={18} /></button>
+            : !logic.selectedProfile && !groupSettingsOpen && <button type="button" className="windows-icon-button" aria-label="更多功能：群聊管理" title="更多功能" onClick={openGroupSettings}><MoreHorizontal size={18} /></button>}
         </header>
         <div className="chat-panel__anti-fraud-notice" role="note">反诈提示：近期有不法分子冒充官方客服诈骗，请认准官方客服后缀标识，诱导第三方平台交易均为诈骗。</div>
         <div className="chat-message-list" ref={chatMessagesRef} aria-live="polite"><div className="chat-bottom-spacer" aria-hidden="true" />
           {conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id} data-chat-message-id={message.id}>
             {shouldShowChatTimestamp(message, conversation.messages[index - 1]) && <time className="social-message__time social-message__time--grouped">{formatChatMessageTime(message.time)}</time>}
-            <ChatMessage selfId={conversation.self?.id} identityMode={conversation.kind === 'direct' ? 'direct' : 'group'} showInlineTime={false} onReviewChange={(rating, submitted) => logic.updateSupportReview(message.id, rating, submitted)} message={message} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => message.senderId !== currentSocialUser.id && showFriendProfile(message.senderId)} onOpenVoiceRoom={onOpenVoiceRoom} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
+            <ChatMessage onReedit={reedit} selfId={conversation.self?.id} identityMode={conversation.kind === 'direct' ? 'direct' : 'group'} showInlineTime={false} onReviewChange={(rating, submitted) => logic.updateSupportReview(message.id, rating, submitted)} message={message} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => message.senderId !== currentSocialUser.id && showFriendProfile(message.senderId)} onOpenVoiceRoom={onOpenVoiceRoom} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
           </div>)}
         </div>
         {conversation.kind === 'group' && <MentionJump key={conversation.id} messages={conversation.messages} selfId={conversation.self?.id ?? currentSocialUser.id} selfName={conversation.self?.name ?? currentSocialUser.name} listRef={chatMessagesRef} />}
@@ -515,7 +580,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
           {replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}
           {voiceRecordingOpen && <VoiceRecordingPanel onCancel={() => setVoiceRecordingOpen(false)} onSendVoice={(duration) => { logic.sendChatMessage('voice', '语音消息', duration, replyTarget ? replySnapshot(replyTarget) : undefined); setReplyTarget(null); setVoiceRecordingOpen(false) }} onTranscribe={() => { setDraft((value) => `${value}${value ? '\n' : ''}这是一段语音转文字示例。`); setVoiceRecordingOpen(false) }} />}
           {emojiOpen && <div className="emoji-picker emoji-picker--library" role="group" aria-label="选择表情">{emojiAssets.map((emoji) => <button type="button" key={emoji.id} onClick={() => { logic.sendChatMessage('emoji', emoji.id); setEmojiOpen(false) }} aria-label={`发送${emojiLabel(emoji.id)}`} title={emojiLabel(emoji.id)}><img src={emoji.url} alt="" /></button>)}</div>}
-          {conversation.kind === 'group' ? <MentionComposer value={draft} onChange={setDraft} onKeyDown={handleEnter} members={groupMemberCandidates} placeholder={`发送消息给 ${conversation.title}…`} label="消息内容" /> : <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleEnter} placeholder={`发送消息给 ${conversation.title}…`} aria-label="消息内容" />}
+          {conversation.kind === 'group' ? <MentionComposer inputRef={inputRef} value={draft} onChange={setDraft} onKeyDown={handleEnter} members={groupMemberCandidates} placeholder={`发送消息给 ${conversation.title}…`} label="消息内容" /> : <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleEnter} placeholder={`发送消息给 ${conversation.title}…`} aria-label="消息内容" />}
           <div className="chat-composer__toolbar">
             <div className="chat-composer__tools">
               <button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => setEmojiOpen((value) => !value)}><span className="chat-tool-icon--grayscale"><Smile size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button>
@@ -530,9 +595,8 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
         </div>
       </section> : <section className="chat-empty-state"><MessageCircle size={28} /><h2>选择一个会话</h2></section>}
 
-      {selectedProfile && <aside className="social-profile-panel theme-side-surface" aria-label={`${selectedProfile.name}资料`}>
-        {!selectedProfileCard && <header><h2><UserNameWithLevel name={selectedProfile.name} identityId={selectedProfile.id} /></h2><button type="button" className="windows-icon-button" aria-label="关闭资料" onClick={() => logic.setSelectedProfileId(null)}><X size={17} /></button></header>}
-        {linkedCompanion && selectedProfileCard ? <CompanionDetailPage
+      {(selectedProfile || fallbackProfile) && <aside className="social-profile-panel theme-side-surface" aria-label={`${selectedProfile?.name ?? directName}资料`}>
+        {linkedCompanion ? <CompanionDetailPage
           key={linkedCompanion.id}
           companion={linkedCompanion}
           pageState="normal"
@@ -547,10 +611,27 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
           onShare={(friendIds) => logic.shareCompanionToFriends(linkedCompanion.id, friendIds)}
           onToggleFollow={() => logic.toggleProfileFollow(linkedCompanion.id)}
           onBlock={() => logic.blockProfile(linkedCompanion.id)}
-          onChat={selectedProfile.id === currentSocialUser.id ? undefined : () => logic.startDirectMessage(selectedProfile.id)}
+          onChat={selectedProfile && selectedProfile.id !== currentSocialUser.id ? () => logic.startDirectMessage(selectedProfile.id) : undefined}
           onGift={(anchor) => onOpenGift([], { id: linkedCompanion.id, name: linkedCompanion.name, initials: linkedCompanion.initials, profileId: linkedCompanion.id.replace('companion-', 'P-') }, anchor)}
-        /> : selectedProfileCard ? <div className="client-content companion-detail-page companion-detail-page--panel"><CompanionProfileCard profile={selectedProfileCard} immersive onClose={() => logic.setSelectedProfileId(null)} /></div> : null}
+        /> : selectedProfileCard ? <div className="client-content companion-detail-page companion-detail-page--panel">
+          <CompanionProfileCard profile={selectedProfileCard} immersive onClose={() => logic.setSelectedProfileId(null)}
+            blocked={logic.blockedProfileIds.includes(selectedProfile!.id)} onBlock={() => logic.blockProfile(selectedProfile!.id)} />
+        </div> : conversation && <>
+          <header><h2>个人主页</h2><button type="button" className="windows-icon-button" aria-label="关闭用户详情" onClick={() => logic.setSelectedProfileId(null)}><X size={17} /></button></header>
+          <div className="group-settings-identity"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} identityId={directMemberId} size="lg" /><h3>{directName}</h3></div>
+        </>}
       </aside>}
+      {directSettingsOpen && directProfileId && <DirectSettingsPanel
+        key={conversation.id}
+        conversation={conversation}
+        name={directName}
+        profileId={directProfileId}
+        logic={logic}
+        onClose={() => { setDirectSettingsId(null); settingsButtonRef.current?.focus() }}
+        onOpenProfile={() => showFriendProfile(conversation.members[0])}
+        onClear={() => setConversationAction({ type: 'clear', conversation })}
+        onNotice={setGlobalNotice}
+      />}
       {!logic.selectedProfile && groupSettingsOpen && conversation?.kind === 'group' && <GroupSettingsPanel
         key={conversation.id}
         conversation={conversation}
@@ -563,6 +644,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
         onSetMuted={(muted) => logic.setConversationMuted(conversation.id, muted)}
         onSetPinned={(pinned) => logic.setConversationPinned(conversation.id, pinned)}
         onOpenMemberDialog={setGroupMemberDialog}
+        onClear={() => setConversationAction({ type: 'clear', conversation })}
         onLeave={() => setGroupManagementAction({ type: 'leave' })}
         onDissolve={() => setGroupManagementAction({ type: 'dissolve' })}
       />}
@@ -588,7 +670,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
     {groupManagementAction && <ConfirmationDialog overlayId="group-management-confirm" title={groupManagementTitle} message={groupManagementDescription} confirmLabel={groupManagementConfirmLabel} onCancel={() => setGroupManagementAction(null)} onConfirm={confirmGroupManagementAction} />}
     {contextConversation && <ConversationContextMenu conversation={contextConversation} point={contextPoint} onClose={() => setContextConversation(null)} onAction={handleConversationMenuAction} />}
     {conversationAction && <ConfirmationDialog overlayId="conversation-action-confirm" title={conversationActionTitle} message={conversationActionDescription} confirmLabel={conversationActionConfirmLabel} onCancel={() => setConversationAction(null)} onConfirm={confirmConversationAction} />}
-    {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === (conversation?.self?.id ?? currentSocialUser.id)} canReport={contextMessage.senderId !== (conversation?.self?.id ?? currentSocialUser.id)} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { if (conversation && logic.recallChatMessage(conversation.id, contextMessage.id)) setFeedback('消息已撤回'); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
+    {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === (conversation?.self?.id ?? currentSocialUser.id)} canReport={contextMessage.senderId !== (conversation?.self?.id ?? currentSocialUser.id)} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { if (conversation) logic.recallChatMessage(conversation.id, contextMessage.id); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
     {orderDialogConversationId === conversation?.id && <DialogPanel overlayId="send-chat-order" title="选择订单" width={460} className="chat-order-dialog" onClose={() => setOrderDialogConversationId(null)} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setOrderDialogConversationId(null)}>取消</button><button type="button" className="client-button client-button--primary" disabled={!orders.some((order) => order.id === selectedSendOrderId)} onClick={() => { const order = orders.find((item) => item.id === selectedSendOrderId); if (order) { logic.sendSupportCard(order); setOrderDialogConversationId(null) } }}>发送订单</button></>}>
       <ChatOrderPicker orders={orders} selectedOrderId={selectedSendOrderId} onSelect={setSelectedSendOrderId} radioName="chat-order" />
     </DialogPanel>}
@@ -598,10 +680,81 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
 }
 
 function FriendPreview({ friend, onMessage, onOpenProfile }: { friend: (typeof socialFriends)[number]; onMessage: () => void; onOpenProfile: () => void }) {
-  return <section className="friend-preview"><button type="button" className="friend-preview__avatar" onClick={onOpenProfile} aria-label={`查看${friend.name}资料`}><AvatarMark initials={friend.initials} size="lg" /></button><h2><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></h2><FriendPresence online={friend.online} /><div className="friend-preview__actions"><button type="button" className="client-button client-button--primary" onClick={onMessage}><MessageCircle size={15} />发起私聊</button><button type="button" className="client-button client-button--secondary" onClick={onOpenProfile}>查看资料</button></div></section>
+  return <section className="friend-preview"><button type="button" className="friend-preview__avatar" onClick={onOpenProfile} aria-label={`查看${friend.name}资料`}><AvatarMark initials={friend.initials} identityId={friend.id} size="lg" /></button><h2><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></h2><FriendPresence online={friend.online} /><div className="friend-preview__actions"><button type="button" className="client-button client-button--primary" onClick={onMessage}><MessageCircle size={15} />发起私聊</button><button type="button" className="client-button client-button--secondary" onClick={onOpenProfile}>查看资料</button></div></section>
 }
 
-function GroupSettingsPanel({ conversation, onClose, onInvite, onRename, onUpdateAvatar, onOpenProfile, onSetJoinApproval, onSetMuted, onSetPinned, onOpenMemberDialog, onLeave, onDissolve }: {
+function DirectSettingsPanel({ conversation, name, profileId, logic, onClose, onOpenProfile, onClear, onNotice }: {
+  conversation: NonNullable<SocialLogic['selectedConversation']>
+  name: string
+  profileId: string
+  logic: SocialLogic
+  onClose: () => void
+  onOpenProfile: () => void
+  onClear: () => void
+  onNotice: (message: string) => void
+}) {
+  const [reportOpen, setReportOpen] = useState(false)
+  const [confirmBlock, setConfirmBlock] = useState(false)
+  const panelRef = useRef<HTMLElement>(null)
+  const blocked = logic.blockedProfileIds.includes(profileId)
+
+  useLayoutEffect(() => {
+    panelRef.current?.focus()
+  }, [])
+
+  return <aside ref={panelRef} tabIndex={-1} className="chat-settings-panel direct-settings-panel theme-side-surface" aria-label="私聊设置"
+    onKeyDown={(event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      event.stopPropagation()
+      if (reportOpen) setReportOpen(false)
+      else onClose()
+    }}>
+    <header>
+      <h2>私聊设置</h2>
+      <button type="button" className="windows-icon-button" aria-label="关闭私聊设置" onClick={onClose}><X size={17} /></button>
+    </header>
+    <div className="chat-settings-content">
+      <button type="button" className="chat-settings-card chat-settings-row direct-settings-profile" onClick={onOpenProfile} aria-label={`查看${name}个人主页`}>
+        <AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} identityId={profileId} size="lg" />
+        <strong>{name}</strong><ChevronRight size={18} />
+      </button>
+      <div className="chat-settings-card">
+        <ChatSettingsSwitch label="置顶聊天" checked={Boolean(conversation.pinned)} onChange={(value) => logic.setConversationPinned(conversation.id, value)} />
+        <ChatSettingsSwitch label="消息免打扰" checked={Boolean(conversation.muted)} onChange={(value) => logic.setConversationMuted(conversation.id, value)} />
+      </div>
+      <div className="chat-settings-card">
+        <button type="button" className="chat-settings-row" onClick={() => {
+          if (blocked) logic.unblockProfile(profileId)
+          else setConfirmBlock(true)
+        }}>{blocked ? '取消黑名单' : '加入黑名单'}</button>
+        <button type="button" className="chat-settings-row" aria-haspopup="dialog" onClick={() => setReportOpen(true)}>举报<ChevronRight size={18} /></button>
+      </div>
+      <button type="button" className="chat-settings-card chat-settings-row chat-settings-danger" onClick={onClear}>清空消息</button>
+    </div>
+    {reportOpen && <UserReportDialog overlayId="direct-settings-report" onClose={() => setReportOpen(false)} onSubmit={() => {
+      setReportOpen(false)
+      onNotice('举报已提交（仅演示）')
+    }} />}
+    {confirmBlock && <ConfirmationDialog overlayId="direct-settings-block" title="拉黑用户" message={`确定拉黑「${name}」吗？`}
+      confirmLabel="确认拉黑" onCancel={() => setConfirmBlock(false)} onConfirm={() => {
+        logic.blockProfile(profileId)
+        setConfirmBlock(false)
+      }} />}
+  </aside>
+}
+
+function ChatSettingsSwitch({ label, accessibleLabel, checked, onChange }: {
+  label: string
+  accessibleLabel?: string
+  checked: boolean
+  onChange: (value: boolean) => void
+}) {
+  return <button type="button" className="chat-settings-row" role="switch" aria-label={accessibleLabel} aria-checked={checked} onClick={() => onChange(!checked)}>
+    {label}<span className={`group-settings-toggle${checked ? ' is-on' : ''}`} aria-hidden="true"><span /></span>
+  </button>
+}
+
+function GroupSettingsPanel({ conversation, onClose, onInvite, onRename, onUpdateAvatar, onOpenProfile, onSetJoinApproval, onSetMuted, onSetPinned, onOpenMemberDialog, onClear, onLeave, onDissolve }: {
   conversation: NonNullable<SocialLogic['selectedConversation']>
   onClose: () => void
   onInvite: () => void
@@ -612,6 +765,7 @@ function GroupSettingsPanel({ conversation, onClose, onInvite, onRename, onUpdat
   onSetMuted: (muted: boolean) => void
   onSetPinned: (pinned: boolean) => void
   onOpenMemberDialog: (mode: 'admin' | 'remove') => void
+  onClear: () => void
   onLeave: () => void
   onDissolve: () => void
 }) {
@@ -626,54 +780,57 @@ function GroupSettingsPanel({ conversation, onClose, onInvite, onRename, onUpdat
   const visibleMemberTiles = showAllMembers ? memberTiles : memberTiles.slice(0, 20)
   const hasMoreMembers = memberTiles.length > 15
 
-  return <aside className="group-settings-panel theme-side-surface" aria-label="群聊设置">
+  return <aside className="chat-settings-panel theme-side-surface" aria-label="群聊设置">
     {cropFiles.length > 0 && <ImageCropDialog files={cropFiles} aspect={1} onSave={onUpdateAvatar} onClose={() => setCropFiles([])} />}
     <header><div><h2>群聊设置</h2><small>{conversation.members.length + 1} 位成员</small></div><button type="button" className="windows-icon-button" aria-label="关闭群聊设置" onClick={onClose}><X size={17} /></button></header>
-    <section className="group-settings-identity group-settings-identity--grayscale">
-      <AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="lg" />
-      {isEditingName ? <form onSubmit={(event) => { event.preventDefault(); if (!name.trim()) return; onRename(name); setIsEditingName(false) }}>
-        <input value={name} onChange={(event) => setName(event.target.value)} aria-label="群名称" maxLength={24} />
-        <button type="submit" className="client-button client-button--primary client-button--small" disabled={!name.trim()}>保存</button>
-        <button type="button" className="client-button client-button--secondary client-button--small" onClick={() => { setName(conversation.title); setIsEditingName(false) }}>取消</button>
-      </form> : <div><h3>{conversation.title}</h3><small className="group-settings-id"><span className="group-settings-id__prefix">群聊ID：</span>{conversation.id}</small>{isOwner && <div className="group-settings-identity-actions"><button type="button" className="group-settings-edit-name" onClick={() => setIsEditingName(true)}><Pencil size={13} />修改群名称</button><label className="group-settings-edit-name group-settings-avatar-upload"><ImagePlus size={13} />更换群头像<input type="file" accept="image/*" aria-label="上传群头像图片" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; input.value = ''; if (file) setCropFiles([file]) }} /></label></div>}</div>}
-    </section>
-    <section className="group-settings-identity group-settings-identity--high-fidelity">
-      <div className="group-settings-avatar-editor"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="lg" />{isOwner && <label className="group-settings-avatar-upload" title="更换群头像"><ImagePlus size={13} /><input type="file" accept="image/*" aria-label="更换群头像" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; input.value = ''; if (file) setCropFiles([file]) }} /></label>}</div>
-      <div className="group-settings-identity__info">
-        {isEditingName ? <form className="group-settings-name-form" onSubmit={(event) => { event.preventDefault(); if (!name.trim()) return; onRename(name.trim()); setIsEditingName(false) }} onKeyDown={(event) => { if (event.key === 'Escape') { setName(conversation.title); setIsEditingName(false) } }}><input autoFocus value={name} onChange={(event) => setName(event.target.value)} aria-label="群名称" maxLength={24} /><button type="submit" className="client-button client-button--primary client-button--small" disabled={!name.trim()}>保存</button></form> : <div className="group-settings-name-row"><h3>{conversation.title}</h3>{isOwner && <button type="button" className="group-settings-edit-name" aria-label="修改群名称" title="修改群名称" onClick={() => setIsEditingName(true)}><Pencil size={14} /></button>}</div>}
-        <small className="group-settings-id">{conversation.id}</small>
+    <div className="chat-settings-content">
+      <section className="chat-settings-card group-settings-identity group-settings-identity--grayscale">
+        <AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="lg" />
+        {isEditingName ? <form onSubmit={(event) => { event.preventDefault(); if (!name.trim()) return; onRename(name); setIsEditingName(false) }}>
+          <input value={name} onChange={(event) => setName(event.target.value)} aria-label="群名称" maxLength={24} />
+          <button type="submit" className="client-button client-button--primary client-button--small" disabled={!name.trim()}>保存</button>
+          <button type="button" className="client-button client-button--secondary client-button--small" onClick={() => { setName(conversation.title); setIsEditingName(false) }}>取消</button>
+        </form> : <div><h3>{conversation.title}</h3><small className="group-settings-id"><span className="group-settings-id__prefix">群聊ID：</span>{conversation.id}</small>{isOwner && <div className="group-settings-identity-actions"><button type="button" className="group-settings-edit-name" onClick={() => setIsEditingName(true)}><Pencil size={13} />修改群名称</button><label className="group-settings-edit-name group-settings-avatar-upload"><ImagePlus size={13} />更换群头像<input type="file" accept="image/*" aria-label="上传群头像图片" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; input.value = ''; if (file) setCropFiles([file]) }} /></label></div>}</div>}
+      </section>
+      <section className="chat-settings-card group-settings-identity group-settings-identity--high-fidelity">
+        <div className="group-settings-avatar-editor"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="lg" />{isOwner && <label className="group-settings-avatar-upload" title="更换群头像"><ImagePlus size={13} /><input type="file" accept="image/*" aria-label="更换群头像" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; input.value = ''; if (file) setCropFiles([file]) }} /></label>}</div>
+        <div className="group-settings-identity__info">
+          {isEditingName ? <form className="group-settings-name-form" onSubmit={(event) => { event.preventDefault(); if (!name.trim()) return; onRename(name.trim()); setIsEditingName(false) }} onKeyDown={(event) => { if (event.key === 'Escape') { setName(conversation.title); setIsEditingName(false) } }}><input autoFocus value={name} onChange={(event) => setName(event.target.value)} aria-label="群名称" maxLength={24} /><button type="submit" className="client-button client-button--primary client-button--small" disabled={!name.trim()}>保存</button></form> : <div className="group-settings-name-row"><h3>{conversation.title}</h3>{isOwner && <button type="button" className="group-settings-edit-name" aria-label="修改群名称" title="修改群名称" onClick={() => setIsEditingName(true)}><Pencil size={14} /></button>}</div>}
+          <small className="group-settings-id">{conversation.id}</small>
+        </div>
+      </section>
+      <section className="chat-settings-card group-settings-members" aria-label="群成员列表">
+        <div className="group-settings-section-heading"><strong>群聊成员</strong><div><span>{memberTiles.length} 人</span></div></div>
+        <div className="group-settings-member-grid" data-expanded={showAllMembers}>
+          {visibleMemberTiles.map((member) => {
+            const isKnownMember = member.id === currentSocialUser.id || socialFriends.some((friend) => friend.id === member.id)
+            const role = member.id === conversation.ownerId ? '群主' : conversation.adminIds?.includes(member.id) ? '管理员' : undefined
+            return <GroupMemberTile key={member.id} initials={member.initials} name={member.name} identityId={member.profileId} role={role} online={member.online} onClick={isKnownMember ? () => onOpenProfile(member.id) : undefined} />
+          })}
+        </div>
+        {hasMoreMembers && <button type="button" className={`group-settings-members-more${memberTiles.length <= 20 ? " group-settings-members-more--high-fidelity-only" : ""}`} aria-expanded={showAllMembers} onClick={() => setShowAllMembers((expanded) => !expanded)}>{showAllMembers ? '收起' : '查看更多'}<ChevronDown size={14} className={showAllMembers ? 'is-expanded' : ''} /></button>}
+        <div className="group-settings-member-actions">{(isOwner || conversation.adminIds?.includes(currentSocialUser.id)) && <button type="button" className="group-settings-member-tile group-settings-member-add" onClick={onInvite}><span className="group-settings-member-avatar"><UserPlus size={19} /></span><strong>添加</strong></button>}{isOwner && <button type="button" className="group-settings-member-tile group-settings-member-action" onClick={() => onOpenMemberDialog('remove')}><span className="group-settings-member-avatar"><X size={19} /></span><strong>移除</strong></button>}{isOwner && <button type="button" className="group-settings-member-tile group-settings-member-action" onClick={() => onOpenMemberDialog('admin')}><span className="group-settings-member-avatar"><Users size={19} /></span><strong>管理</strong></button>}</div>
+      </section>
+      <div className="chat-settings-card">
+        {isOwner && <section className="chat-settings-row group-settings-options" aria-label="群聊选项">
+          <div><strong>加入群聊验证</strong><small>{conversation.joinApprovalRequired ? '新成员申请加入后，需要群主确认' : '好友可直接加入群聊'}</small></div>
+          <div className="group-settings-switch"><button type="button" role="switch" aria-checked={conversation.joinApprovalRequired ?? false} aria-label="加入群聊需要验证" disabled={!isOwner} className={`group-settings-toggle${conversation.joinApprovalRequired ? ' is-on' : ''}`} onClick={() => onSetJoinApproval(!(conversation.joinApprovalRequired ?? false))}><span /></button></div>
+        </section>}
+        <ChatSettingsSwitch label="消息免打扰" accessibleLabel="群聊消息免打扰" checked={Boolean(conversation.muted)} onChange={onSetMuted} />
+        <ChatSettingsSwitch label="置顶群聊" checked={Boolean(conversation.pinned)} onChange={onSetPinned} />
       </div>
-    </section>
-    <section className="group-settings-members" aria-label="群成员列表">
-      <div className="group-settings-section-heading"><strong>群聊成员</strong><div><span>{memberTiles.length} 人</span></div></div>
-      <div className="group-settings-member-grid" data-expanded={showAllMembers}>
-        {visibleMemberTiles.map((member) => {
-          const isKnownMember = member.id === currentSocialUser.id || socialFriends.some((friend) => friend.id === member.id)
-          const role = member.id === conversation.ownerId ? '群主' : conversation.adminIds?.includes(member.id) ? '管理员' : undefined
-          return <GroupMemberTile key={member.id} initials={member.initials} name={member.name} identityId={member.profileId} role={role} online={member.online} onClick={isKnownMember ? () => onOpenProfile(member.id) : undefined} />
-        })}
+      <div className="chat-settings-card">
+        <button type="button" className="chat-settings-row chat-settings-danger" onClick={onClear}>清空消息</button>
+        <button type="button" className="chat-settings-row chat-settings-danger" onClick={isOwner ? onDissolve : onLeave}>
+          {isOwner ? '解散群聊' : '退出群聊'}
+        </button>
       </div>
-      {hasMoreMembers && <button type="button" className={`group-settings-members-more${memberTiles.length <= 20 ? " group-settings-members-more--high-fidelity-only" : ""}`} aria-expanded={showAllMembers} onClick={() => setShowAllMembers((expanded) => !expanded)}>{showAllMembers ? '收起' : '查看更多'}<ChevronDown size={14} className={showAllMembers ? 'is-expanded' : ''} /></button>}
-      <div className="group-settings-member-actions">{(isOwner || conversation.adminIds?.includes(currentSocialUser.id)) && <button type="button" className="group-settings-member-tile group-settings-member-add" onClick={onInvite}><span className="group-settings-member-avatar"><UserPlus size={19} /></span><strong>添加</strong></button>}{isOwner && <button type="button" className="group-settings-member-tile group-settings-member-action" onClick={() => onOpenMemberDialog('remove')}><span className="group-settings-member-avatar"><X size={19} /></span><strong>移除</strong></button>}{isOwner && <button type="button" className="group-settings-member-tile group-settings-member-action" onClick={() => onOpenMemberDialog('admin')}><span className="group-settings-member-avatar"><Users size={19} /></span><strong>管理</strong></button>}</div>
-    </section>
-    {isOwner && <section className="group-settings-options" aria-label="群聊选项">
-      <div><strong>加入群聊验证</strong><small>{conversation.joinApprovalRequired ? '新成员申请加入后，需要群主确认' : '好友可直接加入群聊'}</small></div>
-      <div className="group-settings-switch"><button type="button" role="switch" aria-checked={conversation.joinApprovalRequired ?? false} aria-label="加入群聊需要验证" disabled={!isOwner} className={`group-settings-toggle${conversation.joinApprovalRequired ? ' is-on' : ''}`} onClick={() => onSetJoinApproval(!(conversation.joinApprovalRequired ?? false))}><span /></button></div>
-    </section>}
-    <section className="group-settings-options" aria-label="消息免打扰">
-      <div><strong>消息免打扰</strong></div>
-      <div className="group-settings-switch"><button type="button" role="switch" aria-checked={conversation.muted ?? false} aria-label="群聊消息免打扰" className={`group-settings-toggle${conversation.muted ? ' is-on' : ''}`} onClick={() => onSetMuted(!conversation.muted)}><span /></button></div>
-    </section>
-    <section className="group-settings-options" aria-label="置顶群聊">
-      <div><strong>置顶群聊</strong></div>
-      <div className="group-settings-switch"><button type="button" role="switch" aria-checked={conversation.pinned ?? false} aria-label="置顶群聊" className={`group-settings-toggle${conversation.pinned ? ' is-on' : ''}`} onClick={() => onSetPinned(!conversation.pinned)}><span /></button></div>
-    </section>
-    {isOwner ? <section className="group-settings-danger-zone"><div><strong>解散群聊</strong></div><button type="button" className="client-button client-button--secondary client-button--small" onClick={onDissolve}>解散群聊</button></section> : <section className="group-settings-danger-zone"><div><strong>退出群聊</strong></div><button type="button" className="client-button client-button--secondary client-button--small" onClick={onLeave}>退出群聊</button></section>}
+    </div>
   </aside>
 }
 
 function GroupMemberTile({ initials, name, identityId, role, online, onClick }: { initials: string; name: string; identityId: string; role?: string; online: boolean; onClick?: () => void }) {
-  const content = <><span className="group-settings-member-avatar"><AvatarMark initials={initials} size="sm" /></span><strong title={name}><UserNameWithLevel name={name} identityId={identityId} /></strong>{role && <small>{role}</small>}<FriendPresence online={online} /></>
+  const content = <><span className="group-settings-member-avatar"><AvatarMark initials={initials} identityId={identityId} size="sm" /></span><strong title={name}><UserNameWithLevel name={name} identityId={identityId} /></strong>{role && <small>{role}</small>}<FriendPresence online={online} /></>
   return <div className="group-settings-member-tile">{onClick ? <button type="button" className="group-settings-member-profile" onClick={onClick} aria-label={`查看${name}资料`}>{content}</button> : <div className="group-settings-member-profile is-static">{content}</div>}</div>
 }
 
@@ -697,7 +854,7 @@ function GroupCreateDialog({ name, members, onNameChange, onToggle, onClose, onS
     <label className="social-form-field">群名称<input value={name} onChange={(event) => onNameChange(event.target.value)} placeholder="例如：周末开黑小队" maxLength={24} /></label>
     <div className="social-dialog-section-title">选择好友 <span>已选 {members.length}/至少 2 位</span></div>
     <MemberSearch value={query} onChange={setQuery} />
-    <div className="social-select-friends">{friends.length ? friends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={members.includes(friend.id)} onChange={() => onToggle(friend.id)} /><AvatarMark initials={friend.initials} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></label>) : <p className="social-dialog-copy">没有匹配的用户。</p>}</div>
+    <div className="social-select-friends">{friends.length ? friends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={members.includes(friend.id)} onChange={() => onToggle(friend.id)} /><AvatarMark initials={friend.initials} identityId={friend.id} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></label>) : <p className="social-dialog-copy">没有匹配的用户。</p>}</div>
   </DialogPanel>
 }
 
@@ -705,7 +862,7 @@ function GroupInviteDialog({ friends, selected, onToggle, onClose, onSubmit }: {
   const [query, setQuery] = useState('')
   const filteredFriends = friends.filter((friend) => matchesMemberSearch(friend, query))
   return <DialogPanel className="group-member-select-dialog" overlayId="invite-group-members" title="邀请好友入群" onClose={onClose} width={500} footer={<><button type="button" className="client-button client-button--secondary" onClick={onClose}>取消</button><button type="button" className="client-button client-button--primary" onClick={onSubmit} disabled={!selected.length}>邀请（{selected.length}）</button></>}>
-    {friends.length ? <><MemberSearch value={query} onChange={setQuery} /><div className="social-select-friends">{filteredFriends.length ? filteredFriends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={selected.includes(friend.id)} onChange={() => onToggle(friend.id)} /><AvatarMark initials={friend.initials} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></label>) : <p className="social-dialog-copy">没有匹配的用户。</p>}</div></> : <p className="social-dialog-copy">所有好友都已在群聊中。</p>}
+    {friends.length ? <><MemberSearch value={query} onChange={setQuery} /><div className="social-select-friends">{filteredFriends.length ? filteredFriends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={selected.includes(friend.id)} onChange={() => onToggle(friend.id)} /><AvatarMark initials={friend.initials} identityId={friend.id} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></label>) : <p className="social-dialog-copy">没有匹配的用户。</p>}</div></> : <p className="social-dialog-copy">所有好友都已在群聊中。</p>}
   </DialogPanel>
 }
 
@@ -720,7 +877,7 @@ function GroupMemberAdminDialog({ friends, adminIds, onClose, onSubmit }: { frie
   return <DialogPanel className="group-member-select-dialog" overlayId="group-member-admin-select" title="设置群管理员" onClose={onClose} width={500} footer={<><button type="button" className="client-button client-button--secondary" onClick={onClose}>取消</button><button type="button" className="client-button client-button--secondary" disabled={!admins.length} onClick={() => onSubmit({ type: 'admin-batch', members: toActionMembers(admins), makeAdmin: false })}><span className="group-admin-label--grayscale">取消管理员</span><span className="group-admin-label--high-fidelity">移除管理员</span>（{admins.length}）</button><button type="button" className="client-button client-button--primary" disabled={!regularMembers.length} onClick={() => onSubmit({ type: 'admin-batch', members: toActionMembers(regularMembers), makeAdmin: true })}>设为管理员（{regularMembers.length}）</button></>}>
     <div className="social-dialog-section-title">群成员 <span>已选 {selected.length} 位</span></div>
     <MemberSearch value={query} onChange={setQuery} />
-    <div className="social-select-friends">{filteredFriends.length ? filteredFriends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={selected.includes(friend.id)} onChange={() => setSelected((items) => items.includes(friend.id) ? items.filter((id) => id !== friend.id) : [...items, friend.id])} /><AvatarMark initials={friend.initials} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span>{adminIds.includes(friend.id) && <em className="social-select-role">管理员</em>}</label>) : <p className="social-dialog-copy">没有匹配的成员。</p>}</div>
+    <div className="social-select-friends">{filteredFriends.length ? filteredFriends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={selected.includes(friend.id)} onChange={() => setSelected((items) => items.includes(friend.id) ? items.filter((id) => id !== friend.id) : [...items, friend.id])} /><AvatarMark initials={friend.initials} identityId={friend.id} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span>{adminIds.includes(friend.id) && <em className="social-select-role">管理员</em>}</label>) : <p className="social-dialog-copy">没有匹配的成员。</p>}</div>
   </DialogPanel>
 }
 
@@ -732,7 +889,7 @@ function GroupMemberRemoveDialog({ friends, onClose, onSubmit }: { friends: Soci
   return <DialogPanel className="group-member-select-dialog" overlayId="group-member-remove-select" title="移除群成员" onClose={onClose} width={500} footer={<><button type="button" className="client-button client-button--secondary" onClick={onClose}>取消</button><button type="button" className="client-button client-button--primary" disabled={!selectedMembers.length} onClick={() => onSubmit({ type: 'remove-batch', members: selectedMembers.map(({ id, name }) => ({ id, name })) })}>移除（{selected.length}）</button></>}>
     <div className="social-dialog-section-title">群成员 <span>已选 {selected.length} 位</span></div>
     <MemberSearch value={query} onChange={setQuery} />
-    <div className="social-select-friends">{filteredFriends.length ? filteredFriends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={selected.includes(friend.id)} onChange={() => setSelected((items) => items.includes(friend.id) ? items.filter((id) => id !== friend.id) : [...items, friend.id])} /><AvatarMark initials={friend.initials} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></label>) : <p className="social-dialog-copy">没有匹配的成员。</p>}</div>
+    <div className="social-select-friends">{filteredFriends.length ? filteredFriends.map((friend) => <label className="social-select-friend" key={friend.id}><input type="checkbox" checked={selected.includes(friend.id)} onChange={() => setSelected((items) => items.includes(friend.id) ? items.filter((id) => id !== friend.id) : [...items, friend.id])} /><AvatarMark initials={friend.initials} identityId={friend.id} size="sm" /><span><strong><UserNameWithLevel name={friend.name} identityId={friend.profileId} /></strong><FriendPresence online={friend.online} /></span></label>) : <p className="social-dialog-copy">没有匹配的成员。</p>}</div>
   </DialogPanel>
 }
 
@@ -1657,7 +1814,7 @@ export function ClubSupportSelectionDialog({ onClose, onConsult }: { onClose: ()
 }
 
 export function ClubSupportChatPanel({ sendMode, conversation, orders, onClose, onExpand, onSend, onSendOrder, onReview, onRecall, onOpenGift }: { sendMode: ChatSendMode; conversation?: NonNullable<SocialLogic['selectedConversation']>; orders: ClientOrder[]; onClose: () => void; onExpand: () => void; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => void; onSendOrder: (order?: ClientOrder) => void; onReview: (messageId: string, rating: number, submitted: boolean) => void; onRecall: (messageId: string) => boolean; onOpenGift: (recipient: GiftRecipient, anchor: HTMLButtonElement) => void }) {
-  const [draft, setDraft] = useState('')
+  const { draft, setDraft, inputRef, reedit } = useChatDraft()
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [replyTarget, setReplyTarget] = useState<SocialMessage | null>(null)
   const [contextMessage, setContextMessage] = useState<SocialMessage | null>(null)
@@ -1669,6 +1826,7 @@ export function ClubSupportChatPanel({ sendMode, conversation, orders, onClose, 
   const [orderDialogOpen, setOrderDialogOpen] = useState(false)
   const [selectedOrderId, setSelectedOrderId] = useState('')
   const messagesRef = useRef<HTMLDivElement>(null)
+  useKeepChatAtBottom(messagesRef, Boolean(conversation))
   const draggablePanelRef = useRef<HTMLElement>(null)
   const dragStartRef = useRef<{ pointerId: number; pointerX: number; pointerY: number; rect: DOMRect; bounds: DOMRect; scaleX: number; scaleY: number; x: number; y: number } | null>(null)
   const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
@@ -1711,28 +1869,28 @@ export function ClubSupportChatPanel({ sendMode, conversation, orders, onClose, 
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
   return <section ref={draggablePanelRef} className="club-support-chat" style={{ transform: `translate3d(${dragPosition.x}px, ${dragPosition.y}px, 0)` }} aria-label={`${conversation.title}聊天窗口`} role="region">
-    <header className="chat-panel__header is-draggable" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><div className="chat-panel__identity"><span className="social-avatar-wrap"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} size="md" />{(friend?.online ?? (companion ? companion.onlineStatus === '在线' : conversation.status === '在线')) && <i className="is-online" aria-label="在线" />}</span><div><div className="chat-panel__titleline"><h2><UserNameWithLevel name={conversation.title} supportLabel={conversation.label === '客服'} identityId={friend?.profileId ?? companion?.id ?? memberId ?? conversation.id} /></h2>{(conversation.status || companion) && conversation.status !== '在线' && <span className="chat-companion-status" data-person-status={conversation.status ?? companion?.status} aria-label="状态">{conversation.status ?? companion?.status}</span>}{conversation.label && conversation.label !== '客服' && <span className={`conversation-group-tag${conversation.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{conversation.label}</span>}</div>{userTags.length > 0 && <div className="chat-user-tags" aria-label="用户标签">{userTags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</div>}</div></div><div className="chat-panel__window-actions"><button type="button" className="windows-icon-button" onClick={onExpand} aria-label="在消息中打开聊天" title="在消息中打开"><Maximize2 size={16} /></button><button type="button" className="windows-icon-button" onClick={onClose} aria-label={`关闭与${conversation.title}的聊天`}><X size={17} /></button></div></header>
+    <header className="chat-panel__header is-draggable" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><div className="chat-panel__identity"><span className="social-avatar-wrap"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} identityId={memberId} size="md" />{(friend?.online ?? (companion ? companion.onlineStatus === '在线' : conversation.status === '在线')) && <i className="is-online" aria-label="在线" />}</span><div><div className="chat-panel__titleline"><h2><UserNameWithLevel name={conversation.title} supportLabel={conversation.label === '客服'} identityId={friend?.profileId ?? companion?.id ?? memberId ?? conversation.id} /></h2>{(conversation.status || companion) && conversation.status !== '在线' && <span className="chat-companion-status" data-person-status={conversation.status ?? companion?.status} aria-label="状态">{conversation.status ?? companion?.status}</span>}{conversation.label && conversation.label !== '客服' && <span className={`conversation-group-tag${conversation.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{conversation.label}</span>}</div>{userTags.length > 0 && <div className="chat-user-tags" aria-label="用户标签">{userTags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</div>}</div></div><div className="chat-panel__window-actions"><button type="button" className="windows-icon-button" onClick={onExpand} aria-label="在消息中打开聊天" title="在消息中打开"><Maximize2 size={16} /></button><button type="button" className="windows-icon-button" onClick={onClose} aria-label={`关闭与${conversation.title}的聊天`}><X size={17} /></button></div></header>
     <div className="chat-message-list" ref={messagesRef} aria-live="polite"><div className="chat-bottom-spacer" aria-hidden="true" />{conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id}>
       {shouldShowChatTimestamp(message, conversation.messages[index - 1]) && <time className="social-message__time social-message__time--grouped">{formatChatMessageTime(message.time)}</time>}
-      <ChatMessage message={message} selfId={conversation.self?.id} identityMode="direct" showInlineTime={false} onReviewChange={(rating, submitted) => onReview(message.id, rating, submitted)} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
+      <ChatMessage onReedit={reedit} message={message} selfId={conversation.self?.id} identityMode="direct" showInlineTime={false} onReviewChange={(rating, submitted) => onReview(message.id, rating, submitted)} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />
     </div>)}</div>
     <div className="chat-composer">
       {conversation.supportAction && <div className="chat-support-actions"><button type="button" className={`client-button client-button--secondary client-button--small${conversation.supportAction === 'order' ? ' chat-support-actions__order' : ''}`} onClick={() => { if (conversation.supportAction === 'order') { setSelectedOrderId(''); setOrderDialogOpen(true) } else onSendOrder() }}>{conversation.supportAction === 'order' ? <ReceiptText size={15} /> : <Star size={15} />}{conversation.supportAction === 'order' ? '发送订单' : '评价'}</button></div>}
       {replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}
       {voiceRecordingOpen && <VoiceRecordingPanel onCancel={() => setVoiceRecordingOpen(false)} onSendVoice={(duration) => { onSend('voice', '语音消息', duration, replyTarget ? replySnapshot(replyTarget) : undefined); setReplyTarget(null); setVoiceRecordingOpen(false) }} onTranscribe={() => { setDraft((value) => `${value}${value ? '\n' : ''}这是一段语音转文字示例。`); setVoiceRecordingOpen(false) }} />}
       {emojiOpen && <div className="emoji-picker" role="group" aria-label="选择表情">{['😀', '😊', '😂', '👍', '🎮', '🎉', '❤️', '🙌'].map((emoji) => <button type="button" key={emoji} onClick={() => { onSend('emoji', emoji); setEmojiOpen(false) }} aria-label={`发送${emoji}`}>{emoji}</button>)}</div>}
-      <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleEnter} placeholder={`发送消息给 ${conversation.title}…`} aria-label={`发送给${conversation.title}的消息内容`} />
+      <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleEnter} placeholder={`发送消息给 ${conversation.title}…`} aria-label={`发送给${conversation.title}的消息内容`} />
       <div className="chat-composer__toolbar"><div className="chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setEmojiOpen((value) => !value) }}><span className="chat-tool-icon--grayscale"><Smile size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => onSend('image', '战绩截图 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="录制语音" title="录制语音" aria-expanded={voiceRecordingOpen} onClick={() => { setEmojiOpen(false); setVoiceRecordingOpen(true) }}><span className="chat-tool-icon--grayscale"><Mic size={18} /></span><img className="chat-tool-icon--high-fidelity" src={chatVoiceIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift({ id: memberId ?? conversation.id, name: conversation.title, initials: conversation.initials, profileId: friend?.profileId ?? companion?.id }, event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={17} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button></div><button type="button" className="client-button client-button--primary chat-send-button" onClick={submit} disabled={!draft.trim()}><Send size={15} />发送</button></div>
       {feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}
     </div>
-    {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === (conversation.self?.id ?? currentSocialUser.id)} canReport={contextMessage.senderId !== (conversation.self?.id ?? currentSocialUser.id)} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { if (onRecall(contextMessage.id)) setFeedback('消息已撤回'); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
+    {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === (conversation.self?.id ?? currentSocialUser.id)} canReport={contextMessage.senderId !== (conversation.self?.id ?? currentSocialUser.id)} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { onRecall(contextMessage.id); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
     {reportTarget && <UserReportDialog overlayId="report-floating-chat-message" onClose={() => setReportTarget(null)} onSubmit={() => { setFeedback('举报已提交（仅演示）'); setReportTarget(null) }} />}
     {orderDialogOpen && <DialogPanel overlayId="send-club-support-order" title="选择订单" width={460} className="chat-order-dialog" onClose={() => setOrderDialogOpen(false)} footer={<><button type="button" className="client-button client-button--secondary" onClick={() => setOrderDialogOpen(false)}>取消</button><button type="button" className="client-button client-button--primary" disabled={!orders.some((order) => order.id === selectedOrderId)} onClick={() => { const order = orders.find((item) => item.id === selectedOrderId); if (order) { onSendOrder(order); setOrderDialogOpen(false) } }}>发送订单</button></>}><ChatOrderPicker orders={orders} selectedOrderId={selectedOrderId} onSelect={setSelectedOrderId} radioName="club-support-order" /></DialogPanel>}
   </section>
 }
 
 function RoomChatPanel({ sendMode, messages, onSend, onRecallMessage, collapsed = false, onToggleCollapsed, onOpenProfile, onAvatarContextMenu, onOpenGift, members = [], userPerspective = false }: { sendMode: ChatSendMode; messages: SocialMessage[]; onRecallMessage: (messageId: string) => boolean; onSend: (kind: ChatMessageKind, content: string, duration?: number, replyTo?: SocialMessage['replyTo']) => boolean; collapsed?: boolean; onToggleCollapsed?: () => void; onOpenProfile?: (memberId: string) => void; onAvatarContextMenu?: (event: ReactMouseEvent, member: VoiceMember) => void; onOpenGift: (anchor: HTMLButtonElement) => void; members?: VoiceMember[]; userPerspective?: boolean }) {
-  const [draft, setDraft] = useState('')
+  const { draft, setDraft, inputRef, reedit } = useChatDraft()
   const [chatWidth, setChatWidth] = useState<number | null>(null)
   const panelRef = useRef<HTMLElement>(null)
   const resizeState = useRef<{ pointerId: number; startX: number; startWidth: number; scale: number; minWidth: number; maxWidth: number } | null>(null)
@@ -1758,6 +1916,7 @@ function RoomChatPanel({ sendMode, messages, onSend, onRecallMessage, collapsed 
   }
   const endChatResize = () => { resizeState.current = null }
   const messagesRef = useRef<HTMLDivElement>(null)
+  useKeepChatAtBottom(messagesRef, !collapsed)
   const latestMessageId = messages.at(-1)?.id
   useEffect(() => {
     const list = messagesRef.current
@@ -1788,31 +1947,48 @@ function RoomChatPanel({ sendMode, messages, onSend, onRecallMessage, collapsed 
         return <div className="room-chat-system-notice" role="status" key={message.id}>{highlightSelf ? <>{message.content.slice(0, selfPosition)}<strong>你</strong>{message.content.slice(selfPosition + 1)}</> : message.content}</div>
       }
       const member = members.find((item) => item.id === message.senderId) ?? (message.senderId === currentSocialUser.id ? { ...currentSocialUser, role: 'member' as const, micOn: false, muted: false } : socialFriends.find((friend) => friend.id === message.senderId) ? { ...socialFriends.find((friend) => friend.id === message.senderId)!, role: 'member' as const, micOn: false, muted: false } : undefined)
-      return <div key={message.id} data-chat-message-id={message.id}><ChatMessage message={message} selfId={currentSocialUser.id} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => onOpenProfile?.(message.senderId)} onAvatarContextMenu={member && member.id !== currentSocialUser.id ? (event) => onAvatarContextMenu?.(event, member) : undefined} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} /></div>
+      return <div key={message.id} data-chat-message-id={message.id}><ChatMessage onReedit={reedit} message={message} selfId={currentSocialUser.id} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onAvatarClick={() => onOpenProfile?.(message.senderId)} onAvatarContextMenu={member && member.id !== currentSocialUser.id ? (event) => onAvatarContextMenu?.(event, member) : undefined} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} /></div>
     })}</div>
     <MentionJump messages={messages} selfId={currentSocialUser.id} selfName={currentSocialUser.name} listRef={messagesRef} />
-    <div className={`room-chat-composer${userPerspective ? ' room-chat-composer--user' : ''}`}>{replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}{feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}{emojiOpen && <div className="emoji-picker emoji-picker--library room-emoji-picker" role="group" aria-label="选择表情">{emojiAssets.map((emoji) => <button type="button" key={emoji.id} onClick={() => { if (submitMessage('emoji', emoji.id)) setEmojiOpen(false) }} aria-label={`发送${emojiLabel(emoji.id)}`} title={emojiLabel(emoji.id)}><img src={emoji.url} alt="" /></button>)}</div>}<MentionComposer value={draft} onChange={setDraft} onKeyDown={enter} members={members} placeholder="发送房间消息…" label="房间消息内容" /><div className="room-chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setEmojiOpen((value) => !value) }}><span className="chat-tool-icon--grayscale"><Smile size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => submitMessage('image', '房间图片 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift(event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button><button type="button" className="room-chat-send" aria-label="发送消息" onClick={send} disabled={!draft.trim()}><Send size={16} /></button></div></div>
-    {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === currentSocialUser.id && !contextMessage.recalled} canReport={contextMessage.senderId !== currentSocialUser.id} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { onRecallMessage(contextMessage.id); setFeedback('消息已撤回'); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
+    <div className={`room-chat-composer${userPerspective ? ' room-chat-composer--user' : ''}`}>{replyTarget && <ReplyPreview message={replyTarget} onCancel={() => setReplyTarget(null)} />}{feedback && <FeedbackToast message={feedback} onDismiss={() => setFeedback('')} />}{emojiOpen && <div className="emoji-picker emoji-picker--library room-emoji-picker" role="group" aria-label="选择表情">{emojiAssets.map((emoji) => <button type="button" key={emoji.id} onClick={() => { if (submitMessage('emoji', emoji.id)) setEmojiOpen(false) }} aria-label={`发送${emojiLabel(emoji.id)}`} title={emojiLabel(emoji.id)}><img src={emoji.url} alt="" /></button>)}</div>}<MentionComposer inputRef={inputRef} value={draft} onChange={setDraft} onKeyDown={enter} members={members} placeholder="发送房间消息…" label="房间消息内容" /><div className="room-chat-composer__tools"><button type="button" className="windows-icon-button" aria-label="表情" aria-expanded={emojiOpen} onClick={() => { setEmojiOpen((value) => !value) }}><span className="chat-tool-icon--grayscale"><Smile size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatEmojiIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="发送示例图片" title="发送示例图片" onClick={() => submitMessage('image', '房间图片 · 示例图片')}><span className="chat-tool-icon--grayscale"><ImagePlus size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatImageIcon} alt="" /></button><button type="button" className="windows-icon-button" aria-label="送礼" title="送礼" onClick={(event) => onOpenGift(event.currentTarget)}><span className="chat-tool-icon--grayscale"><Gift size={16} /></span><img className="chat-tool-icon--high-fidelity" src={chatGiftIcon} alt="" /></button><button type="button" className="room-chat-send" aria-label="发送消息" onClick={send} disabled={!draft.trim()}><Send size={16} /></button></div></div>
+    {contextMessage && <MessageContextMenu point={contextPoint} canRecall={contextMessage.senderId === currentSocialUser.id} canReport={contextMessage.senderId !== currentSocialUser.id} onClose={() => setContextMessage(null)} onReply={() => { setReplyTarget(contextMessage); setContextMessage(null) }} onCopy={() => copyMessage(contextMessage, setFeedback, () => setContextMessage(null))} onRecall={() => { onRecallMessage(contextMessage.id); setContextMessage(null) }} onReport={() => { setReportTarget(contextMessage); setContextMessage(null) }} />}
     {reportTarget && <UserReportDialog overlayId="report-room-message" onClose={() => setReportTarget(null)} onSubmit={() => { setFeedback('举报已提交（仅演示）'); setReportTarget(null) }} />}
   </section>
 }
 
-export function ChatMessage({ message, selfId = currentSocialUser.id, identityMode = 'all', showInlineTime = true, onReviewChange, playing, onTogglePlay, onAvatarClick, onAvatarContextMenu, onOpenVoiceRoom, onContextMenu }: { message: SocialMessage; selfId?: string; identityMode?: 'all' | 'direct' | 'group'; showInlineTime?: boolean; onReviewChange?: (rating: number, submitted: boolean) => void; playing: boolean; onTogglePlay: () => void; onAvatarClick?: () => void; onAvatarContextMenu?: (event: ReactMouseEvent<HTMLButtonElement>) => void; onOpenVoiceRoom?: (roomId: string, channelId: string) => void; onContextMenu?: (event: ReactMouseEvent<HTMLElement>) => void }) {
+export function ChatMessage({ message, onReedit, selfId = currentSocialUser.id, identityMode = 'all', showInlineTime = true, onReviewChange, playing, onTogglePlay, onAvatarClick, onAvatarContextMenu, onOpenVoiceRoom, onContextMenu }: { message: SocialMessage; onReedit?: (content: string) => void; selfId?: string; identityMode?: 'all' | 'direct' | 'group'; showInlineTime?: boolean; onReviewChange?: (rating: number, submitted: boolean) => void; playing: boolean; onTogglePlay: () => void; onAvatarClick?: () => void; onAvatarContextMenu?: (event: ReactMouseEvent<HTMLButtonElement>) => void; onOpenVoiceRoom?: (roomId: string, channelId: string) => void; onContextMenu?: (event: ReactMouseEvent<HTMLElement>) => void }) {
   const isSelf = message.senderId === selfId
-  const giftIcons = [Star, HandHeart, BatteryCharging, UsersRound, Sparkles, Orbit]
-  const giftIndex = gifts.findIndex((gift) => gift.id === message.gift?.id)
-  const GiftIcon = giftIcons[giftIndex] ?? Gift
+  if (message.recalled) {
+    const sender = isSelf ? '你' : identityMode === 'direct' ? '对方' : message.senderName
+    return <div className="chat-recall-notice" role="status">
+      {sender}撤回了一条消息
+      {isSelf && message.kind === 'text' && onReedit && <> <button type="button" onClick={() => onReedit(message.content)}>重新编辑</button></>}
+    </div>
+  }
   const showIdentity = identityMode === 'all' || (identityMode === 'group' && !isSelf)
-  return <article className={`social-message${isSelf ? ' is-self' : ''}${message.recalled ? ' is-recalled' : ''}`} onContextMenu={message.recalled ? undefined : onContextMenu}>
-    <button type="button" className="social-message__avatar" onClick={onAvatarClick} onContextMenu={(event) => { if (onAvatarContextMenu) { event.preventDefault(); event.stopPropagation(); onAvatarContextMenu(event) } }} disabled={!onAvatarClick} aria-label={`查看${message.senderName}资料`}><AvatarMark initials={message.initials} size="sm" isDemoUser={message.senderId === currentSocialUser.id} /></button>
+  return <article className={`social-message${isSelf ? ' is-self' : ''}`} onContextMenu={onContextMenu}>
+    <button type="button" className="social-message__avatar"
+      onClick={onAvatarClick} disabled={!onAvatarClick} aria-label={`查看${message.senderName}资料`}
+      onContextMenu={(event) => {
+        if (!onAvatarContextMenu) return
+        event.preventDefault()
+        event.stopPropagation()
+        onAvatarContextMenu(event)
+      }}>
+      <AvatarMark initials={message.initials} identityId={message.senderId} size="sm" isDemoUser={message.senderId === currentSocialUser.id} />
+    </button>
     <div className="social-message__body">{(showIdentity || showInlineTime) && <div className="social-message__meta">{showIdentity && <strong><UserNameWithLevel name={message.senderName} identityId={message.senderId} /></strong>}{showInlineTime && <time>{message.time}</time>}</div>}
-      {!message.recalled && message.replyTo && <div className="social-message__reply"><strong>回复 <UserNameWithLevel name={message.replyTo.senderName} identityId={message.replyTo.senderName} /></strong><span>{message.replyTo.kind === 'image' ? '[图片]' : message.replyTo.kind === 'voice' ? '[语音消息]' : message.replyTo.content}</span></div>}
-      {!message.recalled && message.kind === 'companion-share' && message.companionShare && <a className="social-message-card companion-share-message" href={`#page=talents&club=${message.companionShare.clubId}&companion=${message.companionShare.id}`} aria-label={`查看${message.companionShare.name}陪玩详情`}><header><AvatarMark initials={message.companionShare.initials} size="sm" /><strong><UserNameWithLevel name={message.companionShare.name} identityId={message.companionShare.id} /></strong><GenderAgeBadge className="companion-share-message__facts" gender={message.companionShare.gender} age={message.companionShare.age} /></header></a>}
-      {!message.recalled && message.kind === 'room-share' && message.roomShare && <div className="social-message-card voice-room-share-message" aria-label="房间分享"><header><AvatarMark initials={message.roomShare.avatarInitials} imageUrl={message.roomShare.avatarDataUrl} size="sm" /><div className="voice-room-share-message__identity"><strong>{message.roomShare.name}</strong><span>ID：{message.roomShare.channelId}</span></div><button type="button" className="client-button client-button--secondary client-button--small" onClick={() => onOpenVoiceRoom?.(message.roomShare!.roomId, message.roomShare!.channelId)} disabled={!onOpenVoiceRoom}>进入房间</button></header></div>}
+      {message.replyTo && <div className="social-message__reply"><strong>回复 <UserNameWithLevel name={message.replyTo.senderName} identityId={message.replyTo.senderName} /></strong><span>{message.replyTo.kind === 'image' ? '[图片]' : message.replyTo.kind === 'voice' ? '[语音消息]' : message.replyTo.content}</span></div>}
+      {message.kind === 'companion-share' && message.companionShare && <a className="social-message-card companion-share-message" href={`#page=talents&club=${message.companionShare.clubId}&companion=${message.companionShare.id}`} aria-label={`查看${message.companionShare.name}陪玩详情`}><header><AvatarMark initials={message.companionShare.initials} identityId={message.companionShare.id} size="sm" /><strong><UserNameWithLevel name={message.companionShare.name} identityId={message.companionShare.id} /></strong><GenderAgeBadge className="companion-share-message__facts" gender={message.companionShare.gender} age={message.companionShare.age} /></header></a>}
+      {message.kind === 'room-share' && message.roomShare && <div className="social-message-card voice-room-share-message" aria-label="房间分享"><header><AvatarMark initials={message.roomShare.avatarInitials} imageUrl={message.roomShare.avatarDataUrl} size="sm" /><div className="voice-room-share-message__identity"><strong>{message.roomShare.name}</strong><span>ID：{message.roomShare.channelId}</span></div><button type="button" className="client-button client-button--secondary client-button--small" onClick={() => onOpenVoiceRoom?.(message.roomShare!.roomId, message.roomShare!.channelId)} disabled={!onOpenVoiceRoom}>进入房间</button></header></div>}
       {message.kind === 'order' && message.order && <div className="social-message-card order-share-card" aria-label="订单消息"><div className="order-share-card__grayscale"><header><ReceiptText size={17} /><strong>订单信息</strong><span>{message.order.status}</span></header><div className="social-message-card__content"><strong>{message.order.service}</strong><p>{message.order.companion} · {message.order.duration}</p><b>{message.order.amount} 金豆</b></div><footer>订单号 {message.order.id}</footer></div><div className="order-share-card__high-fidelity"><div className="order-share-card__header"><AvatarMark initials={message.order.companion.slice(0, 1)} size="sm" /><UserNameWithLevel name={message.order.companion} identityId={message.order.companion} /><span>{message.order.status}</span></div><div className="order-share-card__service"><div className="order-share-card__game" aria-hidden="true">{message.order.service.split(' · ')[0].slice(0, 2)}</div><div><strong>{message.order.service}</strong><small>{message.order.duration.includes('局') ? '按局' : '按小时'}</small></div></div><div className="order-share-card__facts"><span>服务时长</span><span>{message.order.duration}</span><span>实付</span><span><strong>{message.order.amount}</strong> 金豆</span><span>订单号</span><OrderNumberCopy orderId={message.order.id} /></div></div></div>}
       {message.kind === 'support-review' && message.review && <div className={`social-message-card support-review-card${message.review.submitted ? " is-submitted" : ""}`} aria-label="客服评价消息"><header><Star size={17} /><strong>客服评价</strong>{message.review.submitted && <span>已评价</span>}</header><div className="social-message-card__content"><strong>{message.review.support}</strong><div className="social-message-card__stars" role="group" aria-label="客服评分">{Array.from({ length: 5 }, (_, index) => <button type="button" key={index} disabled={message.review!.submitted || !onReviewChange} aria-label={`${index + 1} 星`} aria-pressed={index < message.review!.rating} onClick={() => onReviewChange?.(index + 1, false)}><Star size={22} fill={index < message.review!.rating ? 'currentColor' : 'none'} /></button>)}{message.review.rating > 0 && <span>{message.review.rating} 分</span>}</div>{message.review.submitted ? <p role="status">评价完成，感谢您的反馈</p> : message.review.rating > 0 && <button type="button" className="client-button client-button--primary" onClick={() => onReviewChange?.(message.review!.rating, true)}>确认评价</button>}</div></div>}
-      {message.recalled ? <p className="social-message__text social-message__text--recalled" role="status">消息已撤回</p> : message.kind === 'text'  && <p className="social-message__text"><MentionText message={message} selfId={selfId} /></p>}
-      {!message.recalled && message.kind === 'gift' && message.gift && <div className="social-message__gift" aria-label={`${message.gift.name}，${message.gift.quantity} 个`}><span className="social-message__gift-default"><GiftIcon size={38} strokeWidth={1.5} aria-hidden="true" /></span><span className="social-message__gift-rose" aria-hidden="true">🌹</span><span>×{message.gift.quantity}</span></div>}
+      {message.kind === 'text' && <p className="social-message__text"><MentionText message={message} selfId={selfId} /></p>}
+      {message.kind === 'gift' && message.gift && <div className="social-message__gift" role="group" aria-label={`${message.gift.name}，${message.gift.quantity} 个`}>
+        <GiftArtwork giftId={message.gift.id} size={26} />
+        <span>{message.gift.name}</span>
+        <span className="social-message__gift-count">×{message.gift.quantity}</span>
+      </div>}
       {message.kind === 'emoji' && <p className="social-message__emoji" aria-label="表情消息">{emojiAssetById.has(message.content) ? <img src={emojiAssetById.get(message.content)} alt={emojiLabel(message.content)} /> : message.content}</p>}
       {message.kind === 'image' && <div className="social-message__image"><ImagePlus size={20} /><span>{message.content}</span></div>}
       {message.kind === 'voice' && <button type="button" className="social-message__voice" onClick={onTogglePlay} aria-pressed={playing} aria-label={`${playing ? '暂停' : '播放'}语音消息`}><span>{playing ? <VolumeX size={16} /> : <Play size={15} />}</span><i className={playing ? 'is-playing' : ''} /><b>{message.duration ?? 5}″</b>{playing ? <Pause className="social-message__voice-symbol" size={17} aria-hidden="true" /> : <Volume2 className="social-message__voice-symbol" size={17} aria-hidden="true" />}<small>{playing ? '播放中' : '语音消息'}</small></button>}
@@ -1935,6 +2111,7 @@ function ConversationContextMenu({ conversation, point, onClose, onAction }: { c
 }
 
 function messagePreview(message: SocialMessage) {
+  if (message.recalled) return '消息已撤回'
   if (message.kind === 'image') return '[图片]'
   if (message.kind === 'voice') return '[语音消息]'
   if (message.kind === 'emoji' && emojiAssetById.has(message.content)) return `[表情] ${emojiLabel(message.content)}`

@@ -10,12 +10,12 @@ const base: SocialMessage = { id:'sample', senderId:'friend-1', senderName:'晚�
 const seed = initialConversations.find(item => item.id === 'direct-friend-1')!.messages
 const byKind = (kind: SocialMessage['kind']) => seed.find(item => item.kind === kind)!
 const examples: {title:string; note:string; messages:SocialMessage[]}[] = [
-  {title:'文字消息',note:'双方白底 · 最大宽 540 px · 内边距 9 × 12 px · 圆角 8 px',messages:[base,{...base,id:'self',senderId:'player',senderName:'林小满',initials:'满',content:'好呀，马上来！'}]},
+  {title:'文字消息',note:'双方白底 · 最大宽 420 px · 内边距 8 × 12 px · 圆角 8 px · 尖角朝向头像',messages:[base,{...base,id:'self',senderId:'player',senderName:'林小满',initials:'满',content:'好呀，马上来！'}]},
   {title:'图片消息',note:'210 × 至少 108 px · 白底 · 圆角 7 px',messages:[byKind('image')]},
-  {title:'语音消息',note:'至少 92 × 40 px · 对方白底 / 自己 #FFD60A · 圆角 8 px',messages:[byKind('voice'),{...byKind('voice'),id:'self-voice',senderId:'player',senderName:'林小满',initials:'满'}]},
+  {title:'语音消息',note:'至少 92 × 40 px · 对方白底 / 自己 #FFD60A · 圆角 8 px · 尖角朝向头像',messages:[byKind('voice'),{...byKind('voice'),id:'self-voice',senderId:'player',senderName:'林小满',initials:'满'}]},
   {title:'表情消息',note:'无气泡背景 · 字号 30 px',messages:[{...base,id:'emoji',kind:'emoji',content:'😊'}]},
-  {title:'礼物消息',note:'白底 · 玫瑰图示 32 px · 数量随内容变化',messages:[byKind('gift'),{...byKind('gift'),id:'self-gift',senderId:'player',senderName:'林小满',initials:'满',gift:{id:'gift-02',name:'热烈掌声',quantity:2}}]},
-  {title:'回复与撤回',note:'引用最多 300 px · 撤回为透明底 12 px 文字',messages:[{...base,id:'reply',replyTo:{senderName:'林小满',kind:'text',content:'准备好了吗？'}},{...base,id:'recall',recalled:true}]},
+  {title:'礼物消息',note:'白底 · 圆角 8 px · 礼物图标、名称与数量',messages:seed.filter(item => item.kind === 'gift').slice(0, 2)},
+  {title:'回复与撤回',note:'引用最多 300 px · 撤回提示居中，12 px 文字',messages:[{...base,id:'reply',replyTo:{senderName:'林小满',kind:'text',content:'准备好了吗？'}},{...base,id:'recall',recalled:true}]},
   {title:'陪玩名片',note:'220 px 宽 · 16 px 圆角 · 浅黄渐变',messages:[byKind('companion-share')]},
   {title:'房间分享',note:'220 px 宽 · 16 px 圆角 · 浅黄渐变 · 操作高 26 px',messages:[byKind('room-share')]},
   {title:'订单消息',note:'300 px 宽 · 白底 · 12 px 圆角 · 内边距 12 px',messages:[{...base,id:'order',...supportOrderSample}]},

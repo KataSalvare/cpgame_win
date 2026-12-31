@@ -54,6 +54,15 @@ const updateMicQueue = (channel: VoiceSubchannel, memberId: string, micOn: boole
   return { ...channel, micQueueMemberIds, members: channel.members.map((member) => member.id === memberId ? { ...member, micOn } : member) }
 }
 
+function prepareMessageRecall(messages: SocialMessage[], messageId: string, selfId: string) {
+  if (!messages.some((message) => message.id === messageId && message.senderId === selfId && !message.recalled)) return null
+  return (current: SocialMessage[]) => current.map((message) =>
+    message.id === messageId && message.senderId === selfId && !message.recalled
+      ? { ...message, recalled: true }
+      : message,
+  )
+}
+
 export type VoiceSnapshot = {
   rooms: VoiceRoom[]
   roomId: string
@@ -375,11 +384,12 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
 
   const recallChatMessage = (conversationId: string, messageId: string) => {
     const target = conversations.find((item) => item.id === conversationId)
-    if (!target || !target.messages.some((message) => message.id === messageId && message.senderId === (target.self?.id ?? currentSocialUser.id))) return false
-    setConversations((items) => items.map((conversation) => conversation.id !== conversationId ? conversation : {
-      ...conversation,
-      messages: conversation.messages.filter((message) => message.id !== messageId),
-    }))
+    if (!target) return false
+    const recall = prepareMessageRecall(target.messages, messageId, target.self?.id ?? currentSocialUser.id)
+    if (!recall) return false
+    setConversations((items) => items.map((conversation) => conversation.id === conversationId
+      ? { ...conversation, messages: recall(conversation.messages) }
+      : conversation))
     return true
   }
 
@@ -432,12 +442,9 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
   }
 
   const recallRoomMessage = (messageId: string) => {
-    const messages = roomMessagesByRoom[activeVoiceRoomId] ?? []
-    if (!messages.some((message) => message.id === messageId && message.senderId === currentSocialUser.id && !message.recalled)) return false
-    setRoomMessagesByRoom((items) => ({
-      ...items,
-      [activeVoiceRoomId]: (items[activeVoiceRoomId] ?? []).filter((message) => message.id !== messageId),
-    }))
+    const recall = prepareMessageRecall(roomMessagesByRoom[activeVoiceRoomId] ?? [], messageId, currentSocialUser.id)
+    if (!recall) return false
+    setRoomMessagesByRoom((items) => ({ ...items, [activeVoiceRoomId]: recall(items[activeVoiceRoomId] ?? []) }))
     return true
   }
 

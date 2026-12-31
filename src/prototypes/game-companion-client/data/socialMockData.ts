@@ -138,6 +138,10 @@ const seedMessages: SocialMessage[] = [
   { id: 'msg-5-shared-friend', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 19:25', kind: 'companion-share', content: '[陪玩名片] 北纬三十度', companionShare: { id: 'companion-002', clubId: 'club-001', name: '北纬三十度', initials: '北纬', gender: '男', age: 27, intro: '熟悉多种地图点位，重视沟通和复盘。' } },
   { id: 'msg-gift-received', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 19:25', kind: 'gift', content: '星光徽章 ×1', gift: { id: 'gift-01', name: '星光徽章', quantity: 1 } },
   { id: 'msg-gift-sent', senderId: 'player', senderName: '林小满', initials: '满', time: '昨天 19:25', kind: 'gift', content: '热烈掌声 ×2', gift: { id: 'gift-02', name: '热烈掌声', quantity: 2 } },
+  { id: 'msg-gift-energy', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 19:28', kind: 'gift', content: '能量补给 ×3', gift: { id: 'gift-03', name: '能量补给', quantity: 3 } },
+  { id: 'msg-gift-partner', senderId: 'player', senderName: '林小满', initials: '满', time: '昨天 19:28', kind: 'gift', content: '默契搭档 ×1', gift: { id: 'gift-04', name: '默契搭档', quantity: 1 } },
+  { id: 'msg-gift-fireworks', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 19:30', kind: 'gift', content: '胜利烟花 ×10', gift: { id: 'gift-05', name: '胜利烟花', quantity: 10 } },
+  { id: 'msg-gift-galaxy', senderId: 'player', senderName: '林小满', initials: '满', time: '昨天 19:30', kind: 'gift', content: '星河守护 ×1', gift: { id: 'gift-06', name: '星河守护', quantity: 1 } },
   { id: 'msg-6-shared-room', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '16:08', kind: 'room-share', content: '[房间分享] 房间名称一二三四五六', roomShare: { roomId: 'room-ranked', channelId: 'channel-main', avatarInitials: '房', name: '房间名称一二三四五六', onlineCount: 4 } },
 ]
 

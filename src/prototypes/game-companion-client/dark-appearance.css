@@ -899,7 +899,7 @@
     & .club-qualification__ratings meter::-moz-meter-bar { background: var(--client-dark-progress-fill); }
   }
 
-  & :is(.messages-page, .club-support-chat) :is(.companion-share-message, .voice-room-share-message, .social-message__gift) {
+  & :is(.messages-page, .club-support-chat) :is(.companion-share-message, .voice-room-share-message) {
     border-color: #495468;
     background: linear-gradient(150deg, #343b4a, #272b34 70%);
     color: var(--prototype-text);

@@ -1,5 +1,6 @@
 export type PersonalVisitRecord = {
   id: string
+  userId?: string
   name: string
   initials: string
   detail: string
@@ -29,7 +30,7 @@ export const profileFootprints: PersonalVisitRecord[] = [
 ]
 
 export const profileVisitors: PersonalVisitRecord[] = [
-  { id: 'visitor-01', name: '青柠汽水', initials: '柠', detail: '玩家主页', time: '今天 21:02' },
+  { id: 'visitor-01', userId: 'P-102862', name: '青柠汽水', initials: '柠', detail: '玩家主页', time: '今天 21:02' },
   { id: 'visitor-02', name: '云端指挥官', initials: '云端', detail: '陪玩主页', time: '今天 17:26' },
   { id: 'visitor-03', name: '北岸', initials: '北', detail: '玩家主页', time: '昨天 23:14' },
 ]

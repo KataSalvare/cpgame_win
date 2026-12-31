@@ -116,7 +116,7 @@ export function CompanionProfileCard({ profile, className = '', followed = false
       <div className="companion-profile-card__toolbar-actions">{moreMenu}{onClose && <button type="button" className="windows-icon-button" aria-label="关闭用户详情" onClick={onClose}><X size={17} /></button>}</div>
     </header>}
     <section className={`client-card companion-profile-card${immersive ? ' companion-profile-card--immersive' : ''}${className ? ` ${className}` : ''}`} data-profile-id={profile.userId}>
-      <AvatarMark initials={profile.initials} size={immersive ? 'xl' : 'lg'} />
+      <AvatarMark initials={profile.initials} identityId={profile.userId} size={immersive ? 'xl' : 'lg'} />
       <div className="companion-profile-card__body">
         <div className="companion-profile-card__name"><h1><UserNameWithLevel name={profile.name} identityId={profile.userId} /></h1><span className="client-status" data-person-status={profile.status}>{profile.status}</span></div>
         <div className="companion-profile-card__facts">{profile.gender !== '未知' && profile.age > 0 && <GenderAgeBadge gender={profile.gender} age={profile.age} />}<CopyableProfileId value={profile.userId} entityLabel="用户" />{profile.rating > 0 && <span className="rating-mark"><Star size={14} />{profile.rating.toFixed(2)}</span>}{profile.realNameVerified && <span className="client-badge verified-identity-badge" aria-label="已实名">已实名</span>}</div>
