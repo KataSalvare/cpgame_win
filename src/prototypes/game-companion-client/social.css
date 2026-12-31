@@ -1036,7 +1036,7 @@ button.chat-settings-row:hover,
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .friend-preview { border: 0; border-radius: 8px; background: light-dark(#f6f7fd, var(--prototype-surface, #272b34)); }
 
 /* 消息页中的头像统一尺寸。 */
-.game-companion-client :is(.messages-page, .club-support-chat) .client-avatar:where(:not(.companion-profile-card > .client-avatar)),
+.game-companion-client :is(.messages-page, .club-support-chat) .client-avatar:where(:not(.companion-profile-card > .client-avatar, .companion-profile-card__avatar > .client-avatar)),
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .companion-share-message header > .client-avatar,
 [data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .voice-room-share-message header > .client-avatar { width: 40px; height: 40px; flex: 0 0 40px; font-size: 12px; }
 .game-companion-client :is(.messages-page, .club-support-chat) .conversation-row .fixed-notification-icon { width: 40px; height: 40px; flex: 0 0 40px; }

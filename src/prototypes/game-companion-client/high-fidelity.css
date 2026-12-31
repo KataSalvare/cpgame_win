@@ -221,10 +221,10 @@
 [data-prototype-palette="high-fidelity"] :is(.club-card, .club-profile-card)[data-club-id="club-001"] :is(.club-card__visual, .club-card__heading, .club-profile-card__main) > .client-avatar > * { visibility: hidden; }
 [data-prototype-palette="high-fidelity"] .club-profile-card__tools .client-icon-button { border: 0; background: transparent; }
 [data-prototype-palette="high-fidelity"] .club-profile-card__tools .client-icon-button:hover { background: light-dark(#f2f3f8, var(--client-dark-input, #1c1f27)); }
-[data-prototype-palette="high-fidelity"] .companion-profile-card[data-profile-id="P-001"] > .client-avatar {
+[data-prototype-palette="high-fidelity"] .companion-profile-card[data-profile-id="P-001"] .client-avatar:is(.client-avatar--lg, .client-avatar--xl) {
   background: light-dark(#e9e5f6, var(--client-dark-input, #1c1f27)) url('./assets/generated/user-avatar.webp') center / contain no-repeat;
 }
-[data-prototype-palette="high-fidelity"] .companion-profile-card[data-profile-id="P-001"] > .client-avatar > * { visibility: hidden; }
+[data-prototype-palette="high-fidelity"] .companion-profile-card[data-profile-id="P-001"] .client-avatar:is(.client-avatar--lg, .client-avatar--xl) > * { visibility: hidden; }
 [data-prototype-palette="high-fidelity"] .companion-detail-page:has(.companion-profile-card[data-profile-id="P-001"]) :is(.companion-life-photos, [data-overlay^="companion-life-photos-"]) img[data-demo-image="life"] { content: url('./assets/generated/user-life.webp'); }
 [data-prototype-palette="high-fidelity"] :is(.personal-life-photos, .personal-life-photo-editor) img[data-demo-image="life"],
 [data-prototype-palette="high-fidelity"] [data-overlay="personal-life-photos"] img[data-demo-image="life"] { content: url('./assets/generated/personal-life.webp'); }

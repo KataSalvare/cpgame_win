@@ -128,7 +128,9 @@ export function CompanionProfileCard({ profile, className = '', followed = false
       <div className="companion-profile-card__toolbar-actions">{moreMenu}{onClose && <button type="button" className="windows-icon-button" aria-label="关闭用户详情" onClick={onClose}><X size={17} /></button>}</div>
     </header>}
     <section className={`client-card companion-profile-card${immersive ? ' companion-profile-card--immersive' : ''}${className ? ` ${className}` : ''}`} data-profile-id={profile.userId}>
-      <AvatarMark initials={profile.initials} identityId={profile.userId} size={immersive ? 'xl' : 'lg'} />
+      {immersive ? <div className="companion-profile-card__avatar">
+        <AvatarMark initials={profile.initials} identityId={profile.userId} size="xl" />
+      </div> : <AvatarMark initials={profile.initials} identityId={profile.userId} size="lg" />}
       {immersive && status}
       <div className="companion-profile-card__body">
         {immersive ? <h1 className="companion-profile-card__nickname">
