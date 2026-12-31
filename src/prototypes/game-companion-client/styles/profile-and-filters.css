@@ -13,8 +13,6 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__progress { gap: 10px; max-width: 1250px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__progress > div:first-child { justify-content: flex-start; gap: 12px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__progress > div:first-child strong { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 28px; font-weight: 700; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-progress { height: 10px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
-[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-progress > span { background: light-dark(#ffd60a, #412b32); }
 [data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits { border-radius: 12px; padding: 22px 24px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits .client-eyebrow { display: none; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits h2 { margin: 0; font-size: 18px; }
@@ -106,7 +104,6 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client .announcement-tabs-row > .announcement-read-all:not(:disabled):hover { filter: brightness(1.05); }
 [data-prototype-palette="high-fidelity"] .game-companion-client .announcement-read-all__grayscale-icon { display: none; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .announcement-read-all__color-icon { display: block; }
-[data-prototype-palette="high-fidelity"] .game-companion-client .personal-record-tabs-row > .client-button { box-sizing: border-box; height: 38px; min-height: 38px; }
 
 /* 个人中心危险入口与生活照主操作。 */
 [data-prototype-palette="high-fidelity"] .game-companion-client .personal-security-menu__row.is-danger strong { color: light-dark(#c9362b, var(--prototype-danger, #ff918c)); }

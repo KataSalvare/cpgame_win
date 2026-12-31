@@ -1,5 +1,6 @@
+import { ClubRating, IdentityBadge } from '@/themes/yellow-black-companion/components'
 import { GlassButton } from '@/themes/yellow-black-companion/components'
-import { Star, UsersRound } from 'lucide-react'
+import { UsersRound } from 'lucide-react'
 import type { Club } from '../data/mockData'
 import { AvatarMark } from './AvatarMark'
 
@@ -22,18 +23,18 @@ export function ClubCard({ club, onOpen, onBrowse, onSelfOrder, showActions = tr
     {isGallery && <div className="club-card__visual" aria-hidden="true">
       <AvatarMark initials={club.initials} size="lg" />
     </div>}
-    {isGallery && <span className="club-card__visual-rating"><Star size={13} aria-hidden="true" />{club.rating.toFixed(1)}</span>}
+    {isGallery && <ClubRating className="club-card__visual-rating" rating={club.rating} cover />}
     <div className="club-card__body">
       <div className="club-card__heading">
         {!isGallery && <AvatarMark initials={club.initials} size="lg" />}
         <div className="club-card__identity">
-          <div className="club-card__name-row"><h3>{club.name}</h3>{club.selfOperated && <span className="client-badge">自营</span>}</div>
+          <div className="club-card__name-row"><h3>{club.name}</h3>{club.selfOperated && <IdentityBadge kind="owned" className="client-badge" />}</div>
           <div className="club-card__details-line">
             <span className="client-muted">ID：{club.id.replace('club-', 'C-')}</span>
             <span className="club-card__count" aria-label={`${club.companionCount} 位陪玩`}><UsersRound size={13} aria-hidden="true" />{club.companionCount}</span>
           </div>
         </div>
-        {!isGallery && <span className="rating-mark"><Star size={14} />{club.rating.toFixed(1)}</span>}
+        {!isGallery && <ClubRating className="rating-mark" rating={club.rating} />}
       </div>
       <p className="club-card__intro">{club.intro}</p>
       {showActions && <div className="club-card__actions">

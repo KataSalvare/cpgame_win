@@ -1,4 +1,4 @@
-import { GenderAgeBadge } from './GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { Star } from 'lucide-react'
 import { games, type Companion } from '../data/mockData'
 import { AvatarMark } from './AvatarMark'

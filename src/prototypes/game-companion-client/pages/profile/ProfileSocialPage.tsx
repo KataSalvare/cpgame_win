@@ -1,4 +1,4 @@
-import { GenderAgeBadge } from '../../components/GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { useRemovalConfirmation } from '../../components/RemovalConfirmation'
 import { UsersRound } from 'lucide-react'
 import { MenuIcon } from '../../components/MenuIcon'

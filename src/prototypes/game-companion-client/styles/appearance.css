@@ -112,13 +112,13 @@
 [data-prototype-palette="high-fidelity"] .game-companion-client :is([data-overlay="voice-single-move-dialog"], [data-overlay="voice-batch-move-dialog"]) .voice-move-search > input { border:0; outline:0; box-shadow:none; background:transparent; }
 
 [data-prototype-palette="high-fidelity"] .game-companion-client
-  .client-button:not(.messages-page *, .client-titlebar *, .client-confirmation *, .system-settings-dialog *) {
+  .client-button:not(.yb-glass-button--compact, .yb-glass-button--toolbar, .messages-page *, .client-titlebar *, .client-confirmation *, .system-settings-dialog *) {
   min-height: 48px;
   border-radius: 9999px;
   padding-inline: 16px;
 }
 
-[data-prototype-palette="high-fidelity"] .game-companion-client .client-button--primary:not(.messages-page *, .system-settings-dialog *):active:not(:disabled) {
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-button--primary:not(.yb-glass-button--compact, .yb-glass-button--toolbar, .messages-page *, .system-settings-dialog *):active:not(:disabled) {
   background: light-dark(#cca300, #412b32);
   color: var(--prototype-text);
 }

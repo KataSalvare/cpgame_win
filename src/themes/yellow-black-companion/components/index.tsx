@@ -6,8 +6,8 @@ type Children = { children: ReactNode; className?: string }
 export function CompanionTheme({ children, className = '' }: Children) { return <div className={`yb-kit ${className}`}>{children}</div> }
 export function Button({ variant = 'secondary', shape = 'standard', className = '', type = 'button', ...props }: ComponentPropsWithRef<'button'> & { variant?: 'primary' | 'secondary' | 'danger' | 'soft'; shape?: 'standard' | 'pill' }) { return <button type={type} className={`yb-button ${variant === 'secondary' ? '' : variant} ${shape === 'pill' ? 'pill' : ''} ${className}`} {...props} /> }
 /** Borderless glass action with the grayscale client button as its fallback. */
-export function GlassButton({ variant = 'secondary', className = '', type = 'button', ...props }: ComponentPropsWithRef<'button'> & { variant?: 'primary' | 'secondary' }) {
-  return <button type={type} className={`client-button client-button--${variant} yb-glass-button yb-glass-button--${variant} ${className}`} {...props} />
+export function GlassButton({ variant = 'secondary', size = 'standard', className = '', type = 'button', ...props }: ComponentPropsWithRef<'button'> & { variant?: 'primary' | 'secondary'; size?: 'standard' | 'compact' | 'toolbar' }) {
+  return <button type={type} className={`client-button client-button--${variant} yb-glass-button yb-glass-button--${variant} ${size === 'standard' ? '' : `yb-glass-button--${size}`} ${className}`} {...props} />
 }
 export function TextField({ label, error, id, className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
   const generatedId = useId(); const fieldId = id ?? generatedId; const errorId = `${fieldId}-error`
@@ -45,3 +45,5 @@ export function CompanionDialogPanel({ className = '', ...props }: Omit<DialogPa
 export function NoticeDialog({ open, overlayId, title, children, onClose, onConfirm, confirmLabel = '同意并继续', reminder }: { open: boolean; overlayId: string; title: string; children: ReactNode; onClose: () => void; onConfirm: () => void; confirmLabel?: string; reminder?: { checked: boolean; onChange: (checked: boolean) => void; label: string } }) {
   return <Dialog open={open} overlayId={overlayId} title={title} onClose={onClose} footer={<Button variant="primary" onClick={onConfirm}>{confirmLabel}</Button>} afterPanel={reminder && <label className="yb-dialog-reminder"><input type="checkbox" checked={reminder.checked} onChange={event => reminder.onChange(event.target.checked)}/>{reminder.label}</label>}>{children}</Dialog>
 }
+export { ClubRating, GenderAgeBadge, IdentityBadge } from './ProfileBadges'
+export { FilterChip, ReviewCard, ProgressBar } from './ReviewControls'

@@ -1,4 +1,4 @@
-import { GenderAgeBadge } from '../GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { type MouseEvent as ReactMouseEvent } from 'react'
 import { Star, ReceiptText, ImagePlus, Play, Pause, Volume2, VolumeX } from 'lucide-react'
 import { currentSocialUser, type SocialMessage } from '../../data/socialMockData'

@@ -1,6 +1,6 @@
 import { getMockUserId } from '../data/userId'
 import { FeedbackToast } from './FeedbackToast'
-import { GenderAgeBadge } from './GenderAgeBadge'
+import { GenderAgeBadge, IdentityBadge } from '@/themes/yellow-black-companion/components'
 import { demoImageKind } from './demoImage'
 import { useRemovalConfirmation } from './RemovalConfirmation'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
@@ -143,7 +143,7 @@ export function CompanionProfileCard({ profile, className = '', followed = false
           {!immersive && genderAge}
           <CopyableProfileId value={getMockUserId(profile.userId)} entityLabel="用户" showLabel={false} />
           {immersive ? genderAge : rating}
-          {profile.realNameVerified && <span className="client-badge verified-identity-badge" aria-label="已实名">已实名</span>}
+          {profile.realNameVerified && <IdentityBadge kind="verified" className="client-badge" />}
           {immersive && rating}
         </div>
         {immersive && tags}

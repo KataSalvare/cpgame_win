@@ -1,6 +1,6 @@
 import { useFloatingPosition } from '../hooks/useFloatingPosition'
 import { NoticeDialog } from '@/themes/grayscale-prototype/components/NoticeDialog'
-import { GenderAgeBadge } from '../components/GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { ConfirmationDialog } from '../components/ConfirmationDialog'
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Check, ChevronDown, ChevronRight, ClipboardList, Headphones, Maximize2, MessageCircle, Minimize2, Plus, Search, Star, UserRound, UsersRound, X } from 'lucide-react'

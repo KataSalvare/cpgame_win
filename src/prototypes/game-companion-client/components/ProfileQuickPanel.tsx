@@ -1,3 +1,4 @@
+import { ProgressBar } from '@/themes/yellow-black-companion/components'
 import { FeedbackToast } from './FeedbackToast'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Coins, Copy, Gem, WalletCards } from 'lucide-react'
@@ -78,7 +79,7 @@ export function ProfileQuickPanel({ profile, diamondBalance, beanBalance, onNavi
       <div className="client-profile-popover__stats"><Metric label="朋友" value={profile.friends} onClick={() => navigate('friends')} /><Metric label="关注" value={profile.following} onClick={() => navigate('following')} /><Metric label="粉丝" value={profile.followers} onClick={() => navigate('fans')} /></div>
       <button type="button" className="client-profile-popover__wealth" onClick={() => navigate('wealth')} aria-label={`当前财富等级 V${currentWealthLevel}，财富值 ${currentWealthValue.toLocaleString()}，${nextLevel ? `再获得 ${(nextLevel.requiredWealth - currentWealthValue).toLocaleString()} 财富值升至 V${nextLevel.level}` : '已达到最高等级'}，查看财富等级`}>
         <span className="client-profile-popover__wealth-heading"><span><Gem size={14} />财富等级</span><strong>V{currentWealthLevel}</strong></span>
-        <span className="client-profile-popover__wealth-progress" role="progressbar" aria-label="升至下一财富等级" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(wealthProgress)}><span style={{ width: `${wealthProgress}%` }} /></span>
+        <ProgressBar variant="quick" label="升至下一财富等级" value={wealthProgress} />
         <span className="client-profile-popover__wealth-caption">{nextLevel ? `财富值 ${currentWealthValue.toLocaleString()} · 再获得 ${(nextLevel.requiredWealth - currentWealthValue).toLocaleString()} 升至 V${nextLevel.level}` : '已达到最高等级'}</span>
       </button>
       <div className="client-profile-popover__balances">

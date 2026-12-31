@@ -1,6 +1,6 @@
 import { OrderServiceRecords } from './OrderServiceRecords'
 import { TableActionLabel } from './TableActionLabel'
-import { GenderAgeBadge } from './GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import type { WorkbenchLogic } from '../hooks/useWorkbenchLogic'
 import { MessageCircle } from 'lucide-react'
 import { AvatarMark } from './AvatarMark'

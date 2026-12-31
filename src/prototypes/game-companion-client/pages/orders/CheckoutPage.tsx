@@ -2,7 +2,7 @@ import { availableOrderCoupons, orderAmountAfterCoupon } from '../../orderPricin
 import type { RechargeCoupon } from '../../data/storeMockData'
 import { DialogIllustration } from '../../components/DialogIllustration'
 import { NoticeDialog } from '@/themes/grayscale-prototype/components/NoticeDialog'
-import { GenderAgeBadge } from '../../components/GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronDown, ChevronRight, Coins, MessageCircle } from 'lucide-react'
 import { AvatarMark } from '../../components/AvatarMark'

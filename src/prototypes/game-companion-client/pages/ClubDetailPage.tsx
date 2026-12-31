@@ -1,9 +1,10 @@
+import { ClubRating, IdentityBadge } from '@/themes/yellow-black-companion/components'
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 import { GlassButton } from '@/themes/yellow-black-companion/components'
 import { useRemovalConfirmation } from '../components/RemovalConfirmation'
 import { useClubDirectoryScroll, useClubPricing } from '../hooks/useClubDetailLogic'
 import type { ReactNode } from 'react'
-import { ArrowLeft, AudioLines, CreditCard, Headset, List, Megaphone, MessageCircle, Mic, ShieldCheck, ShoppingCart, Star, UsersRound } from 'lucide-react'
+import { ArrowLeft, AudioLines, CreditCard, Headset, List, Megaphone, MessageCircle, Mic, ShoppingCart, UsersRound } from 'lucide-react'
 import { companions, northernClubCompanionMockData, type Club } from '../data/mockData'
 import { AvatarMark } from '../components/AvatarMark'
 import { FollowIconButton } from '../components/FollowIconButton'
@@ -62,8 +63,8 @@ export function ClubDetailPage({ club, pageState, onBack, onOpenCompanion, onCha
       <div className="club-profile-card__main">
         <AvatarMark initials={club.initials} size="lg" />
         <div className="club-profile-card__body">
-          <div className="club-card__name-row"><h1>{club.name}</h1>{club.selfOperated && <span className="client-badge"><ShieldCheck size={13} /> 自营</span>}</div>
-          <div className="club-profile-card__subline"><CopyableProfileId value={club.id.replace('club-', 'C-')} entityLabel="俱乐部" /><button type="button" className="rating-mark club-profile-rating-button" onClick={onOpenClubReviews} aria-label={`查看俱乐部评价，评分 ${club.rating.toFixed(1)}`}><Star size={14} />{club.rating.toFixed(1)}</button></div>
+          <div className="club-card__name-row"><h1>{club.name}</h1>{club.selfOperated && <IdentityBadge kind="owned" className="client-badge" showShield />}</div>
+          <div className="club-profile-card__subline"><CopyableProfileId value={club.id.replace('club-', 'C-')} entityLabel="俱乐部" /><ClubRating className="rating-mark club-profile-rating-button" rating={club.rating} onClick={onOpenClubReviews} /></div>
         </div>
       </div>
       <CategoryTabs<ClubTab>

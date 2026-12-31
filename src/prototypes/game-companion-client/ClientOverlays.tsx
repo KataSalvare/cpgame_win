@@ -1,3 +1,4 @@
+import { ProgressBar } from '@/themes/yellow-black-companion/components'
 import { Headphones } from 'lucide-react'
 import { DialogPanel, NotificationToast } from '@/components/WindowsClient'
 import { ConfirmationDialog } from '@/prototypes/game-companion-client/components/ConfirmationDialog'
@@ -86,7 +87,7 @@ export function ClientOverlays({
         </>}>
         <p className="client-update-version">发现新版本 {latestVersion}</p>
         <div className="client-update-notes" role="region" aria-label="更新内容" tabIndex={0}>{updateNotes.map((note, index) => <p key={note}>{index + 1}. {note}</p>)}</div>
-        {updateStarted > 0 && (updateProgress >= 100 ? <p className="client-update-download" role="status">下载完成，请安装新版本。</p> : <div className="client-update-download"><div className="client-update-download__label"><span>正在下载更新</span><span>{updateProgress}%</span></div><div className="client-update-download__track" role="progressbar" aria-label="下载更新" aria-valuemin={0} aria-valuemax={100} aria-valuenow={updateProgress}><span style={{ width: `${updateProgress}%` }} /></div></div>)}
+        {updateStarted > 0 && (updateProgress >= 100 ? <p className="client-update-download" role="status">下载完成，请安装新版本。</p> : <div className="client-update-download"><div className="client-update-download__label"><span>正在下载更新</span><span>{updateProgress}%</span></div><ProgressBar variant="download" label="下载更新" value={updateProgress} /></div>)}
       </DialogPanel>}
       {windowCloseDialogOpen && <ConfirmationDialog overlayId="client-window-close" title="关闭超速电竞" onCancel={cancelWindowClose} onConfirm={confirmWindowClose} confirmLabel="确定">
         <div className="window-close-options" role="radiogroup" aria-label="关闭方式">

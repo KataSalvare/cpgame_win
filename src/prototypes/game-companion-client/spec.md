@@ -876,6 +876,10 @@ FR-64、AC-15-03：同意和拒绝弹窗沿用相同样式，仅文案随操作�
 
 高保真首页俱乐部卡片使用铺满方形区域的封面：北境、月光、破晓、像素分别使用独立图片，其余俱乐部共用默认图片；详情页头像仍单独展示。
 
+黄黑主题的 `GlassButton` 提供服务行 compact 和访问记录 toolbar 尺寸。陪玩和俱乐部评价共用客户端 `ReviewList`，组合主题 `FilterChip`、`ReviewCard` 和 `ProgressBar`，筛选状态由所在页面持有。评价维度、财富等级、快捷面板和更新下载分别使用 score、wealth、quick、download 进度变体。
+
+黄黑主题公共组件位于 `@/themes/yellow-black-companion/components`。性别年龄使用 `GenderAgeBadge`，实名和自营使用 `IdentityBadge`，俱乐部评分使用 `ClubRating`，展示条件和评价入口由页面控制。
+
 高保真首页俱乐部卡片和俱乐部详情使用提供的自营标签图片；评分以黄色背景、橙色实心星和动态分值呈现。
 
 首页游戏与俱乐部筛选区不显示独立标题；范围和标签筛选文字为 16px，高保真模式的选中标签使用无描边淡黄色底色。

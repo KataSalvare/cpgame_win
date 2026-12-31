@@ -1,5 +1,5 @@
 import { TableActionLabel } from './TableActionLabel'
-import { GenderAgeBadge } from './GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DialogPanel } from '@/components/WindowsClient'

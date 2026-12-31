@@ -24,37 +24,6 @@
 [data-prototype-palette="high-fidelity"] .club-card--gallery .club-card__visual::after,
 [data-prototype-palette="high-fidelity"] .club-card--gallery .club-card__visual > .client-avatar { display: none; }
 
-/* 首页与俱乐部详情的自营标识和评分。 */
-[data-prototype-palette="high-fidelity"] :is(.club-card, .club-profile-card) .club-card__name-row .client-badge {
-  display: inline-block;
-  width: 40px;
-  height: 26px;
-  box-sizing: border-box;
-  border: 0;
-  padding: 0;
-  background: url('../assets/generated/self-operated-label.webp') center / contain no-repeat;
-  color: transparent;
-  font-size: 0;
-}
-[data-prototype-palette="high-fidelity"] :is(.club-card, .club-profile-card) .club-card__name-row .client-badge svg { display: none; }
-[data-prototype-palette="high-fidelity"] :is(.club-card__visual-rating, .club-card .rating-mark, .club-profile-rating-button) {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  border: 0;
-  border-radius: 4px;
-  padding: 3px 5px;
-  background: light-dark(#fff2bd, var(--client-dark-selection, #393523));
-  color: light-dark(#ef641e, var(--prototype-danger, #ff918c));
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-}
-[data-prototype-palette="high-fidelity"] .club-card .club-card__visual-rating { color: light-dark(#a84a00, var(--prototype-danger, #ff918c)); }
-[data-prototype-palette="high-fidelity"] :is(.club-card__visual-rating, .club-card .rating-mark, .club-profile-rating-button) svg { width: 17px; height: 17px; fill: #ff7821; stroke: #ff7821; }
-[data-prototype-palette="high-fidelity"] .club-profile-rating-button:is(:hover, :focus-visible) { color: light-dark(#bb440b, var(--prototype-danger, #ff918c)); text-decoration: underline; }
-
 [data-prototype-palette="high-fidelity"] .home-clubs .club-filter-group[aria-label="俱乐部标签筛选"] .client-filter-pill.is-active { border-color: transparent; background: light-dark(#fff6cc, var(--client-dark-selection, #393523)); }
 [data-prototype-palette="high-fidelity"] .home-clubs .club-filter-group[aria-label="俱乐部范围筛选"] .client-filter-pill.is-active { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff6cc, var(--client-dark-selection, #393523)); }
 
@@ -144,11 +113,6 @@
   [data-prototype-palette="high-fidelity"] .companion-card__chat:hover { transform: none; }
 }
 
-[data-prototype-palette="high-fidelity"] .gender-age-badge { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
-[data-prototype-palette="high-fidelity"] .gender-age-badge--male { background: light-dark(#eaf5ff, var(--client-dark-input, #1c1f27)); }
-[data-prototype-palette="high-fidelity"] .gender-age-badge--male svg { color: light-dark(#42a5ff, var(--prototype-blue, #9dc8ff)); }
-[data-prototype-palette="high-fidelity"] .gender-age-badge--female { background: light-dark(#ffebf3, var(--client-dark-input, #1c1f27)); }
-[data-prototype-palette="high-fidelity"] .gender-age-badge--female svg { color: light-dark(#f44d9c, var(--prototype-danger, #ff918c)); }
 
 [data-prototype-palette="high-fidelity"] .game-companion-client .client-status[data-person-status="空闲中"] { border-color: transparent; background: light-dark(#e8f6ee, var(--client-dark-input, #1c1f27)); color: light-dark(#237749, var(--prototype-success, #8fdbad)); }
 [data-prototype-palette="high-fidelity"] .game-companion-client .client-status:is([data-person-status="接单中"], [data-person-status="服务中"]) { border-color: transparent; background: light-dark(#fff0df, var(--client-dark-input, #1c1f27)); color: light-dark(#a94b0a, var(--prototype-danger, #ff918c)); }
@@ -258,7 +222,6 @@
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-game-filter__popover { border: 0; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-game-filter__popover .home-game-popover__option { border-color: transparent; }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-game-filter__popover .home-game-popover__option:is(:hover, .is-active) { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff8d9, var(--prototype-surface, #272b34)); }
-[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer__heading .client-button { min-height: 30px; padding: 0 14px; }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button--primary { border: 1px solid light-dark(#e7bc00, var(--prototype-border, #3c424f)); background: linear-gradient(160deg, light-dark(#fff3a5, var(--client-dark-selection, #393523)) 0%, #ffe04b 42%, #ffd60a 70%, #f3bb00 100%); color: #1d2129; box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(180 127 0 / 15%), 0 3px 7px rgb(141 105 0 / 18%); }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button--secondary { border: 1px solid light-dark(#cbd0d9, var(--prototype-border, #3c424f)); background: linear-gradient(160deg, light-dark(#fff, var(--prototype-surface, #272b34)) 0%, light-dark(#f5f7fa, var(--prototype-surface, #272b34)) 52%, light-dark(#e6eaf0, var(--client-dark-input, #1c1f27)) 100%); color: light-dark(#394150, var(--prototype-text, #f1f2f5)); box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 95%), rgb(12 14 19 / 0.95)), inset 0 -2px 4px rgb(103 117 137 / 8%), 0 2px 5px rgb(51 65 85 / 10%); }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button { transition: transform 160ms ease, box-shadow 160ms ease; }

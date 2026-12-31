@@ -1,4 +1,4 @@
-import { GenderAgeBadge } from '../../components/GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Star, X } from 'lucide-react'
 import { AvatarMark } from '../../components/AvatarMark'

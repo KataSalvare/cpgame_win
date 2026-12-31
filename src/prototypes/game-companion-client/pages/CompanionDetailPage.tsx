@@ -1,19 +1,17 @@
+import { GlassButton } from '@/themes/yellow-black-companion/components'
+import { ReviewList, type ReviewFilter } from '../components/ReviewList'
 import profileGiftIcon from '../assets/profile-gift.webp'
-import { demoImageKind } from '../components/demoImage'
 import { useRemovalConfirmation } from '../components/RemovalConfirmation'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, BatteryCharging, ChevronDown, ChevronLeft, ChevronRight, HandHeart, Heart, MessageCircle, Orbit, Sparkles, Star, UsersRound } from 'lucide-react'
 import type { Companion } from '../data/mockData'
 import { games, gifts, reviews, servicesByCompanion } from '../data/mockData'
 import { useCompanionDetailLogic } from '../hooks/useCompanionDetailLogic'
-import { AvatarMark } from '../components/AvatarMark'
 import { CompanionProfileCard } from '../components/CompanionProfileCard'
 import { companionToProfileCard } from '../components/profileCardData'
 import type { ProfileCardData } from '../components/profileCardData'
 import { PageStatePanel } from '../components/PageStatePanel'
 import { VoiceMessageButton } from '../components/VoiceMessageButton'
-import { ReviewContent } from '../components/ReviewContent'
-import { ImageLightbox } from '../components/ImageLightbox'
 import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 
 type Props = {
@@ -37,7 +35,6 @@ type Props = {
 }
 
 type DetailTab = 'services' | 'reviews' | 'gifts'
-type ReviewFilter = 'all' | 'images' | 'latest' | 'good' | 'middle' | 'poor'
 const giftIcons = [Star, HandHeart, BatteryCharging, UsersRound, Sparkles, Orbit]
 const giftArtwork = ['🌟', '👏', '⚡', '🤝', '🎆', '🌌']
 const receivedGiftCount = gifts.reduce((total, gift) => total + gift.count, 0)
@@ -105,12 +102,6 @@ export function CompanionDetailPage({ companion, pageState, onBack, onRetry, onO
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all')
   const logic = useCompanionDetailLogic(companion.id)
   const totalServiceCount = servicesByCompanion[companion.id]?.length ?? 0
-  const goodReviewCount = reviews.filter((review) => review.rating >= 4).length
-  const middleReviewCount = reviews.filter((review) => review.rating >= 3 && review.rating < 4).length
-  const poorReviewCount = reviews.filter((review) => review.rating < 3).length
-  const visibleReviews = (reviewFilter === 'images' ? reviews.filter((review) => review.images?.length) : reviewFilter === 'good' ? reviews.filter((review) => review.rating >= 4) : reviewFilter === 'middle' ? reviews.filter((review) => review.rating >= 3 && review.rating < 4) : reviewFilter === 'poor' ? reviews.filter((review) => review.rating < 3) : reviews)
-    .slice()
-    .sort((a, b) => reviewFilter === 'latest' ? b.date.localeCompare(a.date) : 0)
 
   if (pageState !== 'normal') {
     return <div className={`client-content client-content--narrow-state${presentation === 'panel' ? ' companion-detail-page--panel' : ''}`}>
@@ -145,7 +136,7 @@ export function CompanionDetailPage({ companion, pageState, onBack, onRetry, onO
             {presentation === 'panel' ? <div className="service-offer-list">{logic.pageServices.map((service) => {
               const game = games.find((item) => item.id === service.gameId)
               return <article className="service-offer" key={service.id}>
-                <div className="service-offer__heading"><div className="service-game-cell"><span className="game-choice__mark">{game?.icon ? <img className="game-icon" src={game.icon} alt="" /> : '游戏'}</span><span><strong>{game?.name ?? '游戏'}</strong><small className="service-offer__play-level"><span>{service.playName}</span><span aria-label={`等级：${service.levelName}`}>{service.levelName}</span></small></span></div><button type="button" className="client-button client-button--primary client-button--small" disabled={!service.canAcceptOrders} onClick={() => onOrder(service.id, companion.id)}>{service.canAcceptOrders ? '下一单' : '暂不可接单'}</button></div>
+                <div className="service-offer__heading"><div className="service-game-cell"><span className="game-choice__mark">{game?.icon ? <img className="game-icon" src={game.icon} alt="" /> : '游戏'}</span><span><strong>{game?.name ?? '游戏'}</strong><small className="service-offer__play-level"><span>{service.playName}</span><span aria-label={`等级：${service.levelName}`}>{service.levelName}</span></small></span></div><GlassButton variant="primary" size="compact" className="client-button--small" disabled={!service.canAcceptOrders} onClick={() => onOrder(service.id, companion.id)}>{service.canAcceptOrders ? '下一单' : '暂不可接单'}</GlassButton></div>
                 {service.voiceMessage && <VoiceMessageButton message={service.voiceMessage} label="服务语音" compact />}
                 <div className="service-offer__facts"><span><strong className="service-offer__price">{service.price}</strong> 金豆</span><span>服务 {service.orderCount} 人</span><span>{Math.round(service.rating * 20)}%好评</span></div>
               </article>
@@ -156,7 +147,7 @@ export function CompanionDetailPage({ companion, pageState, onBack, onRetry, onO
                   const game = games.find((item) => item.id === service.gameId)
                   return <tr key={service.id}>
                     <td><div className="service-game-cell"><span className="game-choice__mark">{game?.icon ? <img className="game-icon" src={game.icon} alt="" /> : '游戏'}</span><span><strong>{game?.name ?? '游戏'}</strong><small>{service.playName}</small>{service.voiceMessage && <VoiceMessageButton message={service.voiceMessage} label="服务语音" compact />}</span></div></td>
-                    <td>{service.levelName}</td><td>{service.orderCount}</td><td><span className="rating-mark"><Star size={14} />{service.rating.toFixed(2)}</span></td><td><strong>{service.price} 金豆 / {service.unit}</strong></td><td><button type="button" className="client-button client-button--primary client-button--small" disabled={!service.canAcceptOrders} onClick={() => onOrder(service.id, companion.id)}>{service.canAcceptOrders ? '下单' : '暂不可接单'}</button></td>
+                    <td>{service.levelName}</td><td>{service.orderCount}</td><td><span className="rating-mark"><Star size={14} />{service.rating.toFixed(2)}</span></td><td><strong>{service.price} 金豆 / {service.unit}</strong></td><td><GlassButton variant="primary" size="compact" className="client-button--small" disabled={!service.canAcceptOrders} onClick={() => onOrder(service.id, companion.id)}>{service.canAcceptOrders ? '下单' : '暂不可接单'}</GlassButton></td>
                   </tr>
                 })}</tbody>
               </table>
@@ -170,22 +161,7 @@ export function CompanionDetailPage({ companion, pageState, onBack, onRetry, onO
 
         {activeTab === 'reviews' && <section className="detail-list-section" aria-labelledby="reviews-title">
           <h2 id="reviews-title" className="sr-only">评价筛选</h2>
-          <div className="review-filters" role="group" aria-label="评价筛选">
-            <button type="button" aria-pressed={reviewFilter === 'all'} className={reviewFilter === 'all' ? 'is-active' : ''} onClick={() => setReviewFilter('all')}>全部</button>
-            <button type="button" aria-pressed={reviewFilter === 'images'} className={reviewFilter === 'images' ? 'is-active' : ''} onClick={() => setReviewFilter('images')}>带图评价</button>
-            <button type="button" aria-pressed={reviewFilter === 'latest'} className={reviewFilter === 'latest' ? 'is-active' : ''} onClick={() => setReviewFilter('latest')}>最新</button>
-            <button type="button" aria-pressed={reviewFilter === 'good'} className={reviewFilter === 'good' ? 'is-active' : ''} onClick={() => setReviewFilter('good')}>好评（{goodReviewCount}）</button>
-            <button type="button" aria-pressed={reviewFilter === 'middle'} className={reviewFilter === 'middle' ? 'is-active' : ''} onClick={() => setReviewFilter('middle')}>中评（{middleReviewCount}）</button>
-            <button type="button" aria-pressed={reviewFilter === 'poor'} className={reviewFilter === 'poor' ? 'is-active' : ''} onClick={() => setReviewFilter('poor')}>差评（{poorReviewCount}）</button>
-          </div>
-          {visibleReviews.length ? <div className="review-list">{visibleReviews.map((review) => <article className="review-item" key={review.id}>
-            <AvatarMark initials={review.initials} size="sm" />
-            <div className="review-item__body">
-              <div className="review-item__heading"><strong>{review.author}</strong><span className="rating-mark"><Star size={13} />{review.rating.toFixed(1)}</span><time className="client-muted" dateTime={review.date}>{review.date}</time></div>
-              <ReviewContent content={review.content} />
-              {review.images?.length ? <ImageLightbox overlayId={`companion-review-${review.id}`} images={review.images} label={`${review.author}的评价图片`}>{(openImage) => <div className="review-item__images" aria-label="评价图片">{review.images?.map((image, index) => <button type="button" className="review-item__image-button" key={`${review.id}-${image}`} aria-label={`查看评价图片 ${index + 1}`} onClick={() => openImage(index)}><img data-demo-image={demoImageKind(image)} src={image} alt={`${review.author}的评价图片 ${index + 1}`} loading="lazy" /></button>)}</div>}</ImageLightbox> : null}
-            </div>
-          </article>)}</div> : <div className="client-inline-empty"><p>暂无符合条件的评价</p><button type="button" className="client-button client-button--secondary" onClick={() => setReviewFilter('all')}>查看全部评价</button></div>}
+          <ReviewList source="companion" reviews={reviews} filter={reviewFilter} onChange={setReviewFilter} />
         </section>}
 
         {activeTab === 'gifts' && <section className="detail-list-section" aria-label="礼物墙">

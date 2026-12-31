@@ -1,7 +1,7 @@
 import type { RechargeCoupon } from '../../data/storeMockData'
 import { OrderServiceRecords } from '../../components/OrderServiceRecords'
 import { TableActionLabel } from '../../components/TableActionLabel'
-import { GenderAgeBadge } from '../../components/GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { useEffect, useState } from 'react'
 import { Clock3, MessageCircle } from 'lucide-react'
 import { AvatarMark } from '../../components/AvatarMark'

@@ -22,8 +22,6 @@
 [data-prototype-palette="high-fidelity"] .client-profile-popover__wealth:hover { background: light-dark(rgb(255 255 255 / 76%), rgb(39 43 52 / 0.76)); }
 [data-prototype-palette="high-fidelity"] .client-profile-popover__wealth-heading > span { color: light-dark(#4e5969, var(--prototype-text, #f1f2f5)); font-weight: 600; }
 [data-prototype-palette="high-fidelity"] .client-profile-popover__wealth-heading svg { color: light-dark(#c09100, var(--prototype-danger, #ff918c)); }
-[data-prototype-palette="high-fidelity"] .client-profile-popover__wealth-progress { height: 7px; background: light-dark(rgb(158 164 181 / 18%), rgb(39 43 52 / 0.18)); }
-[data-prototype-palette="high-fidelity"] .client-profile-popover__wealth-progress > span { background: linear-gradient(90deg, light-dark(#ffd60a, #412b32), light-dark(#ffb832, #412b32)); }
 [data-prototype-palette="high-fidelity"] .client-profile-popover__wealth-caption { color: light-dark(#667282, var(--prototype-text-muted, #a8b0be)); }
 [data-prototype-palette="high-fidelity"] .client-profile-popover__balances { gap: 8px; }
 [data-prototype-palette="high-fidelity"] .client-profile-popover__asset { border: 0; border-radius: 16px; padding: 10px 12px; background: light-dark(rgb(255 255 255 / 60%), rgb(39 43 52 / 0.6)); }

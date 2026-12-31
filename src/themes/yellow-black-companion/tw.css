@@ -21,3 +21,25 @@
   --color-companion-dark-rating: #FFC276;
   --color-companion-dark-progress-track: #404857;
 }
+
+@theme {
+  --color-companion-age-male: #EAF5FF;
+  --color-companion-age-male-icon: #42A5FF;
+  --color-companion-age-female: #FFEBF3;
+  --color-companion-age-female-icon: #F44D9C;
+  --color-companion-club-rating: #FFF2BD;
+  --color-companion-club-star: #FF7821;
+  --color-companion-club-score: #A84A00;
+}
+
+@theme {
+  --spacing-companion-compact: 30px;
+  --spacing-companion-toolbar: 38px;
+  --spacing-companion-filter: 36px;
+  --radius-companion-filter: 10px;
+  --radius-companion-review: 14px;
+  --color-companion-filter-selection: #FFF9DB;
+  --color-companion-review-star: #FF6725;
+  --color-companion-score-track: #F1F2F8;
+  --color-companion-download-fill: #D6A600;
+}

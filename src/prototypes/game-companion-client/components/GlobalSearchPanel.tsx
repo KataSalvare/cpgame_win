@@ -1,5 +1,5 @@
 import { getMockUserId } from '../data/userId'
-import { GenderAgeBadge } from './GenderAgeBadge'
+import { GenderAgeBadge } from '@/themes/yellow-black-companion/components'
 import { useEffect, useMemo, useState } from 'react'
 import { useDialogFocus } from '@/components/WindowsClient/useDialogFocus'
 import { Clock3, Search, Star, Trash2, UsersRound } from 'lucide-react'

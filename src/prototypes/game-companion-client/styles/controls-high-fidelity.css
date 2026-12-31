@@ -31,7 +31,7 @@
 }
 
 /* Apply the theme glass surfaces to existing compact action buttons in these workflows. */
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button.client-button:not(:disabled) {
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:where(:not(.yb-glass-button--compact, .yb-glass-button--toolbar)).client-button:not(:disabled) {
   border: 0;
   border-radius: 9999px;
   color: light-dark(#35322a, var(--prototype-text, #f1f2f5));
@@ -40,34 +40,25 @@
   backdrop-filter: blur(12px);
   transition: filter 160ms ease, transform 160ms ease;
 }
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button.client-button--primary:not(:disabled) {
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:where(:not(.yb-glass-button--compact, .yb-glass-button--toolbar)).client-button--primary:not(:disabled) {
   color: #332800;
   background: var(--yb-glass-primary);
   box-shadow: var(--yb-glass-primary-shadow);
 }
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:not(:disabled):hover { filter: brightness(1.05); transform: none; }
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:not(:disabled):active { transform: translateY(1px); }
-[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:focus-visible { outline: 2px solid #5b4a00; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { [data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button { transition: none; } }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:where(:not(.yb-glass-button--compact, .yb-glass-button--toolbar)):not(:disabled):hover { filter: brightness(1.05); transform: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:where(:not(.yb-glass-button--compact, .yb-glass-button--toolbar)):not(:disabled):active { transform: translateY(1px); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:where(:not(.yb-glass-button--compact, .yb-glass-button--toolbar)):focus-visible { outline: 2px solid #5b4a00; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { [data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:where(:not(.yb-glass-button--compact, .yb-glass-button--toolbar)) { transition: none; } }
 
 [data-prototype-palette="high-fidelity"] .game-companion-client .companion-detail-page__actions .companion-detail-page__gift { border: 0; background: transparent; box-shadow: none; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .companion-detail-page__gift img { display: block; width: 48px; height: 48px; object-fit: contain; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .companion-detail-page--panel .companion-detail-page__actions .client-button.companion-detail-page__gift { border: 0; background: transparent; box-shadow: none; }
 
+[data-prototype-palette="high-fidelity"] .review-item__content { color: inherit; font-size: inherit; }
+
 /* 用户主页评价与礼物使用白色内容卡片和冷灰底。 */
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .detail-list-section { padding-top: 0; }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-filters { flex-wrap: nowrap; gap: 8px; overflow-x: auto; margin: 0; padding-bottom: 2px; }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-filters button { flex: 0 0 auto; min-height: 36px; border: 1px solid transparent; border-radius: 10px; background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#657184, var(--prototype-text-muted, #a8b0be)); font-weight: 400; }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-filters button.is-active { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff9db, var(--prototype-surface, #272b34)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
 [data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-list { gap: 10px; border: 0; background: transparent; }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item { border: 0; border-radius: 14px; padding: 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item > .client-avatar { border-radius: 50%; }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__heading { flex-wrap: wrap; gap: 5px 9px; }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__heading .rating-mark { margin-left: auto; color: light-dark(#a84a00, var(--prototype-danger, #ff918c)); }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__heading .rating-mark svg { fill: light-dark(#ff6725, currentColor); }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__heading time { flex-basis: 100%; margin-left: 0; color: light-dark(#4e5969, var(--prototype-text-muted, #a8b0be)); }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__body .review-item__content { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 14px; }
-[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__images img { border: 0; border-radius: 8px; }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall { gap: 10px; }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__item { min-height: 150px; justify-content: center; border: 0; border-radius: 14px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__art { width: 72px; height: 72px; background: transparent; }
@@ -75,8 +66,6 @@
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__color-art { display: block; font-size: 48px; line-height: 1; }
 [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__count { color: light-dark(#4e5969, var(--prototype-text-muted, #a8b0be)); }
 [data-prototype-palette="high-fidelity"] .club-reviews-panel .club-review-scores { border: 0; border-radius: 14px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
-[data-prototype-palette="high-fidelity"] .club-reviews-panel .club-review-score__track { background: light-dark(#f1f2f8, var(--client-dark-input, #1c1f27)); }
-[data-prototype-palette="high-fidelity"] .club-reviews-panel .club-review-score__track span { background: #ffd60a; }
 [data-prototype-palette="high-fidelity"] .club-reviews-panel .club-review-score strong { color: light-dark(#ff6725, var(--prototype-danger, #ff918c)); }
 
 [data-prototype-palette="high-fidelity"] .club-qualification-dialog { overflow: hidden; border: 0; border-radius: 20px; background: linear-gradient(180deg, light-dark(#ffed99, var(--client-dark-selection, #393523)) 0%, light-dark(#f7f3df, var(--client-dark-input, #1c1f27)) 27%, light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)) 55%); }
@@ -100,16 +89,3 @@
 [data-prototype-palette="high-fidelity"] .club-qualification__license svg { margin-top: 12px; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .club-qualification-dialog > .windows-dialog-panel__content { background: transparent; }
 [data-prototype-palette="high-fidelity"] .game-companion-client .windows-dialog-panel.club-qualification-dialog { background: linear-gradient(180deg, light-dark(#ffed99, var(--client-dark-selection, #393523)) 0%, light-dark(#f7f3df, var(--client-dark-input, #1c1f27)) 27%, light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)) 55%); }
-
-/* Verified identity uses the supplied badge artwork in high-fidelity mode. */
-[data-prototype-palette="high-fidelity"] .game-companion-client .verified-identity-badge {
-  display: inline-block;
-  flex: none;
-  width: 52px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  background: url('../assets/verified-badge.webp') center / contain no-repeat;
-  font-size: 0;
-  vertical-align: middle;
-}

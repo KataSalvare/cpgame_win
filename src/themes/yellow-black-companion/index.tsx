@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { MessageSquare, Home, Users, Star } from 'lucide-react'
 import { DesignMdBatchShowcase, type BatchShowcaseConfig } from '../../common/DesignMdBatchShowcase'
-import { Avatar, Badge, Button, Card, CompanionTheme, Conversation, Dialog, Menu, Message, NoticeDialog, Navigation, SegmentedControl, Switch, Tag, TextField } from './components'
+import { Avatar, Badge, FilterChip, GlassButton, ProgressBar, ReviewCard, ClubRating, GenderAgeBadge, IdentityBadge, Button, Card, CompanionTheme, Conversation, Dialog, Menu, Message, NoticeDialog, Navigation, SegmentedControl, Switch, Tag, TextField } from './components'
 import theme from './theme.json'
 import preview from './assets/preview.svg?url'
 import WindowsSamples from './WindowsSamples'
@@ -11,6 +11,46 @@ import './style.css'
 type Display = Omit<BatchShowcaseConfig, 'previewImages'> & { previewImages: Array<{ type: string; path: string }> }
 const display = theme.display as Display
 const config: BatchShowcaseConfig = { ...display, source: theme.source, previewImages: [{ type: 'local-preview', url: preview }] }
+function ReviewSamples() {
+  const [filter, setFilter] = useState('全部')
+  const [progress, setProgress] = useState(60)
+  const reviews = [
+    { author: '晚风', rating: 4.9, text: '讲解很清楚，最后一局配合得很顺。', group: '好评' },
+    { author: '林间', rating: 3.5, text: '开局等了一会儿，后面配合还可以。', group: '中评' },
+  ]
+  const visible = reviews.filter(review => filter === '全部' || filter === review.group)
+  const average = visible.reduce((sum, review) => sum + review.rating, 0) / visible.length
+  return <div className="yb-review-examples">
+    <div className="yb-sample-filters" role="group" aria-label="评价筛选">
+      {['全部', '好评', '中评'].map(item =>
+        <FilterChip key={item} selected={filter === item} onClick={() => setFilter(item)}>{item}</FilterChip>)}
+    </div>
+    <div className="yb-sample-reviews">
+      {visible.map(review => <ReviewCard key={review.author} avatar={<Avatar>{review.author[0]}</Avatar>}
+        author={review.author} rating={review.rating} date="2026-10-28">{review.text}</ReviewCard>)}
+    </div>
+    <ProgressBar variant="score" label="评价得分" value={average} max={5} />
+    <div className="yb-row">
+      <GlassButton size="compact" variant="primary" disabled={progress >= 100} onClick={() => setProgress(value => Math.min(100, value + 20))}>增加进度</GlassButton>
+      <GlassButton size="toolbar" disabled={!progress} onClick={() => setProgress(0)}>重置</GlassButton>
+      <span>{progress}%</span>
+    </div>
+    {(['wealth', 'quick', 'download'] as const).map((variant, index) =>
+      <ProgressBar key={variant} variant={variant} label={['财富等级', '快捷面板', '更新下载'][index]} value={progress} />)}
+  </div>
+}
+
+function ProfileSamples() {
+  return <div className="yb-row">
+    <GenderAgeBadge gender="男" age={24} />
+    <GenderAgeBadge gender="女" age={26} />
+    <IdentityBadge kind="verified" />
+    <IdentityBadge kind="owned" />
+    <ClubRating rating={4.9} cover />
+    <ClubRating rating={4.8} />
+  </div>
+}
+
 function ComponentSamples() {
   const [noticeDialog, setNoticeDialog] = useState(false); const [skipNotice, setSkipNotice] = useState(false); const [tab, setTab] = useState('会话'); const [enabled, setEnabled] = useState(true); const [nav, setNav] = useState('消息'); const [conversation, setConversation] = useState('认真玩玩'); const [dialog, setDialog] = useState(false); const [notice, setNotice] = useState('')
   const show = (message: string) => setNotice(message)
@@ -22,6 +62,8 @@ function ComponentSamples() {
       <article className="yb-block yb-wide"><h3>按钮类型</h3><div className="yb-state-grid"><div><span>主要</span><Button variant="primary">确认</Button></div><div><span>次要</span><Button>取消</Button></div><div><span>白灰</span><Button variant="soft">返回</Button></div><div><span>危险</span><Button variant="danger">删除</Button></div></div></article>
       <article className="yb-block"><h3>输入框</h3><TextField label="搜索" placeholder="搜索用户或俱乐部"/><TextField label="昵称" error="请输入昵称" placeholder="请输入昵称"/><TextField label="禁用" disabled value="暂不可编辑" readOnly/></article>
       <article className="yb-block"><h3>筛选与状态</h3><SegmentedControl label="列表类型" options={[{value:'会话',label:'会话'},{value:'好友',label:'好友'}]} value={tab} onChange={setTab}/><div className="yb-row"><Tag tone="online">✓ 在线</Tag><Tag>待服务</Tag><Badge label="8 条未读消息">8</Badge></div><Switch label="消息提醒" checked={enabled} onChange={setEnabled}/></article>
+      <article className="yb-block yb-wide"><h3>身份标识与俱乐部评分</h3><ProfileSamples /></article>
+      <article className="yb-block yb-wide"><h3>评价与进度</h3><ReviewSamples /></article>
       <article className="yb-block"><h3>导航</h3><Navigation value={nav} onChange={setNav} items={[{value:'首页',label:'首页',icon:<Home size={16}/>},{value:'消息',label:'消息',icon:<MessageSquare size={16}/>,badge:8},{value:'我的房间',label:'我的房间',icon:<Users size={16}/>}]} /></article>
       <article className="yb-block"><h3>会话</h3><Conversation selected={conversation === '认真玩玩'} onClick={() => setConversation('认真玩玩')} avatar={<Avatar>玩</Avatar>} title="认真玩玩" description="一起开黑吗？" trailing={<Badge>2</Badge>}/><Conversation selected={conversation === '晚风'} onClick={() => setConversation('晚风')} avatar={<Avatar alternate>晚</Avatar>} title="晚风" description="现在可以玩" trailing={<small>18:20</small>}/></article>
       <article className="yb-block yb-wide"><h3>消息</h3><div className="yb-chat"><Message avatar={<Avatar alternate>晚</Avatar>}>要一起玩吗？</Message><Message self avatar={<Avatar>玩</Avatar>}>好呀，一起开黑！</Message><div className="yb-share"><strong>王者上分</strong><span>语音房 · 在线</span><Button variant="primary" onClick={() => show('已选择进入房间')}>进入房间</Button></div></div></article>
@@ -57,6 +99,8 @@ function DarkSamples() {
         <span className="yb-dark-samples__button" style={{ background: materials.selectedGlass, boxShadow: materials.selectedRim, color: semantic.onBrand }}>已选游戏</span>
         <span className="yb-dark-samples__button" style={{ background: semantic.selection, color: semantic.brand, border: `1px solid ${semantic.brand}` }}>已选队友</span>
       </div>
+      <div className="yb-dark-samples__card yb-kit yb-kit--dark"><ProfileSamples /></div>
+      <div className="yb-kit yb-kit--dark"><ReviewSamples /></div>
       <div className="yb-dark-samples__card" aria-label="暗黑订单状态">
         {statusLabels.map(([label, status]) => <span key={label} className="yb-dark-samples__status" style={{ background: status.background, color: status.text, borderColor: status.border }}>{label}</span>)}
       </div>

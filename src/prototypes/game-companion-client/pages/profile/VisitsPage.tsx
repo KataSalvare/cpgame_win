@@ -1,4 +1,4 @@
-import { GenderAgeBadge } from '../../components/GenderAgeBadge'
+import { GenderAgeBadge, GlassButton } from '@/themes/yellow-black-companion/components'
 import { MenuIcon } from '../../components/MenuIcon'
 import { AvatarMark } from '../../components/AvatarMark'
 import { UserNameWithLevel } from '../../components/UserNameWithLevel'
@@ -37,7 +37,7 @@ export function VisitsPage({ visitTab, setVisitTab, footprints, visitors, roomVi
   setConfirmClearVisitRecords: (value: boolean) => void
 }) {
   return <section className="personal-module">
-    <div className="personal-record-tabs-row"><div className="personal-record-tabs" role="tablist" aria-label="访问记录类型">{([{ id: 'footprints', label: '足迹', count: footprints.length }, { id: 'visitors', label: '访客', count: visitors.length }, { id: 'rooms', label: '进房记录', count: roomVisits.length }] as const).map((tab) => <button type="button" role="tab" aria-selected={visitTab === tab.id} className={visitTab === tab.id ? 'is-active' : ''} key={tab.id} onClick={() => setVisitTab(tab.id)}>{tab.label}<span>{tab.count}</span></button>)}</div><button type="button" className="client-button client-button--secondary client-button--small" onClick={() => setConfirmClearVisitRecords(true)} disabled={!footprints.length && !visitors.length && !roomVisits.length}><MenuIcon name="trash" size={14} />一键清除</button></div>
+    <div className="personal-record-tabs-row"><div className="personal-record-tabs" role="tablist" aria-label="访问记录类型">{([{ id: 'footprints', label: '足迹', count: footprints.length }, { id: 'visitors', label: '访客', count: visitors.length }, { id: 'rooms', label: '进房记录', count: roomVisits.length }] as const).map((tab) => <button type="button" role="tab" aria-selected={visitTab === tab.id} className={visitTab === tab.id ? 'is-active' : ''} key={tab.id} onClick={() => setVisitTab(tab.id)}>{tab.label}<span>{tab.count}</span></button>)}</div><GlassButton size="toolbar" className="client-button--small" onClick={() => setConfirmClearVisitRecords(true)} disabled={!footprints.length && !visitors.length && !roomVisits.length}><MenuIcon name="trash" size={14} />一键清除</GlassButton></div>
     <VisitList tab={visitTab} records={visitTab === 'footprints' ? footprints : visitTab === 'visitors' ? visitors : roomVisits} />
   </section>
 }

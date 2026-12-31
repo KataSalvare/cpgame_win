@@ -70,3 +70,7 @@
 .yb-dark-samples__button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 9999px; font-size: 14px; font-weight: 600; }
 .yb-dark-samples__status { display: inline-flex; gap: 6px; align-items: center; border: 1px solid; border-radius: 4px; padding: 3px 7px; font-size: 12px; }
 .yb-dark-samples__status::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+
+.yb-review-examples { display: grid; gap: 12px; max-width: 480px; padding: 16px; background: light-dark(#f6f7fd, #15171d); border-radius: 14px; }
+.yb-sample-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.yb-sample-reviews { display: grid; gap: 10px; }

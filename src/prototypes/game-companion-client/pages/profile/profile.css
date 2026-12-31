@@ -146,7 +146,7 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .personal-favorite-card__body > small { display: flex; align-items: center; gap: 5px; color: var(--client-muted); font-size: 12px; }
 .personal-favorite-user-meta { display: flex; min-width: 0; align-items: center; gap: 7px; color: var(--client-muted); font-size: 12px; }
 .personal-favorite-user-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.personal-favorite-user-meta .gender-age-badge { padding: 3px 6px; }
+.personal-favorite-user-meta .yb-age { padding: 3px 6px; }
 .personal-favorite-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .personal-favorite-tags > span { border: 1px solid var(--client-border); border-radius: 4px; padding: 2px 5px; color: var(--client-muted); font-size: 12px; }
 .personal-favorite-status { width: 6px; height: 6px; border-radius: 50%; background: var(--prototype-text-subtle, #9ca3af); }
@@ -189,8 +189,6 @@ button.account-metric:focus-visible { outline: 2px solid var(--client-primary); 
 .personal-wealth-current__progress > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .personal-wealth-current__progress > div:first-child span, .personal-wealth-current__progress small { color: var(--client-muted); font-size: 12px; }
 .personal-wealth-current__progress > div:first-child strong { font-size: 18px; font-weight: 600; }
-.personal-wealth-progress { height: 8px; overflow: hidden; border-radius: 5px; background: var(--prototype-canvas, #f3f4f6); }
-.personal-wealth-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--prototype-primary, #374151); }
 .personal-wealth-benefits { display: grid; gap: 14px; padding: 20px; }
 .personal-wealth-benefits .client-section-heading h2 { margin: 3px 0 0; font-size: 16px; }
 .personal-wealth-table-wrap { overflow-x: auto; }
