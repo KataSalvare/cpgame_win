@@ -1,0 +1,47 @@
+/* 语音房高保真：沿用消息页的分栏和会话视觉。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__main:has(.voice-page) { padding: 4px; background: light-dark(#ececec, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-workspace { gap: 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .voice-page :is(.voice-room-tree, .voice-stage, .room-chat-panel) { border: 0; border-radius: 8px; }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-room-tree { background: light-dark(#f1f2f8, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .voice-page :is(.voice-stage, .room-chat-panel) { background: light-dark(#f6f7fd, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-owner-card { border: 0; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-room-search { border: 0; border-radius: 999px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-room-search:focus-within { box-shadow: inset 0 0 0 2px #4e5969; }
+[data-prototype-palette="high-fidelity"] .voice-page :is(.voice-room-heading-row:hover, .voice-subchannel > .voice-subchannel__heading-row:hover, .voice-channel-member:hover) { background: light-dark(#e9ebf1, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-subchannel.is-active > .voice-subchannel__heading-row { background: light-dark(#fff, var(--prototype-surface, #272b34)); box-shadow: inset 3px 0 #4e5969; }
+[data-prototype-palette="high-fidelity"] .voice-page :is(.voice-stage__header, .voice-stage__footer, .room-chat-panel > header, .room-chat-panel__announcement) { border: 0; }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-stage__footer { background: transparent; }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-seat { border: 0; background: light-dark(#e9ebf3, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-seat.is-occupied { background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-seat.is-speaking { box-shadow: inset 0 0 0 2px light-dark(#ffd60a, var(--prototype-border, #3c424f)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-seat__empty { border: 0; background: light-dark(#dfe2eb, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .voice-page :is(.voice-members-entry, .voice-mode-trigger, .voice-more-trigger, .voice-create-group-entry, .voice-owner-card__support) { border: 0; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .room-chat-panel__announcement { margin: 0 12px; border-radius: 8px; background: #d9363e; color: #fff; }
+[data-prototype-palette="high-fidelity"] .voice-page .room-chat-panel__messages :is(.social-message__text, .social-message__image, .social-message__gift, .social-message__voice) { border: 0; border-radius: 8px; background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .voice-page .room-chat-panel__messages .social-message.is-self .social-message__voice { background: #ffd60a; }
+[data-prototype-palette="high-fidelity"] .voice-page .room-chat-system-notice { background: light-dark(#e9ebf3, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .voice-page .room-chat-composer { margin: 0 12px 12px; border: 0; border-radius: 16px; padding: 10px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .room-chat-send { border:1px solid light-dark(rgb(255 255 255 / 90%), rgb(100 110 128 / 0.9)); border-radius:999px; background:var(--yb-glass-primary, linear-gradient(155deg, rgb(255 239 139 / 94%), rgb(255 214 10 / 78%) 52%, rgb(243 190 0 / 72%))); box-shadow:var(--yb-glass-primary-shadow, inset 0 1px 2px rgb(255 255 255 / 85%), inset 0 -2px 5px rgb(157 112 0 / 12%), 0 3px 9px rgb(165 124 0 / 16%)); color:#332800; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+[data-prototype-palette="high-fidelity"] .voice-page .room-chat-send:not(:disabled):hover { filter:brightness(1.05); }
+[data-prototype-palette="high-fidelity"] .voice-page .room-chat-send:disabled { color: light-dark(#69717e, var(--prototype-text-muted, #a8b0be)); opacity: 1; }
+[data-prototype-palette="high-fidelity"] :is(.messages-page, .club-support-chat) .chat-send-button:disabled { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: #ffd60a; color: #69717e; opacity: 1; }
+[data-prototype-palette="high-fidelity"] .voice-page button:focus-visible { outline: 2px solid #1d2129; outline-offset: 2px; }
+
+[data-prototype-palette="high-fidelity"] .voice-page .voice-owner-card > .client-avatar { overflow: hidden; border: 0; border-radius: 50%; background: transparent; }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-owner-card > .client-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; }
+.voice-members-drawer__header { gap: 12px; }
+.voice-members-drawer__search { width: min(340px, 45%); margin: 0 0 0 auto; }
+.voice-members-drawer__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.voice-members-row { min-height: 64px; padding: 10px 12px; }
+.voice-members-row__avatar .client-avatar { width: 40px; height: 40px; flex-basis: 40px; border-radius: 50%; }
+.voice-members-row__name { font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-members-drawer { border: 0; border-radius: 12px 12px 0 0; background: light-dark(#f6f7fd, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-members-drawer__header { border: 0; }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-members-drawer__search { border: 0; border-radius: 999px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-members-row { border: 0; border-radius: 8px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-members-row:hover { background: light-dark(#e9ebf3, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .voice-page .voice-members-row__role { border: 0; background: light-dark(#f1f2f8, var(--client-dark-input, #1c1f27)); }
+
+/* 房间树中用留白区分房间和成员。 */
+.voice-channel-members { gap: 0; padding-top: 0; padding-bottom: 0; }
+.voice-channel-member { min-height: 32px; }

@@ -1,0 +1,104 @@
+/* 啄木鸟工单 */
+.woodpecker-page { gap: 18px; }
+.woodpecker-page__heading { align-items: center; }
+.woodpecker-tabs-row { display: flex; align-items: center; gap: 16px; }
+.woodpecker-tabs { flex: 0 0 auto; min-width: 0; }
+.woodpecker-submit-button { flex: 0 0 auto; margin: 0 0 8px auto; }
+.woodpecker-info { position: relative; flex: 0 0 auto; margin-bottom: 8px; }
+.woodpecker-info__button { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--client-muted); cursor: help; }
+.woodpecker-info__button:hover, .woodpecker-info__button:focus-visible { color: var(--client-text); }
+.woodpecker-info__button:focus-visible { outline: 2px solid var(--client-text-secondary, #4b5563); outline-offset: 2px; }
+.woodpecker-info__tooltip { position: absolute; z-index: 120; top: calc(100% + 8px); right: 0; width: 320px; max-width: 80vw; border: 1px solid var(--client-border); border-radius: 6px; padding: 12px; background: var(--client-surface); color: var(--client-text); font-size: 14px; line-height: 1.6; box-shadow: 0 2px 8px rgba(17, 24, 39, .12); opacity: 0; visibility: hidden; pointer-events: none; }
+.woodpecker-info:hover .woodpecker-info__tooltip, .woodpecker-info:focus-within .woodpecker-info__tooltip { opacity: 1; visibility: visible; }
+
+.woodpecker-panel { display: grid; gap: 16px; }
+.woodpecker-filter-row { display: flex; align-items: center; gap: 8px; }
+.woodpecker-filter { min-height: 32px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; background: var(--client-surface); color: var(--client-muted); font: inherit; font-size: 14px; cursor: pointer; }
+.woodpecker-filter.is-active { border-color: var(--client-text); background: light-dark(#e5e7eb, var(--client-dark-input, #1c1f27)); color: var(--client-text); font-weight: 600; }
+.woodpecker-count { margin-left: auto; color: var(--client-muted); font-size: 12px; }
+.woodpecker-ticket-list { display: grid; gap: 12px; }
+.voice-group-dialog .social-form-field + .social-form-field { margin-top: 16px; }
+.woodpecker-ticket { display: grid; gap: 14px; padding: 18px 20px; }
+.woodpecker-ticket__header { display: flex; align-items: center; gap: 12px; }
+.woodpecker-ticket__header > strong { font-size: 14px; }
+.woodpecker-ticket__header time, .woodpecker-ticket__time { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--client-muted); font-size: 12px; }
+.woodpecker-status { border: 1px solid var(--client-border); border-radius: 4px; padding: 2px 7px; color: var(--client-muted); font-size: 12px; }
+.woodpecker-status--done { border-color: #9ca3af; color: var(--client-text-secondary, #4b5563); }
+.woodpecker-status--pending { background: light-dark(#f9fafb, var(--prototype-surface, #272b34)); }
+.woodpecker-ticket__fields { display: grid; gap: 8px; margin: 0; }
+.woodpecker-ticket__fields > div { display: grid; grid-template-columns: 98px minmax(0, 1fr); gap: 12px; line-height: 1.5; }
+.woodpecker-ticket__fields dt { color: var(--client-muted); }
+.woodpecker-ticket__fields dd { min-width: 0; margin: 0; color: var(--client-text); }
+.woodpecker-ticket__attachments { display: flex; gap: 8px; }
+.woodpecker-ticket__attachments > button { display: grid; width: 96px; min-height: 92px; grid-template-rows: 64px auto; gap: 4px; overflow: hidden; border: 1px solid var(--client-border); border-radius: 6px; padding: 4px; background: light-dark(#f9fafb, var(--prototype-surface, #272b34)); color: var(--client-muted); font: inherit; font-size: 14px; cursor: zoom-in; }
+.woodpecker-ticket__attachments img { display: block; width: 100%; height: 64px; object-fit: cover; }
+.woodpecker-ticket__attachments span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.woodpecker-response { display: grid; gap: 8px; border: 1px solid var(--client-border); border-radius: 8px; background: light-dark(#f9fafb, var(--prototype-surface, #272b34)); padding: 14px 16px; }
+.woodpecker-response h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.woodpecker-response p { margin: 0; line-height: 1.6; }
+.woodpecker-response__feedback { display: flex; justify-content: flex-end; gap: 16px; }
+.woodpecker-response__feedback button { display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 3px; background: transparent; color: var(--client-muted); font: inherit; cursor: pointer; }
+.woodpecker-response__feedback button[aria-pressed="true"] { color: var(--client-text); font-weight: 600; }
+.woodpecker-ticket__footer { display: flex; justify-content: space-between; align-items: center; color: var(--client-muted); font-size: 12px; }
+.woodpecker-submitter, .woodpecker-user-identity { display: inline-flex; align-items: center; gap: 8px; }
+.woodpecker-submitter > strong { font-size: 14px; font-weight: 500; }
+.woodpecker-user-identity__id { color: var(--client-muted); }
+.woodpecker-search { display: grid; grid-template-columns: minmax(180px, 1fr) auto; gap: 8px; align-items: center; }
+.woodpecker-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.woodpecker-search input, .woodpecker-form__field input, .woodpecker-form__field select, .woodpecker-form__field textarea { width: 100%; min-width: 0; border: 1px solid var(--client-border); border-radius: 6px; background: var(--client-surface); color: var(--client-text); font: inherit; }
+.woodpecker-search input, .woodpecker-form__field input, .woodpecker-form__field select { min-height: 40px; padding: 0 12px; }
+.game-companion-client .woodpecker-search > .client-button { height: 40px; min-height: 40px; }
+.woodpecker-user-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.woodpecker-user-search > button { display: inline-flex; align-items: center; gap: 6px; }
+.woodpecker-user-result { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--client-text); }
+.woodpecker-user-result > span:last-child { color: var(--client-muted); }
+.woodpecker-user-not-found { margin: 0; color: var(--client-muted); font-size: 12px; }
+.woodpecker-search input::placeholder, .woodpecker-form__field input::placeholder, .woodpecker-form__field textarea::placeholder { color: light-dark(#9ca3af, var(--prototype-text-muted, #a8b0be)); }
+.woodpecker-search input:focus, .woodpecker-form__field input:focus, .woodpecker-form__field select:focus, .woodpecker-form__field textarea:focus { border-color: #6b7280; outline: 2px solid rgba(107,114,128,.16); }
+.woodpecker-empty { display: grid; min-height: 280px; align-content: center; justify-items: center; gap: 12px; border: 1px solid var(--client-border); border-radius: 8px; background: var(--client-surface); color: var(--client-muted); }
+.woodpecker-empty strong { color: var(--client-text); font-size: 14px; }
+.woodpecker-form { display: grid; gap: 20px; }
+.woodpecker-form__fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
+.woodpecker-form__fieldset legend, .woodpecker-form__field > span, .woodpecker-form__field > label, .woodpecker-attachments > div:first-child { margin-bottom: 10px; font-size: 14px; }
+.woodpecker-form__fieldset legend > span, .woodpecker-form__field b { margin-right: 6px; color: light-dark(#c9362b, var(--prototype-danger, #ff918c)); font-weight: 600; }
+.woodpecker-choice-row { display: flex; gap: 10px; }
+.woodpecker-choice-row label { display: inline-flex; min-height: 38px; align-items: center; gap: 7px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; color: var(--client-muted); cursor: pointer; }
+.woodpecker-choice-row label.is-selected { border-color: #6b7280; background: light-dark(#f3f4f6, var(--client-dark-input, #1c1f27)); color: var(--client-text); }
+.woodpecker-choice-row input { accent-color: #374151; }
+.woodpecker-form__field { position: relative; display: grid; gap: 8px; }
+.woodpecker-form__field > span { margin: 0; }
+.woodpecker-form__field textarea { min-height: 150px; resize: vertical; padding: 12px; }
+.woodpecker-form__field > small { position: absolute; right: 12px; bottom: 10px; color: var(--client-muted); font-size: 12px; }
+.woodpecker-attachments { display: grid; gap: 8px; }
+.woodpecker-attachments__list { display: flex; flex-wrap: wrap; gap: 10px; }
+.woodpecker-attachments__add { display: grid; width: 112px; height: 104px; align-content: center; justify-items: center; gap: 8px; border: 1px solid var(--client-border); border-radius: 8px; background: light-dark(#f9fafb, var(--prototype-surface, #272b34)); color: var(--client-muted); font: inherit; cursor: pointer; }
+.woodpecker-attachment { display: inline-flex; max-width: 260px; min-height: 44px; align-items: center; gap: 6px; border: 1px solid var(--client-border); border-radius: 6px; padding: 3px 8px 3px 3px; font-size: 12px; }
+.woodpecker-attachment__preview { display: block; width: 38px; height: 38px; overflow: hidden; border: 0; border-radius: 4px; padding: 0; background: light-dark(#f3f4f6, var(--client-dark-input, #1c1f27)); cursor: zoom-in; }
+.woodpecker-attachment__preview img { width: 100%; height: 100%; object-fit: cover; }
+.woodpecker-attachment button { display: grid; width: 22px; height: 22px; place-items: center; border: 0; background: transparent; color: var(--client-muted); cursor: pointer; }
+.woodpecker-attachment .woodpecker-attachment__preview { flex: 0 0 auto; }
+
+.image-lightbox-host { display: contents; }
+.image-lightbox { position: fixed; inset: 0; z-index: 11000; display: grid; width: 100%; height: 100%; place-items: center; background: rgb(10 12 18 / 94%); }
+.image-lightbox__content { box-sizing: border-box; display: grid; width: 100%; height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; align-content: center; gap: 18px; padding: 76px 64px 28px; }
+.image-lightbox__content { pointer-events: none; }
+.image-lightbox__stage img, .image-lightbox__thumbnails { pointer-events: auto; }
+.image-lightbox__stage { display: grid; min-height: 0; place-items: center; overflow: hidden; }
+.image-lightbox__stage img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.image-lightbox__thumbnails { display: flex; min-height: 58px; justify-content: center; gap: 10px; overflow-x: auto; border-radius: 14px; padding: 8px 12px; background: light-dark(rgb(255 255 255 / 10%), rgb(39 43 52 / 0.1)); }
+.image-lightbox__thumbnails button { display: grid; width: 64px; height: 48px; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid light-dark(rgb(255 255 255 / 42%), rgb(100 110 128 / 0.42)); border-radius: 8px; padding: 2px; background: light-dark(rgb(255 255 255 / 14%), rgb(39 43 52 / 0.14)); cursor: pointer; }
+.image-lightbox__thumbnails button.is-selected { border: 2px solid light-dark(#fff, var(--prototype-border, #3c424f)); padding: 1px; }
+.image-lightbox__thumbnails button:focus-visible, .image-lightbox__close:focus-visible { outline: 2px solid light-dark(#fff, var(--prototype-border, #3c424f)); outline-offset: 2px; }
+.image-lightbox__thumbnails img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.image-lightbox__close { position: absolute; top: 24px; right: 28px; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid light-dark(rgb(255 255 255 / 42%), rgb(100 110 128 / 0.42)); border-radius: 50%; background: light-dark(rgb(255 255 255 / 12%), rgb(39 43 52 / 0.12)); color: #fff; cursor: pointer; }
+.review-item__image-button { display: block; width: 96px; height: 64px; overflow: hidden; border: 0; border-radius: 5px; padding: 0; background: transparent; cursor: zoom-in; }
+.review-item__image-button img { width: 100%; height: 100%; object-fit: cover; }
+.personal-life-photo-stage { width: 100%; border: 0; padding: 0; cursor: zoom-in; }
+.personal-life-photo-stage:focus-visible, .review-item__image-button:focus-visible, .woodpecker-ticket__attachments > button:focus-visible, .woodpecker-attachment__preview:focus-visible { outline: 2px solid var(--prototype-text-secondary, #4b5563); outline-offset: 2px; }
+.woodpecker-file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.woodpecker-anonymous { display: inline-flex; align-items: center; gap: 8px; color: var(--client-text); cursor: pointer; }
+.woodpecker-anonymous input { accent-color: var(--client-primary); }
+.woodpecker-anonymous-group { display: grid; justify-items: start; gap: 8px; }
+.woodpecker-anonymous-group > p { max-width: 560px; margin: 0; color: var(--client-muted); font-size: 12px; line-height: 1.6; }
+.woodpecker-dialog > .windows-dialog-panel__footer > .client-button:disabled { opacity: .5; cursor: not-allowed; }
+.woodpecker-state { justify-content: flex-start; }

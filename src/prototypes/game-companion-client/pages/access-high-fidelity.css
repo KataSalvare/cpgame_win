@@ -1,0 +1,117 @@
+/* Identity flow: the supplied mascot and warm header carry across every step. */
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog {
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  background: light-dark(#fff, var(--prototype-surface, #272b34));
+  box-shadow: 0 20px 60px rgb(33 27 14 / 24%);
+}
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog > .windows-dialog-panel__header {
+  position: relative;
+  min-height: 148px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  align-items: flex-start;
+  border: 0;
+  padding: 28px 26px;
+  background: url('../assets/identity-mascot.webp') right 24px bottom / auto 132px no-repeat, radial-gradient(ellipse at 85% 12%, light-dark(rgb(255 246 161 / 95%), rgb(39 43 52 / 0.95)), transparent 55%), linear-gradient(120deg, light-dark(#ffc4b9, #412b32) 0%, light-dark(#ffe7ae, var(--client-dark-selection, #393523)) 49%, light-dark(#fff2ac, var(--client-dark-selection, #393523)) 100%);
+}
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog > .windows-dialog-panel__header > div { position: relative; z-index: 1; max-width: 60%; padding-top: 32px; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog > .windows-dialog-panel__header h2 { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 23px; font-weight: 700; line-height: 1.25; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog > .windows-dialog-panel__header p { color: light-dark(#596678, var(--prototype-text-muted, #a8b0be)); font-size: 13px; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog > .windows-dialog-panel__header .windows-icon-button { position: relative; z-index: 2; border-radius: 50%; background: light-dark(rgb(255 255 255 / 55%), rgb(39 43 52 / 0.55)); color: light-dark(#353a43, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog > .windows-dialog-panel__content { position: relative; margin-top: -10px; border-radius: 20px 20px 0 0; padding: 24px 26px 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog > .windows-dialog-panel__footer { gap: 10px; border: 0; padding: 10px 26px 24px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .identity-flow__body { gap: 15px; padding: 0; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog :is(.identity-flow__icon, .identity-flow__success > span) { border: 0; background: light-dark(#fff5c8, var(--client-dark-selection, #393523)); color: light-dark(#b18300, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .identity-flow__form { gap: 18px; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .identity-flow__field { gap: 8px; color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog :is(.identity-flow__field > input, .identity-flow__code > input) { min-height: 48px; border: 0; border-radius: 12px; padding: 0 14px; background: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog :is(.identity-flow__field > input, .identity-flow__code > input):focus-visible { outline: 2px solid var(--prototype-primary); outline-offset: -2px; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .identity-flow__error { color: light-dark(#c9362b, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .client-button { height: 48px; min-height: 48px; border: 0; border-radius: 999px; font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .client-button--primary { background: linear-gradient(160deg, light-dark(#ffe764, var(--client-dark-selection, #393523)), light-dark(#ffd60a, #412b32) 68%, light-dark(#f9bd24, #412b32)); color: light-dark(#292200, var(--prototype-text, #f1f2f5)); box-shadow: inset 0 1px 1px light-dark(rgb(255 255 255 / 75%), rgb(12 14 19 / 0.75)), 0 3px 8px rgb(180 131 0 / 16%); }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .client-button--secondary { background: light-dark(#f1f2f7, var(--client-dark-input, #1c1f27)); color: light-dark(#434c59, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .identity-flow__primary { width: 100%; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog > .windows-dialog-panel__footer .client-button--primary { flex: 1; }
+[data-prototype-palette="high-fidelity"] .personal-closure-dialog .windows-dialog-panel__footer .client-button { height: 48px; min-height: 48px; }
+[data-prototype-palette="high-fidelity"] .personal-closure-balance > div span::before { width: 20px; height: 20px; flex: 0 0 20px; background: center / contain no-repeat url('../assets/wallet-gold-bean.webp'); content: ''; }
+[data-prototype-palette="high-fidelity"] .personal-closure-balance > div:nth-of-type(2) span::before { background-image: url('../assets/wallet-candy-bean.webp'); }
+[data-prototype-palette="high-fidelity"] .personal-closure-balance > div span svg { display: none; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .identity-flow__qr { border: 0; border-radius: 14px; background: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); padding: 12px; }
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog .personal-real-name-details { border: 0; border-radius: 14px; background: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); }
+
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog :is(.identity-flow__icon, .identity-flow__success > span) {
+  width: 78px;
+  height: 78px;
+  border: 0;
+  border-radius: 0;
+  background: center / contain no-repeat url('../assets/identity-verified-shield.webp');
+}
+[data-prototype-palette="high-fidelity"] .identity-flow-dialog :is(.identity-flow__icon, .identity-flow__success > span) svg { visibility: hidden; }
+
+/* Login artwork and controls follow the high-fidelity client palette. */
+[data-prototype-palette="high-fidelity"] .gc-login-page { background: light-dark(#f3f4fa, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .gc-login-layout { border: 0; border-radius: 24px; background: light-dark(#fff, var(--prototype-surface, #272b34)); box-shadow: 0 18px 56px rgb(36 38 50 / 12%); }
+[data-prototype-palette="high-fidelity"] .gc-login-brand {
+  position: relative;
+  justify-content: flex-end;
+  padding: 48px;
+  background: linear-gradient(180deg, transparent 52%, rgb(17 16 20 / 84%) 100%), url('../assets/login-mascot-hero.webp') center 42% / cover no-repeat;
+  color: #fff;
+}
+[data-prototype-palette="high-fidelity"] .gc-login-brand-mark { display: none; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy { position: relative; margin: 0; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy h1 { color: #fff; font-size: 34px; font-weight: 700; text-shadow: 0 2px 12px rgb(0 0 0 / 38%); }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy > p:last-child { margin-top: 10px; color: rgb(255 255 255 / 88%); font-size: 18px; line-height: 1.65; text-shadow: 0 1px 8px rgb(0 0 0 / 55%); }
+[data-prototype-palette="high-fidelity"] .gc-login-card { padding: 48px 56px; }
+[data-prototype-palette="high-fidelity"] :is(.gc-login-card-heading h2, .gc-onboarding-heading h2) { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 28px; font-weight: 700; }
+[data-prototype-palette="high-fidelity"] .gc-login-tabs { gap: 4px; border: 0; border-radius: 14px; padding: 5px; background: light-dark(#f0f1f6, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .gc-login-tabs button { min-height: 42px; border-radius: 10px; color: light-dark(#687383, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .gc-login-tabs button[aria-selected="true"] { background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); box-shadow: 0 2px 7px rgb(32 37 48 / 7%); }
+[data-prototype-palette="high-fidelity"] .gc-login-tabs button[aria-selected="true"]::after { display: none; }
+[data-prototype-palette="high-fidelity"] .gc-login-form :is(.gc-login-field > input, .gc-login-code-row input),
+[data-prototype-palette="high-fidelity"] .gc-onboarding-field input { height: 48px; border: 0; border-radius: 12px; background: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .gc-login-code-button, [data-prototype-palette="high-fidelity"] .gc-login-refresh { border: 0; border-radius: 999px; background: light-dark(#f0f1f6, var(--client-dark-input, #1c1f27)); color: light-dark(#434c59, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] :is(.gc-login-submit, .gc-onboarding-submit) { border: 0; border-radius: 999px; background: linear-gradient(160deg, #ffe764, #ffd60a 68%, #f9bd24); color: #292200; box-shadow: inset 0 1px 1px light-dark(rgb(255 255 255 / 75%), rgb(12 14 19 / 0.75)), 0 3px 8px rgb(180 131 0 / 16%); }
+[data-prototype-palette="high-fidelity"] .gc-login-checkbox { border-color: light-dark(#aeb5c0, var(--prototype-border, #3c424f)); border-radius: 5px; }
+[data-prototype-palette="high-fidelity"] .gc-login-agreement input:checked + .gc-login-checkbox { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: #ffd60a; color: #1d2129; }
+[data-prototype-palette="high-fidelity"] .gc-onboarding-gender button:first-child { background: light-dark(#ffebf3, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .gc-onboarding-gender button:first-child svg { color: light-dark(#f44d9c, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .gc-onboarding-gender button:nth-child(2) { background: light-dark(#eaf5ff, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .gc-onboarding-gender button:nth-child(2) svg { color: light-dark(#42a5ff, var(--prototype-blue, #9dc8ff)); }
+[data-prototype-palette="high-fidelity"] .gc-onboarding-gender button:first-child.is-selected { border-color: #f44d9c; background: light-dark(#ffd6e7, var(--client-dark-input, #1c1f27)); color: light-dark(#a32c65, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .gc-onboarding-gender button:nth-child(2).is-selected { border-color: #42a5ff; background: light-dark(#d6ebff, var(--client-dark-input, #1c1f27)); color: light-dark(#225f9b, var(--prototype-blue, #9dc8ff)); }
+[data-prototype-palette="high-fidelity"] .gc-login-qr-frame { border: 0; border-radius: 16px; background: #f2f3f9; }
+[data-prototype-palette="high-fidelity"] .gc-login-dialog { border: 0; border-radius: 20px; box-shadow: 0 16px 45px rgb(30 34 45 / 18%); }
+
+/* Keep the login form compact and legible on the fixed desktop canvas. */
+[data-prototype-palette="high-fidelity"] .gc-login-card { max-width: 600px; padding: 42px 52px; }
+[data-prototype-palette="high-fidelity"] .gc-login-card:has(.gc-onboarding-form) { padding-block: 26px; }
+[data-prototype-palette="high-fidelity"] :is(.gc-login-card-heading h2, .gc-onboarding-heading h2) { font-size: 32px; letter-spacing: -.02em; }
+[data-prototype-palette="high-fidelity"] :is(.gc-login-card-heading h2, .gc-onboarding-heading h2)::after { display: block; width: 38px; height: 5px; margin-top: 10px; border-radius: 99px; background: #ffd60a; content: ''; }
+[data-prototype-palette="high-fidelity"] .gc-login-tabs { margin-top: 22px; }
+[data-prototype-palette="high-fidelity"] .gc-login-tabs button { min-height: 48px; font-size: 17px; font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .gc-login-form { min-height: 0; gap: 16px; padding-top: 22px; }
+[data-prototype-palette="high-fidelity"] .gc-onboarding-form { gap: 10px; }
+[data-prototype-palette="high-fidelity"] .gc-login-field { gap: 7px; color: light-dark(#343c49, var(--prototype-text, #f1f2f5)); font-size: 16px; }
+[data-prototype-palette="high-fidelity"] .gc-login-form :is(.gc-login-field > input, .gc-login-code-row input) { height: 54px; padding-inline: 16px; font-size: 16px; }
+[data-prototype-palette="high-fidelity"] .gc-login-code-button { min-height: 54px; font-size: 15px; }
+[data-prototype-palette="high-fidelity"] .gc-login-submit { min-height: 54px; margin-top: 6px; font-size: 17px; }
+[data-prototype-palette="high-fidelity"] .gc-login-agreement { margin-top: 16px; color: light-dark(#596475, var(--prototype-text-muted, #a8b0be)); font-size: 14px; line-height: 1.5; }
+[data-prototype-palette="high-fidelity"] .gc-login-checkbox { width: 18px; height: 18px; }
+[data-prototype-palette="high-fidelity"] .gc-login-qr-panel { min-height: 0; padding-top: 20px; }
+[data-prototype-palette="high-fidelity"] .gc-login-qr-title { font-size: 16px; }
+[data-prototype-palette="high-fidelity"] .gc-login-qr-locked, [data-prototype-palette="high-fidelity"] .gc-login-notice, [data-prototype-palette="high-fidelity"] .gc-login-error { font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy { max-width: 480px; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy h1 { font-size: 40px; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy > p:last-child { margin-top: 12px; font-size: 17px; line-height: 1.6; }
+
+/* Give the login experience more presence on the 1920×1080 client canvas. */
+[data-prototype-palette="high-fidelity"] .gc-login-page { padding: 64px 96px; }
+[data-prototype-palette="high-fidelity"] .gc-login-layout { width: min(1600px, 100%); min-height: 840px; grid-template-columns: 1fr 1fr; }
+[data-prototype-palette="high-fidelity"] .gc-login-card { max-width: 680px; padding: 52px 60px; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand { padding: 56px; }
+[data-prototype-palette="high-fidelity"] .gc-login-page { padding: 48px; }
+[data-prototype-palette="high-fidelity"] .gc-login-layout { width: min(1280px, 100%); height: 680px; min-height: 680px; border-radius: 24px; }
+[data-prototype-palette="high-fidelity"] .gc-login-card { max-width: 600px; padding: 42px 52px; }

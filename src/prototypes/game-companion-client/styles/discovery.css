@@ -1,0 +1,268 @@
+/* 游戏筛选状态 */
+[data-prototype-palette="high-fidelity"] .home-game-browser :is(.game-choice, .home-game-popover__option) {
+  border-color: transparent;
+  background: light-dark(#fff, var(--prototype-surface, #272b34));
+  box-shadow: none;
+}
+[data-prototype-palette="high-fidelity"] .home-game-browser :is(.game-choice, .home-game-popover__option).is-active {
+  border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f));
+  background: light-dark(#fff9db, var(--prototype-surface, #272b34));
+  box-shadow: none;
+}
+[data-prototype-palette="high-fidelity"] .home-game-browser :is(.game-choice, .home-game-popover__option):focus-visible {
+  outline: 2px solid #a67c00;
+  outline-offset: 2px;
+}
+
+/* 首页俱乐部卡片使用完整方形封面。 */
+[data-prototype-palette="high-fidelity"] .club-card--gallery .club-card__visual { background: #171b35 url('../assets/generated/club-cover-default.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .club-card--gallery[data-club-id="club-001"] .club-card__visual { background-image: url('../assets/generated/club-cover-01.webp'); }
+[data-prototype-palette="high-fidelity"] .club-card--gallery[data-club-id="club-002"] .club-card__visual { background-image: url('../assets/generated/club-cover-02.webp'); }
+[data-prototype-palette="high-fidelity"] .club-card--gallery[data-club-id="club-003"] .club-card__visual { background-image: url('../assets/generated/club-cover-03.webp'); }
+[data-prototype-palette="high-fidelity"] .club-card--gallery[data-club-id="club-004"] .club-card__visual { background-image: url('../assets/generated/club-cover-04.webp'); }
+[data-prototype-palette="high-fidelity"] .club-card--gallery .club-card__visual::before,
+[data-prototype-palette="high-fidelity"] .club-card--gallery .club-card__visual::after,
+[data-prototype-palette="high-fidelity"] .club-card--gallery .club-card__visual > .client-avatar { display: none; }
+
+/* 首页与俱乐部详情的自营标识和评分。 */
+[data-prototype-palette="high-fidelity"] :is(.club-card, .club-profile-card) .club-card__name-row .client-badge {
+  display: inline-block;
+  width: 40px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 0;
+  padding: 0;
+  background: url('../assets/generated/self-operated-label.webp') center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+}
+[data-prototype-palette="high-fidelity"] :is(.club-card, .club-profile-card) .club-card__name-row .client-badge svg { display: none; }
+[data-prototype-palette="high-fidelity"] :is(.club-card__visual-rating, .club-card .rating-mark, .club-profile-rating-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 5px;
+  background: light-dark(#fff2bd, var(--client-dark-selection, #393523));
+  color: light-dark(#ef641e, var(--prototype-danger, #ff918c));
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+[data-prototype-palette="high-fidelity"] .club-card .club-card__visual-rating { color: light-dark(#a84a00, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] :is(.club-card__visual-rating, .club-card .rating-mark, .club-profile-rating-button) svg { width: 17px; height: 17px; fill: #ff7821; stroke: #ff7821; }
+[data-prototype-palette="high-fidelity"] .club-profile-rating-button:is(:hover, :focus-visible) { color: light-dark(#bb440b, var(--prototype-danger, #ff918c)); text-decoration: underline; }
+
+[data-prototype-palette="high-fidelity"] .home-clubs .club-filter-group[aria-label="俱乐部标签筛选"] .client-filter-pill.is-active { border-color: transparent; background: light-dark(#fff6cc, var(--client-dark-selection, #393523)); }
+[data-prototype-palette="high-fidelity"] .home-clubs .club-filter-group[aria-label="俱乐部范围筛选"] .client-filter-pill.is-active { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff6cc, var(--client-dark-selection, #393523)); }
+
+@property --match-glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* 侧栏一键匹配：橙黄胶囊与柔和高光。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item--primary,
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item--primary.is-active,
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item--primary:hover {
+  position: relative;
+  border: 2px solid light-dark(#ffd24b, var(--prototype-border, #3c424f));
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 18% 0%, light-dark(rgb(255 255 255 / 85%), rgb(39 43 52 / 0.85)), transparent 30%),
+    radial-gradient(ellipse at 78% 110%, #fff97b 0%, transparent 42%),
+    linear-gradient(105deg, #ff5414 5%, #ff7c08 42%, #ffbe08 78%, #ffa600 100%);
+  color: #fff;
+  font-size: 18px;
+  text-shadow: 0 1px 3px rgb(145 61 0 / 45%);
+  box-shadow: inset 0 2px 3px light-dark(rgb(255 255 255 / 75%), rgb(12 14 19 / 0.75)), inset 0 -3px 4px light-dark(rgb(255 226 63 / 70%), rgb(12 14 19 / 0.7)), 0 3px 9px light-dark(rgb(255 167 0 / 35%), rgb(12 14 19 / 0.35));
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item--primary::after,
+[data-prototype-palette="high-fidelity"] .game-companion-client .match-mini-card::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 3px solid transparent;
+  border-radius: inherit;
+  background: conic-gradient(from var(--match-glow-angle), transparent 0deg 270deg, #fff 315deg, #fff9ad 330deg, transparent 360deg) border-box;
+  mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item--primary:hover::after,
+[data-prototype-palette="high-fidelity"] .game-companion-client.is-matching .windows-sidebar__item--primary::after,
+[data-prototype-palette="high-fidelity"] .game-companion-client .match-mini-card::after {
+  opacity: 1;
+  animation: match-border-glow 2s linear infinite;
+}
+@keyframes match-border-glow {
+  to { --match-glow-angle: 360deg; }
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item--primary:focus-visible { outline: 2px solid #9a4700; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  [data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item--primary:hover::after,
+  [data-prototype-palette="high-fidelity"] .game-companion-client.is-matching .windows-sidebar__item--primary::after,
+  [data-prototype-palette="high-fidelity"] .game-companion-client .match-mini-card::after { animation: none; }
+}
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) { font-size: 14px; font-weight: 400; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) .windows-sidebar__icon { width: 22px; flex: 0 0 22px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-sidebar__item:not(.windows-sidebar__item--primary) .windows-sidebar__icon svg { width: 22px; height: 22px; }
+
+/* 陪玩卡片与俱乐部列表保持一致的封面、信息和操作层级。 */
+[data-prototype-palette="high-fidelity"] .companion-card__visual { width: 100%; height: auto; aspect-ratio: 1; background: light-dark(#e9e7e4, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .companion-card__visual::before,
+[data-prototype-palette="high-fidelity"] .companion-card__visual::after { display: none; }
+[data-prototype-palette="high-fidelity"] .companion-card__visual > .client-avatar { background: light-dark(#d8dce3, var(--client-dark-input, #1c1f27)); color: light-dark(#414955, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .companion-card[data-companion-id="companion-001"] .companion-card__visual { background: light-dark(#e9e7e4, var(--client-dark-input, #1c1f27)) url('../assets/generated/user-avatar.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .companion-card[data-companion-id="talent-page-104"] .companion-card__visual { background: light-dark(#e9e7e4, var(--client-dark-input, #1c1f27)) url('../assets/generated/companion-portrait-02.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .companion-card[data-companion-id="companion-004"] .companion-card__visual { background: light-dark(#e9e7e4, var(--client-dark-input, #1c1f27)) url('../assets/generated/companion-portrait-03.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .companion-card[data-companion-id="talent-page-102"] .companion-card__visual { background: light-dark(#e9e7e4, var(--client-dark-input, #1c1f27)) url('../assets/generated/companion-portrait-04.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .companion-card:is([data-companion-id="companion-001"], [data-companion-id="talent-page-104"], [data-companion-id="companion-004"], [data-companion-id="talent-page-102"]) .companion-card__visual > .client-avatar { display: none; }
+[data-prototype-palette="high-fidelity"] .companion-card--hero .companion-card__body { background: linear-gradient(180deg, light-dark(rgb(255 255 255 / 82%), rgb(39 43 52 / 0.82)), light-dark(rgb(255 255 255 / 97%), rgb(39 43 52 / 0.97)) 28%, light-dark(#fff, var(--prototype-surface, #272b34)) 100%); border-top: 1px solid rgb(107 114 128 / 30%); }
+[data-prototype-palette="high-fidelity"] .companion-card__visual > .client-voice-button--compact { bottom: 60px; }
+[data-prototype-palette="high-fidelity"] .companion-card .client-tag { border-color: transparent; background: light-dark(#eaf0f6, var(--prototype-border)); color: light-dark(#35465b, var(--prototype-text)); }
+[data-prototype-palette="high-fidelity"] .companion-card__intro { color: light-dark(#606b7b, var(--prototype-text-secondary)); }
+[data-prototype-palette="high-fidelity"] .companion-card .companion-card__visual-status { border: 0; background: light-dark(rgb(255 255 255 / 92%), rgb(39 43 52 / 0.92)); color: light-dark(#59616d, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .companion-card .companion-card__visual-status.is-available { background: light-dark(#e8f6ee, var(--client-dark-input, #1c1f27)); color: light-dark(#237749, var(--prototype-success, #8fdbad)); }
+[data-prototype-palette="high-fidelity"] .companion-card .rating-mark { color: light-dark(#a84a00, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .companion-card .rating-mark svg { fill: #ffb224; stroke: #ffb224; }
+[data-prototype-palette="high-fidelity"] .companion-card__metrics { gap: 8px; font-size: 14px; white-space: nowrap; }
+[data-prototype-palette="high-fidelity"] .companion-card__metrics .rating-mark { font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .companion-card__metrics .rating-mark svg { width: 16px; height: 16px; }
+[data-prototype-palette="high-fidelity"] .companion-card__meta { gap: 6px; }
+[data-prototype-palette="high-fidelity"] .companion-card__chat { min-height: 34px; justify-content: center; border-color: light-dark(#e7bc00, var(--prototype-border, #3c424f)); border-radius: 999px; padding: 0 14px; background: linear-gradient(160deg, light-dark(#fff3a5, var(--client-dark-selection, #393523)) 0%, #ffe04b 42%, #ffd60a 70%, #f3bb00 100%); color: #1d2129; font-size: 14px; box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(180 127 0 / 15%), 0 3px 7px rgb(141 105 0 / 18%); transition: transform 160ms ease, box-shadow 160ms ease; }
+[data-prototype-palette="high-fidelity"] .companion-card__chat:hover { border-color: light-dark(#d9ac00, var(--prototype-border, #3c424f)); background: linear-gradient(160deg, light-dark(#fff8c6, var(--client-dark-selection, #393523)) 0%, #ffe86e 42%, #ffd60a 70%, #eeb400 100%); color: #1d2129; box-shadow: inset 0 1px 0 light-dark(#fff, var(--prototype-border, #3c424f)), 0 5px 10px rgb(141 105 0 / 25%); transform: translateY(-2px); }
+[data-prototype-palette="high-fidelity"] .companion-card__chat:active { transform: translateY(0); }
+[data-prototype-palette="high-fidelity"] .companion-card__chat:focus-visible { outline: 2px solid #997600; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  [data-prototype-palette="high-fidelity"] .companion-card__chat { transition: none; }
+  [data-prototype-palette="high-fidelity"] .companion-card__chat:hover { transform: none; }
+}
+
+[data-prototype-palette="high-fidelity"] .gender-age-badge { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .gender-age-badge--male { background: light-dark(#eaf5ff, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .gender-age-badge--male svg { color: light-dark(#42a5ff, var(--prototype-blue, #9dc8ff)); }
+[data-prototype-palette="high-fidelity"] .gender-age-badge--female { background: light-dark(#ffebf3, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .gender-age-badge--female svg { color: light-dark(#f44d9c, var(--prototype-danger, #ff918c)); }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-status[data-person-status="空闲中"] { border-color: transparent; background: light-dark(#e8f6ee, var(--client-dark-input, #1c1f27)); color: light-dark(#237749, var(--prototype-success, #8fdbad)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-status:is([data-person-status="接单中"], [data-person-status="服务中"]) { border-color: transparent; background: light-dark(#fff0df, var(--client-dark-input, #1c1f27)); color: light-dark(#a94b0a, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-status[data-person-status="休息中"] { border-color: transparent; background: light-dark(#edf0f3, var(--client-dark-input, #1c1f27)); color: light-dark(#5f6772, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-favorite-status[data-person-status="空闲中"] { background: #237749; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-favorite-status:is([data-person-status="接单中"], [data-person-status="服务中"]) { background: #d36318; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-favorite-status[data-person-status="休息中"] { background: #7a838d; }
+
+/* 陪玩语音：停止时显示时长，播放时显示停止按钮与声波。 */
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button {
+  min-width: 82px;
+  min-height: 36px;
+  justify-content: flex-start;
+  gap: 6px;
+  border: 2px solid light-dark(rgb(255 255 255 / 90%), rgb(100 110 128 / 0.9));
+  border-radius: 999px;
+  padding: 3px 10px 3px 4px;
+  background: linear-gradient(135deg, #ffd60a 0%, #ffad00 55%, #ff8a00 100%);
+  box-shadow: inset 0 -3px 0 rgb(255 113 51 / 50%), 0 2px 5px rgb(87 52 0 / 18%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+}
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button:hover:not(:disabled) { border-color: light-dark(#fff, var(--prototype-border, #3c424f)); background: linear-gradient(135deg, #ffe448, #ffb900 55%, light-dark(#ff9800, #412b32)); }
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button:focus-visible { outline: 2px solid #875900; outline-offset: 2px; }
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button:disabled { opacity: .6; }
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button__icon { display: inline-flex; width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; background: light-dark(#fff, var(--prototype-surface, #272b34)); color: #ffae00; }
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button__wave { display: none; height: 19px; gap: 3px; }
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button.is-playing .client-voice-button__wave { display: inline-flex; }
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button__wave i { width: 3px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button__duration { color: #fff; }
+[data-prototype-palette="high-fidelity"] :is(.companion-card, .companion-detail-page, .workbench-service-level) .client-voice-button.is-playing .client-voice-button__duration { display: none; }
+
+[data-prototype-palette="high-fidelity"] .club-filter-panel { padding: 0; background: transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .club-filter-panel .client-button.companion-directory-reset { box-sizing: border-box; height: 38px; min-height: 38px; border: 1px solid light-dark(#d1d5db, var(--prototype-border, #3c424f)); background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .club-filter-panel .companion-directory-reset:hover { border-color: light-dark(#aeb6c2, var(--prototype-border, #3c424f)); background: light-dark(#f9fafb, var(--prototype-surface, #272b34)); }
+
+[data-prototype-palette="high-fidelity"] .talent-category-filter__option { min-height: 64px; font-size: 16px; font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .talent-category-filter__option svg { width: 48px; height: 48px; flex: 0 0 48px; }
+[data-prototype-palette="high-fidelity"] .club-detail-page .club-profile-card { background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .club-detail-page .club-view-switch {
+  background: light-dark(#f2f2f5, #1c1f27);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 10%), inset 0 0 0 1px light-dark(#e9e9ed, #3c424f);
+}
+[data-prototype-palette="high-fidelity"] .club-view-switch::before {
+  background: linear-gradient(#fff5bf, #ffdf75);
+  box-shadow: inset 0 1px 1px #fff9dc, 0 1px 3px rgb(79 58 0 / 15%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .club-detail-page .club-profile-card .club-view-switch .theme-category-tabs__tab.is-active { color: #392b08; background: transparent; }
+[data-prototype-palette="high-fidelity"] .club-view-switch__connected { color: light-dark(#966100, #ffdc65); }
+
+/* 用户主页：资料摘要、生活照和服务内容保持清晰分组。 */
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel { gap: 6px; background: light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-profile-toolbar { background: light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-profile-card--immersive {
+  border-radius: 18px;
+  background: var(--client-surface);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .companion-detail-page--panel .companion-profile-card--immersive {
+  & > .client-status[data-person-status] { border-color: var(--client-surface); }
+  & > .client-status[data-person-status="接单中"] { background: light-dark(#e5f8ed, #243a33); color: light-dark(#18744b, #8fdbad); }
+  & > .client-status[data-person-status="接单中"]::before { background: #35b776; }
+  & > .client-status[data-person-status="服务中"]::before { background: #fa9c2c; }
+  & .client-user-level-badge { width: 44px; justify-content: center; }
+  & .companion-profile-card__stats { border-color: light-dark(#edf0f6, var(--client-border)); }
+  & .companion-profile-card__body > p { color: light-dark(#394356, var(--prototype-text-secondary)); }
+  & .companion-profile-card__club {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: light-dark(#f4f5fa, var(--client-dark-input, #1c1f27));
+    color: light-dark(#313a4b, var(--prototype-text));
+    font-weight: 500;
+  }
+}
+[data-prototype-palette="high-fidelity"] .user-tag-picker__options button span { color: #332800; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos { padding: 0; border: 0; background: transparent; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__stage { display: none; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__strip { display: flex; gap: 10px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__strip::-webkit-scrollbar { display: none; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__strip button { width: 116px; height: 116px; flex: 0 0 116px; overflow: hidden; border: 2px solid transparent; border-radius: 12px; padding: 0; background: light-dark(#e9ebf0, var(--client-dark-input, #1c1f27)); cursor: zoom-in; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__strip button:focus-visible { outline: 2px solid #735b00; outline-offset: 2px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-content { gap: 8px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-tabs { background: light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer { position: relative; min-height: 100px; gap: 8px; border: 0; border-radius: 16px; padding: 12px 12px 12px 100px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer__heading .game-choice__mark { position: absolute; top: 12px; left: 12px; width: 76px; height: 76px; overflow: hidden; border: 0; border-radius: 12px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer__heading .game-icon { width: 100%; height: 100%; object-fit: contain; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-game-cell > span:last-child > strong { font-size: 16px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer__play-level { color: light-dark(#a94b0a, var(--prototype-danger, #ff918c)); font-size: 12px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer__facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; border: 0; padding: 0; font-size: 12px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer__facts > span { display: inline; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer__price { color: light-dark(#d83a32, var(--prototype-danger, #ff918c)); font-size: 18px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer > .client-voice-button { position: absolute; top: 66px; left: 12px; z-index: 1; margin: 0; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions { border: 0; border-radius: 16px 16px 0 0; background: light-dark(rgb(244 245 251 / 94%), rgb(39 43 52 / 0.94)); }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .companion-detail-page--panel .companion-detail-page__actions { background: light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-profile-card__more > .client-icon-button { border: 0; background: transparent; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .companion-profile-card__club[data-club-id="club-001"] .client-avatar { background: #101137 url('../assets/generated/club-avatar.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .companion-profile-card__club[data-club-id="club-001"] .client-avatar > * { visibility: hidden; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__gallery { position: relative; display: block; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__gallery-arrow { position: absolute; z-index: 2; top: 50%; display: grid; width: 30px; height: 30px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 50%; background: rgb(29 33 41 / 48%); color: #fff; cursor: pointer; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__gallery-arrow.is-previous { left: 6px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__gallery-arrow.is-next { right: 6px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-life-photos__gallery-arrow:hover { background: rgb(29 33 41 / 72%); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-game-filter__trigger { border: 0; border-radius: 999px; background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-game-filter__popover { border: 0; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-game-filter__popover .home-game-popover__option { border-color: transparent; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-game-filter__popover .home-game-popover__option:is(:hover, .is-active) { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff8d9, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .service-offer__heading .client-button { min-height: 30px; padding: 0 14px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button--primary { border: 1px solid light-dark(#e7bc00, var(--prototype-border, #3c424f)); background: linear-gradient(160deg, light-dark(#fff3a5, var(--client-dark-selection, #393523)) 0%, #ffe04b 42%, #ffd60a 70%, #f3bb00 100%); color: #1d2129; box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(180 127 0 / 15%), 0 3px 7px rgb(141 105 0 / 18%); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button--secondary { border: 1px solid light-dark(#cbd0d9, var(--prototype-border, #3c424f)); background: linear-gradient(160deg, light-dark(#fff, var(--prototype-surface, #272b34)) 0%, light-dark(#f5f7fa, var(--prototype-surface, #272b34)) 52%, light-dark(#e6eaf0, var(--client-dark-input, #1c1f27)) 100%); color: light-dark(#394150, var(--prototype-text, #f1f2f5)); box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 95%), rgb(12 14 19 / 0.95)), inset 0 -2px 4px rgb(103 117 137 / 8%), 0 2px 5px rgb(51 65 85 / 10%); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button { transition: transform 160ms ease, box-shadow 160ms ease; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button { transition: none; } [data-prototype-palette="high-fidelity"] .companion-detail-page--panel .companion-detail-page__actions .client-button:hover { transform: none; } }
+[data-prototype-palette="high-fidelity"] .companion-directory-filters--talents { background: transparent; }
+[data-prototype-palette="high-fidelity"] .companion-directory-filters--talents .talent-category-filter__option { min-height: 44px; font-size: 20px; }

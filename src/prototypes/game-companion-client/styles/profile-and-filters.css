@@ -1,0 +1,234 @@
+/* 个人中心分类与财富等级。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-tabs { min-height: 60px; gap: 4px; padding: 8px 16px; border-radius: 12px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-tabs .theme-category-tabs__tab { min-height: 40px; gap: 7px; padding: 0 15px; border-radius: 999px; color: light-dark(#667080, var(--prototype-text-muted, #a8b0be)); font-size: 15px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-tabs .theme-category-tabs__tab.is-active { background: #ffd60a; color: #1d2129; font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-tabs .theme-category-tabs__tab.is-active::after { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-tabs .theme-category-tabs__tab > svg { display: block; flex: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current { position: relative; isolation: isolate; overflow: hidden; grid-template-columns: 260px minmax(360px, 1fr); gap: 28px; min-height: 156px; padding: 20px 28px; border-radius: 12px; background: linear-gradient(110deg, light-dark(#ffedc2, var(--client-dark-selection, #393523)) 0%, light-dark(#fff3de, var(--client-dark-input, #1c1f27)) 38%, light-dark(#ffcc72, #412b32) 100%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current::after { position: absolute; z-index: -1; inset: 0 0 0 65%; background: linear-gradient(145deg, transparent 53%, light-dark(rgb(255 255 255 / 14%), rgb(39 43 52 / 0.14)) 53%, transparent 66%); content: ''; pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__level { min-width: 0; gap: 12px; border-right: 1px solid light-dark(rgb(255 255 255 / 80%), rgb(100 110 128 / 0.8)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__emblem { display: block; width: auto; height: 80px; flex: none; object-fit: contain; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__level .personal-wealth-badge--large { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__level h3 { margin-top: 6px; color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 18px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__progress { gap: 10px; max-width: 1250px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__progress > div:first-child { justify-content: flex-start; gap: 12px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-current__progress > div:first-child strong { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 28px; font-weight: 700; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-progress { height: 10px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-progress > span { background: light-dark(#ffd60a, #412b32); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits { border-radius: 12px; padding: 22px 24px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits .client-eyebrow { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits h2 { margin: 0; font-size: 18px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-page .personal-wealth-current.client-card { background: linear-gradient(110deg, light-dark(#ffedc2, var(--client-dark-selection, #393523)) 0%, light-dark(#fff3de, var(--client-dark-input, #1c1f27)) 38%, light-dark(#ffcc72, #412b32) 100%); }
+
+/* 财富权益高保真占位及紧凑的资料编辑主操作。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-page .personal-wealth-benefits { min-height: 480px; grid-template-rows: auto 1fr; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits :is(.personal-wealth-table-wrap, .personal-demo-note) { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits__empty { display: flex; align-self: center; justify-self: center; flex-direction: column; align-items: center; gap: 14px; color: light-dark(#667080, var(--prototype-text-muted, #a8b0be)); font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-wealth-benefits__empty img { display: block; width: 160px; height: 200px; object-fit: contain; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-profile-name h2 { line-height: 28px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-page .personal-profile-edit.client-button:not(:disabled) { box-sizing: border-box; height: 28px; min-height: 28px; padding: 0 12px; border: 0; color: #332800; background: var(--yb-glass-primary, linear-gradient(155deg, #ffef8b, #ffd60a 52%, #f3be00)); box-shadow: var(--yb-glass-primary-shadow, 0 2px 6px rgb(144 106 0 / 15%)); }
+
+/* 个人中心俱乐部空态及入驻次操作。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-page .personal-club-module .personal-empty-state { background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-page .onboarding-card > .client-button.client-button--secondary:not(:disabled) { background: var(--yb-glass-secondary, linear-gradient(155deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 38%) 48%, rgb(220 216 205 / 32%))); color: light-dark(#35322a, var(--prototype-text, #f1f2f5)); box-shadow: var(--yb-glass-secondary-shadow, inset 0 1px 2px rgb(255 255 255 / 95%), inset 0 -2px 5px rgb(112 105 86 / 10%), 0 3px 9px rgb(62 55 38 / 11%)); backdrop-filter: blur(12px); }
+
+/* 首页、大神和俱乐部的筛选选中态使用轻量黄色玻璃表面。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .companion-directory-filters, .ranking-page) .home-game-browser :is(.game-choice, .home-game-popover__option).is-active,
+[data-prototype-palette="high-fidelity"] .game-companion-client .home-page .club-filter-group .client-filter-pill.is-active,
+[data-prototype-palette="high-fidelity"] .game-companion-client .match-panel :is(.home-game-list .game-choice.is-active, .home-game-popover__option.is-active, .match-club-strip__option.is-selected, .match-club-option.is-selected, .match-choice.is-active),
+[data-prototype-palette="high-fidelity"] .game-companion-client .companion-directory-filters--talents .talent-category-filter .theme-category-tabs__tab.is-active {
+  border-color: light-dark(#e6b800, var(--prototype-border, #3c424f));
+  background: linear-gradient(155deg, light-dark(rgb(255 250 219 / 96%), rgb(39 43 52 / 0.96)) 0%, light-dark(rgb(255 231 135 / 88%), rgb(39 43 52 / 0.88)) 52%, rgb(255 214 65 / 76%) 100%);
+  color: #332800;
+  box-shadow: inset 0 1px 1px light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(166 122 0 / 10%), 0 2px 5px rgb(124 91 0 / 10%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .companion-directory-filters, .ranking-page) .home-game-browser :is(.game-choice, .home-game-popover__option).is-active:hover,
+[data-prototype-palette="high-fidelity"] .game-companion-client .home-page .club-filter-group .client-filter-pill.is-active:hover,
+[data-prototype-palette="high-fidelity"] .game-companion-client .match-panel :is(.home-game-list .game-choice.is-active, .home-game-popover__option.is-active, .match-club-strip__option.is-selected, .match-club-option.is-selected, .match-choice.is-active):hover,
+[data-prototype-palette="high-fidelity"] .game-companion-client .companion-directory-filters--talents .talent-category-filter .theme-category-tabs__tab.is-active:hover { filter: brightness(.97); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .companion-directory-filters) :is(.game-choice, .home-game-popover__option, .client-filter-pill, .talent-category-filter .theme-category-tabs__tab):focus-visible { outline: 2px solid light-dark(#1d2129, var(--prototype-primary, #ffd60a)); outline-offset: 2px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .home-page :is(.home-game-browser :is(.game-choice, .home-game-popover__option), .club-filter-group .client-filter-pill).is-active { border-color:transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.companion-directory-filters, .ranking-page) .home-game-browser :is(.game-choice, .home-game-popover__option).is-active,
+[data-prototype-palette="high-fidelity"] .game-companion-client .companion-directory-filters--talents .talent-category-filter .theme-category-tabs__tab.is-active { border-color:transparent; }
+
+/* 服务级联选中项使用内描边。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .match-panel .match-service-cascade__option.is-selected {
+  background: linear-gradient(155deg, light-dark(rgb(255 250 219 / 96%), rgb(39 43 52 / 0.96)) 0%, light-dark(rgb(255 231 135 / 88%), rgb(39 43 52 / 0.88)) 52%, rgb(255 214 65 / 76%) 100%);
+  color: #332800;
+  box-shadow: inset 0 0 0 1px light-dark(#e6b800, var(--prototype-border, #3c424f)), inset 0 2px 2px light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(166 122 0 / 10%), 0 2px 5px rgb(124 91 0 / 10%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .match-panel :is(.game-choice, .home-game-popover__option, .match-club-strip__option, .match-club-option, .match-choice, .match-service-cascade__option):focus-visible { outline: 2px solid light-dark(#1d2129, var(--prototype-primary, #ffd60a)); outline-offset: 2px; }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.workbench-service-cascade button.is-selected, .voice-destination-cascade .checkout-cascader__option.is-selected, .voice-destination-results .checkout-cascader__option.is-selected, .companion-onboarding .assessment-cascader .checkout-cascader__option.is-selected, .checkout-order-page .checkout-cascader__option.is-selected, .checkout-order-page .checkout-cascader-result.is-selected) {
+  background: linear-gradient(155deg, light-dark(rgb(255 250 219 / 96%), rgb(39 43 52 / 0.96)) 0%, light-dark(rgb(255 231 135 / 88%), rgb(39 43 52 / 0.88)) 52%, rgb(255 214 65 / 76%) 100%);
+  color: #332800;
+  box-shadow: inset 0 0 0 1px light-dark(#e6b800, var(--prototype-border, #3c424f)), inset 0 2px 2px light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(166 122 0 / 10%), 0 2px 5px rgb(124 91 0 / 10%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.directory-select__option.is-selected, .voice-mode-menu button.is-selected, .voice-server-menu button.is-selected):not(:where(.system-settings-dialog *)) {
+  background: linear-gradient(155deg, light-dark(rgb(255 250 219 / 96%), rgb(39 43 52 / 0.96)) 0%, light-dark(rgb(255 231 135 / 88%), rgb(39 43 52 / 0.88)) 52%, rgb(255 214 65 / 76%) 100%);
+  color: #332800;
+  box-shadow: inset 0 0 0 1px light-dark(#e6b800, var(--prototype-border, #3c424f)), inset 0 2px 2px light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(166 122 0 / 10%), 0 2px 5px rgb(124 91 0 / 10%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.workbench-service-cascade button:focus-visible, .voice-destination-cascade .checkout-cascader__option:focus-visible, .companion-onboarding .assessment-cascader .checkout-cascader__option:focus-visible, .checkout-order-page .checkout-cascader__option:focus-visible) { outline: 2px solid #795c00; outline-offset: 2px; }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-delete-group-options label:has(input:checked) { border-color:light-dark(#e6b800, var(--prototype-border, #3c424f)); background:light-dark(#fff4bd, var(--client-dark-selection, #393523)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-batch-move-member:has(input:checked) { background:linear-gradient(155deg, light-dark(rgb(255 250 219 / 96%), rgb(39 43 52 / 0.96)) 0%, light-dark(rgb(255 231 135 / 88%), rgb(39 43 52 / 0.88)) 52%, rgb(255 214 65 / 76%) 100%); color:#332800; box-shadow:inset 0 0 0 1px light-dark(#e6b800, var(--prototype-border, #3c424f)), inset 0 2px 2px light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(166 122 0 / 10%), 0 2px 5px rgb(124 91 0 / 10%); }
+
+/* 黑名单使用主题危险操作样式，房间弹窗由右上角关闭。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="voice-room-blacklist"] .windows-dialog-panel__footer { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.voice-room-blacklist-row, .personal-blacklist-list article) > .client-button.client-button--secondary:not(:disabled) {
+  border: 0;
+  border-radius: 9999px;
+  color: light-dark(#c9362b, var(--prototype-danger, #ff918c));
+  background: var(--yb-glass-secondary);
+  box-shadow: var(--yb-glass-secondary-shadow);
+  backdrop-filter: blur(12px);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.voice-room-blacklist-row, .personal-blacklist-list article) > .client-button:hover { filter: brightness(1.05); }
+
+/* 邀请弹窗内容与操作区对齐，房间聊天标题保持简洁。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog > .windows-dialog-panel__header p { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog > .windows-dialog-panel__content { gap: 12px; padding: 20px 24px 16px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-search { margin: 0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog > .windows-dialog-panel__footer { border: 0; padding: 16px 24px 24px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .room-chat-panel > header h2 svg { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .room-chat-panel > header h2 { font-weight: 700; }
+
+/* 公告操作沿用次级玻璃表面，访问记录操作与标签等高。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .announcement-tabs-row > .announcement-read-all:not(:disabled) {
+  border: 0;
+  border-radius: 9999px;
+  color: light-dark(#35322a, var(--prototype-text, #f1f2f5));
+  background: var(--yb-glass-secondary);
+  box-shadow: var(--yb-glass-secondary-shadow);
+  backdrop-filter: blur(12px);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .announcement-tabs-row > .announcement-read-all:not(:disabled):hover { filter: brightness(1.05); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .announcement-read-all__grayscale-icon { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .announcement-read-all__color-icon { display: block; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-record-tabs-row > .client-button { box-sizing: border-box; height: 38px; min-height: 38px; }
+
+/* 个人中心危险入口与生活照主操作。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-security-menu__row.is-danger strong { color: light-dark(#c9362b, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-life-photos > header .personal-life-photo-upload.client-button.client-button--secondary:not(:disabled) {
+  border: 0;
+  border-radius: 9999px;
+  color: #332800;
+  background: var(--yb-glass-primary);
+  box-shadow: var(--yb-glass-primary-shadow);
+  backdrop-filter: blur(12px);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-life-photos > header .personal-life-photo-upload.client-button:hover { filter: brightness(1.05); }
+
+/* 客户端各类通知卡片：轻色玻璃表面与紧凑操作。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid light-dark(rgb(181 173 213 / 35%), rgb(100 110 128 / 0.35));
+  border-radius: 12px;
+  background: linear-gradient(145deg, light-dark(rgb(250 248 255 / 96%), rgb(39 43 52 / 0.96)), light-dark(rgb(238 233 250 / 90%), rgb(39 43 52 / 0.9)));
+  box-shadow: inset 0 1px 1px light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), 0 5px 16px rgb(58 47 82 / 12%);
+  backdrop-filter: blur(16px);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice[aria-label^="匹配请求"] { border-color: light-dark(rgb(225 189 87 / 45%), rgb(100 110 128 / 0.45)); background: linear-gradient(145deg, light-dark(rgb(255 251 231 / 97%), rgb(39 43 52 / 0.97)), light-dark(rgb(255 237 175 / 90%), rgb(39 43 52 / 0.9))); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice[aria-label^="订单通知"] { border-color: light-dark(rgb(133 174 223 / 40%), rgb(100 110 128 / 0.4)); background: linear-gradient(145deg, light-dark(rgb(247 251 255 / 97%), rgb(39 43 52 / 0.97)), light-dark(rgb(221 236 255 / 90%), rgb(39 43 52 / 0.9))); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice[aria-label^="呼叫通知"] { border-color: light-dark(rgb(135 191 176 / 40%), rgb(100 110 128 / 0.4)); background: linear-gradient(145deg, light-dark(rgb(246 255 252 / 97%), rgb(39 43 52 / 0.97)), light-dark(rgb(220 244 236 / 90%), rgb(39 43 52 / 0.9))); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice[aria-label^="邀请进房"] { border-color: light-dark(rgb(234 166 190 / 40%), rgb(100 110 128 / 0.4)); background: linear-gradient(145deg, light-dark(rgb(255 249 251 / 97%), rgb(39 43 52 / 0.97)), light-dark(rgb(255 230 239 / 90%), rgb(39 43 52 / 0.9))); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice :is(.workbench-notice-service, .workbench-global-notice__message) { margin: 4px 0; line-height: 18px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notice-footer { flex-direction: row; align-items: end; justify-content: space-between; gap: 8px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notice-prices { min-width: 0; gap: 0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notice-prices dd { font-size: 13px; line-height: 18px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notice-prices .workbench-notice-calculation dd { font-size: 12px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice .workbench-notice-actions { gap: 6px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice .workbench-notice-actions .client-button:not(:disabled) { min-height: 28px; height: 28px; padding: 0 12px; border: 0; border-radius: 9999px; font-size: 12px; color: light-dark(#35322a, var(--prototype-text, #f1f2f5)); background: var(--yb-glass-secondary); box-shadow: var(--yb-glass-secondary-shadow); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice .workbench-notice-actions .client-button--primary:not(:disabled) { color: light-dark(#332800, var(--prototype-text, #f1f2f5)); background: var(--yb-glass-primary); box-shadow: var(--yb-glass-primary-shadow); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice .workbench-notice-actions .client-button:disabled { min-height: 28px; height: 28px; padding: 0 12px; font-size: 12px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-global-notice .workbench-notice-actions .client-button svg { display: none; }
+
+/* 通知中心固定标题和分页，卡片区域独立滚动。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center { border: 1px solid light-dark(rgb(223 219 207 / 85%), rgb(100 110 128 / 0.85)); border-radius: 14px; background: light-dark(rgb(255 253 249 / 96%), rgb(39 43 52 / 0.96)); box-shadow: 0 12px 32px rgb(61 48 20 / 16%); backdrop-filter: blur(18px); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center :is(.workbench-notification-center__header, .workbench-notification-center__tabs, .workbench-notification-center__pagination) { background: light-dark(rgb(255 253 249 / 96%), rgb(39 43 52 / 0.96)); border-color: light-dark(#f0ebe1, var(--prototype-border, #3c424f)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center__tabs button[aria-selected=true]::after { background: #e6b800; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center__pagination button:not(:disabled) { border-radius: 9999px; background: var(--yb-glass-secondary); box-shadow: var(--yb-glass-secondary-shadow); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center__header { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center__toolbar { align-items: center; border-color: light-dark(#f0ebe1, var(--prototype-border, #3c424f)); background: light-dark(rgb(255 253 249 / 96%), rgb(39 43 52 / 0.96)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center__toolbar-actions { display:flex; align-items:center; gap:4px; padding-right:10px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center__toolbar-actions button { display:grid; width:30px; height:30px; place-items:center; border:0; border-radius:50%; background:transparent; color:light-dark(#4e5969, var(--prototype-text, #f1f2f5)); cursor:pointer; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center__toolbar-actions button:hover { background:light-dark(#f1eee7, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-notification-center__toolbar-actions button:focus-visible { outline:2px solid #4e5969; outline-offset:2px; }
+
+/* 系统设置 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .system-settings-dialog {
+  --settings-focus: light-dark(#1d2129, #ffd60a);
+  --settings-control-height: 48px;
+  --settings-control-bg: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27));
+  --settings-control-hover: light-dark(#e5e7ef, #181b22);
+  --settings-control-active: light-dark(#d9dce6, #14161c);
+  --settings-primary-active: #cca300;
+  --settings-disabled-text: light-dark(#69717e, #a8b0be);
+  --settings-selection: light-dark(#fff8db, #403a27);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .system-settings-dialog > .windows-dialog-panel__content { padding: 0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .system-settings-dialog nav button {
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+/* 加入俱乐部选择弹窗。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .windows-dialog-panel__footer { display: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-club-search { box-sizing:border-box; min-height:44px; border:1px solid light-dark(#e3e5eb, var(--prototype-border, #3c424f)); border-radius:10px; background:light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-club-search input { flex:1; min-width:0; border:0; background:transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-club-card > .client-avatar { width:72px; height:72px; overflow:hidden; border:0; border-radius:10px; background:#25263b url('../assets/generated/club-cover-default.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-club-card[data-club-id="club-001"] > .client-avatar { background-image:url('../assets/generated/club-avatar.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-club-card[data-club-id="club-002"] > .client-avatar { background-image:url('../assets/generated/club-cover-02.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-club-card[data-club-id="club-003"] > .client-avatar { background-image:url('../assets/generated/club-cover-03.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-club-card[data-club-id="club-004"] > .client-avatar { background-image:url('../assets/generated/club-cover-04.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-club-card > .client-avatar > * { visibility:hidden; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module > .personal-club-card { gap:16px; padding:20px 24px; border:0; border-radius:16px; background:light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module > .personal-club-card > .client-avatar { width:72px; height:72px; overflow:hidden; border:0; border-radius:10px; background:#25263b url('../assets/generated/club-cover-default.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module > .personal-club-card[data-club-id="club-001"] > .client-avatar { background-image:url('../assets/generated/club-avatar.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module > .personal-club-card[data-club-id="club-002"] > .client-avatar { background-image:url('../assets/generated/club-cover-02.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module > .personal-club-card[data-club-id="club-003"] > .client-avatar { background-image:url('../assets/generated/club-cover-03.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module > .personal-club-card[data-club-id="club-004"] > .client-avatar { background-image:url('../assets/generated/club-cover-04.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module > .personal-club-card > .client-avatar > * { visibility:hidden; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module .personal-card-meta { color:light-dark(#e66c18, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module .personal-card-meta svg { fill:currentColor; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module .personal-club-card__leave { border:1px solid light-dark(rgb(255 255 255 / 85%), rgb(100 110 128 / 0.85)); border-radius:999px; background:linear-gradient(155deg, light-dark(rgb(255 255 255 / 95%), rgb(39 43 52 / 0.95)), light-dark(rgb(244 242 240 / 80%), rgb(39 43 52 / 0.8))); color:light-dark(#d83c32, var(--prototype-danger, #ff918c)); box-shadow:inset 0 1px 2px light-dark(#fff, var(--prototype-border, #3c424f)), 0 3px 9px rgb(40 45 60 / 12%); backdrop-filter:blur(12px); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-club-module .personal-club-card__leave:hover { background:light-dark(#fff1ef, var(--client-dark-input, #1c1f27)); color:light-dark(#b92720, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-card-meta { color:light-dark(#d96316, var(--prototype-danger, #ff918c)); font-weight:600; }
+[data-prototype-palette="high-fidelity"] .game-companion-client [data-overlay="choose-club-dialog"] .personal-card-meta svg { fill:#ffb224; stroke:#ffb224; }
+
+/* 页面返回、抽屉返回与回到顶部统一为次级玻璃控件。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.client-back-link, .client-back-to-top, .onboarding-back, .windows-right-drawer__heading > .windows-icon-button[aria-label="返回列表"]) {
+  box-sizing: border-box;
+  justify-content: center;
+  min-height: 36px;
+  border: 0;
+  border-radius: 9999px;
+  padding: 0 14px;
+  color: light-dark(#35322a, var(--prototype-text-muted, #a8b0be));
+  background: var(--yb-glass-secondary);
+  box-shadow: var(--yb-glass-secondary-shadow);
+  backdrop-filter: blur(12px);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .club-profile-card .client-back-link,
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-right-drawer__heading > .windows-icon-button[aria-label="返回列表"] { width:36px; height:36px; padding:0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .onboarding-back > span { width:auto; height:auto; border:0; background:transparent; color:inherit; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.client-back-link, .client-back-to-top, .onboarding-back, .windows-right-drawer__heading > .windows-icon-button[aria-label="返回列表"]):hover { filter:brightness(1.05); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.client-back-link, .client-back-to-top, .onboarding-back, .windows-right-drawer__heading > .windows-icon-button[aria-label="返回列表"]):focus-visible { outline:2px solid #4e5969; outline-offset:2px; }
+
+/* 首页和陪玩列表铺满客户端内容区，宽屏每行六张。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page, .club-detail-page, .talents-page) { width:100%; max-width:none; container-type:inline-size; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-detail-page .companion-directory-sticky, .home-page .home-filters-sticky, .talents-page .companion-directory-sticky) { background: light-dark(#f7f5f1, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page .client-card-grid--clubs, .club-detail-page .client-card-grid--companions, .talents-page .client-card-grid--companions) { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:16px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .home-page .club-card--gallery { height:360px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-detail-page, .talents-page) .companion-card--hero { height:390px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .global-search-club-list { grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .global-search-club-list .club-card--gallery { height:300px; }
+@container (max-width: 1400px) {
+  [data-prototype-palette="high-fidelity"] .club-members-section .companion-card__visual { max-height: 260px; }
+  [data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page .client-card-grid--clubs, .club-detail-page .client-card-grid--companions, .talents-page .client-card-grid--companions) { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 960px) {
+  [data-prototype-palette="high-fidelity"] .game-companion-client :is(.home-page .client-card-grid--clubs, .club-detail-page .client-card-grid--companions, .talents-page .client-card-grid--companions) { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+}

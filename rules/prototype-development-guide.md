@@ -108,7 +108,7 @@ src/prototypes/style.css   # 多个原型共用的内容层样式
 
 - `src/prototypes/style.css` 只维护两个及以上原型共用的内容层样式、变量和动画，不维护原型浏览工具的样式。
 - 公共样式选择器必须使用 `prototype-` 前缀或其他明确命名空间，禁止使用容易冲突的全局 `.card`、`.modal`、`.sidebar` 等选择器。
-- 单个原型独有的样式放在 `src/prototypes/<name>/style.css`；如果该文件不断被其他原型复用，应迁移到公共 `style.css`。
+- 单个原型的样式入口为 `src/prototypes/<name>/style.css`。业务样式可按模块与页面放在一起，共享样式放在原型内部的 `styles/`，按原有层叠顺序引入；如果该文件不断被其他原型复用，应迁移到公共 `style.css`。
 - 展示 UI 中只保留语义化 className；不要在交互逻辑模块中写 className、内联视觉样式或 CSS。
 - 工具栏、侧边栏、批注层等原型浏览工具样式继续放在工具层，不得写入原型公共样式。
 
@@ -138,13 +138,15 @@ src/prototypes/style.css   # 多个原型共用的内容层样式
 /home#page=detail
 ```
 
-多页面仍属于同一个原型目录；页面组件放在原型内部的 `pages/`，跨页面共享组件放在原型内部的 `components/`。原型内部页面不需要在 `tools/config/pages.ts` 中分别注册，浏览工具只注册原型入口。
+多页面共用一个原型入口。每个独立页面单独实现为 `pages/<业务目录>/<Name>Page.tsx`，单页模块可省略业务目录。拆分规则见 [架构分层指南](architecture-guide.md#12-独立页面)。
+
+只有需要侧栏预览的入口才在 `tools/config/pages.ts` 注册。每条预览路由保留独立的页面 PRD。多个入口可通过 `entryView` 和 `defaultHash` 复用同一页面，例如消息页的不同预设会话。
 
 - `pageId` 命名使用小写字母、数字、连字符。
 - 不带 `#page=` 时自动使用 `defaultPage`。
 - 此路由完全在原型内部，不影响构建。
 
-参考实现：`src/prototypes/demo-home/index.tsx`。
+参考实现见 `src/prototypes/game-companion-client/ClientContent.tsx`。
 
 ## 弹窗（Modal/Overlay）开发规范
 

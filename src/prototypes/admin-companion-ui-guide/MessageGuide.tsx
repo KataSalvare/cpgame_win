@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChatMessage } from '@/prototypes/game-companion-client/pages/SocialPages'
+import { ChatMessage } from '@/prototypes/game-companion-client/components/chat/ChatMessage'
 import { FixedMessageFeedPanel } from '@/prototypes/game-companion-client/components/FixedMessageFeedPanel'
 import { initialConversations, supportOrderSample, supportReviewSample, type SocialMessage } from '@/prototypes/game-companion-client/data/socialMockData'
 import '@/prototypes/game-companion-client/style.css'

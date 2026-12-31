@@ -1,0 +1,118 @@
+/* Match the candy-bean wallet's balance surface. */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.bean-withdraw-dialog .bean-withdraw-balance, .bean-exchange-dialog .bean-exchange-balance) {
+  border: 0;
+  background: light-dark(#fff0f6, var(--client-dark-input, #1c1f27));
+  box-shadow: inset 0 -7px 0 light-dark(#fbdce9, var(--prototype-border, #3c424f));
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.client-update-reminder-dialog > .windows-dialog-panel__footer .client-button, .bean-exchange-dialog > footer .client-button, .bean-withdraw-dialog .bean-withdraw-submit) { height: 48px; min-height: 48px; }
+
+/* Recharge payment and result follow the standard dialog action layout. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .wallet-recharge-dialog :is(.wallet-recharge-payment, .checkout-success-card, .wallet-recharge-payment__qr) {
+  border: 0;
+  box-shadow: none;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .wallet-recharge-dialog :is(.wallet-recharge-payment__actions, .checkout-success-card__actions) {
+  display: flex;
+  width: 100%;
+  gap: 11px;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .wallet-recharge-dialog :is(.wallet-recharge-payment__actions, .checkout-success-card__actions) .client-button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 9999px;
+  padding-inline: 16px;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .wallet-recharge-dialog :is(.wallet-recharge-payment__actions, .checkout-success-card__actions) .client-button--primary { background: linear-gradient(160deg, light-dark(#ffe764, var(--client-dark-selection, #393523)), light-dark(#ffd60a, #412b32) 68%, light-dark(#f9bd24, #412b32)); color: light-dark(#292200, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .wallet-recharge-dialog :is(.wallet-recharge-payment__actions, .checkout-success-card__actions) .client-button--secondary { background: light-dark(#f1f2f7, var(--client-dark-input, #1c1f27)); color: light-dark(#434c59, var(--prototype-text, #f1f2f5)); }
+
+/* Compact the space below the withdrawal header. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog { row-gap: 0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .store-benefit-dialog.transaction-result-dialog { border:0; border-radius:8px; background:light-dark(#fff, var(--prototype-surface, #272b34)); box-shadow:0 8px 24px rgb(17 24 39 / 15%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .transaction-result-dialog > header { position:absolute; top:12px; right:12px; margin:0; border:0; padding:0; background:transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .transaction-result-dialog > header::after { display:none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .transaction-result-dialog > header .client-icon-button { background:transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .transaction-result-dialog :is(footer,.checkout-success-card__actions) .client-button--primary { border:0; border-radius:999px; background:#ffd60a; color:#1d2129; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .transaction-result-dialog :is(footer,.checkout-success-card__actions) .client-button--secondary { border:0; border-radius:999px; background:light-dark(#f1f2f8, var(--client-dark-input, #1c1f27)); color:light-dark(#434c59, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog > .bean-withdraw-balance { margin-top: 4px; margin-bottom: 12px; }
+
+/* Premium top-up adopts the standard branded dialog surface. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog {
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  background: light-dark(#fff, var(--prototype-surface, #272b34));
+  box-shadow: 0 20px 60px rgb(33 27 14 / 22%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > header {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 92px;
+  align-items: center;
+  margin: -22px -22px 0;
+  padding: 22px 26px 30px;
+  border: 0;
+  background: radial-gradient(ellipse at 90% 8%, light-dark(#fff4ad, var(--client-dark-selection, #393523)), transparent 55%), linear-gradient(115deg, light-dark(#ffd0c0, #412b32), light-dark(#ffeab6, var(--client-dark-selection, #393523)) 55%, light-dark(#fff1a5, var(--client-dark-selection, #393523)));
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > header::after { position: absolute; right: 0; bottom: 0; left: 0; height: 10px; border-radius: 18px 18px 0 0; background: light-dark(#fff, var(--prototype-surface, #272b34)); content: ''; pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > header h2 { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 20px; font-weight: 700; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > header .client-icon-button { border: 0; border-radius: 50%; background: light-dark(rgb(255 255 255 / 65%), rgb(39 43 52 / 0.65)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog .premium-topup-field input { border: 0; border-radius: 10px; background: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > footer { display: flex; gap: 11px; border: 0; padding-top: 20px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > footer .client-button { flex: 1 1 0; min-width: 0; height: 48px; min-height: 48px; border: 0; border-radius: 9999px; padding-inline: 16px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > footer .client-button--secondary { background: light-dark(#f1f2f7, var(--client-dark-input, #1c1f27)); color: light-dark(#434c59, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > footer .client-button--primary:not(:disabled) { background: linear-gradient(160deg, #ffe764, #ffd60a 68%, #f9bd24); color: #292200; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .premium-topup-dialog > footer .client-button--secondary:disabled { background: light-dark(#e8eaf0, var(--client-dark-input, #1c1f27)); color: light-dark(#87909e, var(--prototype-text-muted, #a8b0be)); opacity: 1; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .wallet-recharge-dialog:is(.is-payment, .is-completed) > header { min-height: 68px; padding: 16px 24px 20px; }
+
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket { border: 0; border-radius: 14px; background: light-dark(#fff, var(--prototype-surface, #272b34)); box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .woodpecker-search > .client-button { height: 40px; min-height: 40px; }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket-list { display: block; columns: 2; column-gap: 12px; }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket-list > .woodpecker-ticket { break-inside: avoid; margin-bottom: 12px; }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-filter { border: 0; border-radius: 9999px; background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#657184, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-filter.is-active { background: light-dark(#fff4be, var(--client-dark-selection, #393523)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-submitter .client-avatar, [data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-user-identity .client-avatar { overflow: hidden; border: 0; border-radius: 50%; }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-status { border: 0; border-radius: 999px; background: light-dark(#f1f2f8, var(--client-dark-input, #1c1f27)); color: light-dark(#657184, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-status--done { background: light-dark(#eaf7ef, var(--client-dark-input, #1c1f27)); color: light-dark(#287a4b, var(--prototype-success, #8fdbad)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket__fields dt, [data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket__header time { color: light-dark(#86909c, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket__fields dd { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket__attachments { flex-wrap: wrap; }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket__attachments > button { border: 0; border-radius: 8px; background: light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-ticket__attachments img { border-radius: 6px; }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-response { border: 0; background: light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-response__feedback button[aria-pressed="true"] { color: light-dark(#b78600, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .woodpecker-page .woodpecker-filter.is-active { border: 1px solid light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff9db, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .announcement-category--event { border-color: light-dark(#f0bd19, var(--prototype-border, #3c424f)); background: light-dark(#fff6cf, var(--client-dark-selection, #393523)); color: light-dark(#795900, var(--prototype-danger, #ff918c)); font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .announcement-category--rules { border-color: light-dark(#b8d2f2, var(--prototype-border, #3c424f)); background: light-dark(#edf5ff, var(--client-dark-input, #1c1f27)); color: light-dark(#285c9b, var(--prototype-blue, #9dc8ff)); font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .announcement-category--urgent { border-color: light-dark(#f1b7b2, var(--prototype-border, #3c424f)); background: light-dark(#fff0ee, var(--client-dark-input, #1c1f27)); color: light-dark(#a9322a, var(--prototype-text, #f1f2f5)); font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .announcement-category--penalty { border-color: light-dark(#e8b6c5, var(--prototype-border, #3c424f)); background: light-dark(#fff0f4, var(--client-dark-input, #1c1f27)); color: light-dark(#9c3555, var(--prototype-text, #f1f2f5)); font-weight: 600; }
+
+[data-prototype-palette="high-fidelity"] .personal-visit-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+[data-prototype-palette="high-fidelity"] .personal-visit-list .personal-visit-row { display: grid; min-width: 0; min-height: 96px; grid-template-columns: 50px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 7px 10px; border: 0; border-radius: 12px; padding: 14px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .personal-visit-list .personal-visit-row > .client-avatar { grid-row: 1 / span 2; align-self: center; width: 50px; height: 50px; }
+[data-prototype-palette="high-fidelity"] .personal-visit-list .personal-visit-row:has(> .client-avatar[data-avatar-frame]) { column-gap: 16px; }
+[data-prototype-palette="high-fidelity"] .personal-visit-list .personal-visit-row__main { grid-column: 2; gap: 6px; }
+[data-prototype-palette="high-fidelity"] .personal-visit-list .personal-visit-row time { grid-column: 2; }
+
+/* 个人中心钱包概览沿用钱包页资产配色和图标。 */
+[data-prototype-palette="high-fidelity"] .personal-summary-values .account-balance-mini { min-height: 94px; gap: 8px; border: 0; border-radius: 12px; padding: 14px 16px; background: light-dark(#fff6d7, var(--client-dark-input, #1c1f27)); box-shadow: inset 0 -4px 0 light-dark(#ffedb8, var(--prototype-border, #3c424f)); }
+[data-prototype-palette="high-fidelity"] .personal-summary-values .account-balance-mini:nth-child(2) { background: light-dark(#fff0f6, var(--client-dark-input, #1c1f27)); box-shadow: inset 0 -4px 0 light-dark(#fbdce9, var(--prototype-border, #3c424f)); }
+[data-prototype-palette="high-fidelity"] .personal-summary-values .account-balance-mini > span { gap: 8px; color: light-dark(#4e5969, var(--prototype-text, #f1f2f5)); font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .personal-summary-values .account-balance-mini > span::before { width: 28px; height: 28px; flex: 0 0 28px; background: center / contain no-repeat url('../../assets/wallet-gold-bean.webp'); content: ''; }
+[data-prototype-palette="high-fidelity"] .personal-summary-values .account-balance-mini:nth-child(2) > span::before { background-image: url('../../assets/wallet-candy-bean.webp'); }
+[data-prototype-palette="high-fidelity"] .personal-summary-values .account-balance-mini > span svg { display: none; }
+[data-prototype-palette="high-fidelity"] .personal-summary-values .account-balance-mini > strong { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 24px; font-weight: 700; }
+[data-prototype-palette="high-fidelity"] .personal-gift-tile { min-height: 0; border: 0; border-radius: 14px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .personal-gift-tile__icon { width: 72px; height: 72px; background: transparent; }
+[data-prototype-palette="high-fidelity"] .personal-gift-tile__icon > svg { display: none; }
+[data-prototype-palette="high-fidelity"] .personal-gift-tile__art { display: block; font-size: 48px; line-height: 1; }
+[data-prototype-palette="high-fidelity"] .personal-gift-tile > strong { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 16px; font-weight: 500; }
+[data-prototype-palette="high-fidelity"] .personal-gift-tile > small { color: light-dark(#86909c, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .personal-gift-tile.is-unlit .personal-gift-tile__art { filter: grayscale(1); opacity: .4; }
+[data-prototype-palette="high-fidelity"] .recruitment-card header > .client-avatar { overflow: hidden; border: 0; background: #101137 url('../../assets/generated/club-avatar.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .recruitment-card header > .client-avatar .client-avatar__fallback { visibility: hidden; }
+[data-prototype-palette="high-fidelity"] .assessment-examiners article.is-selected { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff9db, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .assessment-examiners article.is-selected > button[aria-pressed="true"] { border: 1px solid light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff9db, var(--prototype-surface, #272b34)); box-shadow: none; color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .companion-onboarding .assessment-examiners article.is-selected > .client-button[aria-pressed="true"]:not(:disabled) { border: 1px solid light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff9db, var(--prototype-surface, #272b34)); box-shadow: none; color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }

@@ -1,0 +1,58 @@
+.game-companion-client {
+  /* Keep fixed dialogs inside the scaled client canvas, outside drawer clipping. */
+  transform: translate(0);
+  --client-profile-drawer-width: 480px;
+  --client-canvas: var(--prototype-canvas, #f3f4f6);
+  --client-surface: var(--prototype-surface, #fff);
+  --client-border: var(--prototype-border, #e5e7eb);
+  --client-text: var(--prototype-text, #1f2937);
+  --client-muted: var(--prototype-text-muted, #6b7280);
+  --client-primary: var(--prototype-primary, #374151);
+  --client-shadow: 0 1px 3px rgba(17, 24, 39, .06);
+  color: var(--client-text);
+}
+
+.window-close-options { display: grid; gap: 8px; }
+.window-close-option { display: flex; min-height: 44px; align-items: center; gap: 10px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; cursor: pointer; }
+.window-close-option.is-selected { border-color: var(--client-text); background: var(--client-canvas); }
+.window-close-option input, .window-close-skip input { accent-color: var(--client-primary); }
+.window-close-skip { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; cursor: pointer; color: var(--client-muted); font-size: 14px; }
+.window-close-option:focus-within, .window-close-skip:focus-within { outline: 2px solid var(--prototype-border-strong, #d1d5db); outline-offset: 2px; }
+.game-client-session-surface { position: relative; display: flex; width: 100%; height: 100%; align-items: flex-end; justify-content: flex-end; background: var(--prototype-canvas, #f3f4f6); }
+.game-client-window {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: auto;
+}
+.game-client-window:not(.is-maximized) {
+  width: min(1440px, 100%);
+  height: min(900px, 100%);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 14%);
+}
+.game-client-window:not(.is-maximized) > .game-companion-client { border-radius: inherit; }
+.game-client-session-taskbar { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: flex-end; border-top: 1px solid var(--prototype-border, #e5e7eb); padding: 0 16px; background: var(--prototype-surface, #fff); }
+.game-client-session-app { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--prototype-border, #e5e7eb); border-radius: 6px; background: var(--prototype-surface, #fff); color: var(--prototype-text, #1f2937); cursor: pointer; }
+.game-client-session-app:hover, .game-client-session-launcher:hover { background: var(--prototype-canvas, #f3f4f6); }
+.game-client-session-surface--exited { align-items: flex-start; justify-content: flex-start; padding: 32px; }
+.game-client-session-launcher { display: grid; min-width: 96px; justify-items: center; gap: 8px; border: 1px solid transparent; border-radius: 6px; padding: 12px; background: transparent; color: var(--prototype-text, #1f2937); font: inherit; cursor: pointer; }
+
+.game-companion-client .windows-dialog-overlay { position: fixed; inset: 0; z-index: 100; }
+.game-companion-client .windows-dialog-panel { display: flex; max-height: 100%; flex-direction: column; }
+.game-companion-client .windows-dialog-panel__header, .game-companion-client .windows-dialog-panel__footer { flex: 0 0 auto; }
+.game-companion-client .windows-dialog-panel__content { min-height: 0; overflow: auto; }
+.game-companion-client .windows-right-drawer__panel.is-inline { z-index: auto; }
+
+.client-content {
+  display: flex;
+  width: min(100%, 1280px);
+  min-height: 100%;
+  flex-direction: column;
+  gap: 24px;
+  margin-inline: auto;
+  padding-bottom: 32px;
+}
+.client-back-to-top { position:fixed; z-index:35; right:34px; bottom:34px; display:inline-flex; min-height:40px; align-items:center; justify-content:center; gap:7px; border:1px solid var(--prototype-border-strong,#d1d5db); border-radius:7px; padding:0 14px; background:var(--prototype-surface,#fff); color:var(--prototype-text-secondary,#374151); box-shadow:0 2px 8px rgb(17 24 39 / 12%); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+.client-back-to-top:hover { border-color:var(--prototype-text-subtle,#9ca3af); background:var(--prototype-surface-muted,#f9fafb); }
+.client-back-to-top:focus-visible { outline:2px solid var(--prototype-text-muted,#6b7280); outline-offset:2px; }

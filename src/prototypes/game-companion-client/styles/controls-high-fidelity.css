@@ -1,0 +1,115 @@
+/* Notice controls keep their existing choices while matching standard actions. */
+[data-prototype-palette="high-fidelity"] .checkout-order-notice-dialog .checkout-notice > footer .client-button--primary { flex: 1 1 0; }
+[data-prototype-palette="high-fidelity"] .checkout-order-notice-dialog .checkout-notice__skip { flex: 0 0 auto; }
+[data-prototype-palette="high-fidelity"] .match-dialog--notice .match-notice-footer .client-button--primary { flex: 1 1 0; }
+[data-prototype-palette="high-fidelity"] .match-dialog--notice .match-notice-remember { flex: 0 0 auto; }
+
+/* The login card floats over a single continuous background. */
+[data-prototype-palette="high-fidelity"] .gc-login-layout {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) 480px;
+  align-items: center;
+  gap: 24px;
+  padding: 32px 48px;
+  background: #28211f url('../assets/login-background-v2.webp') center / cover no-repeat;
+}
+[data-prototype-palette="high-fidelity"] .gc-login-brand { align-self: stretch; justify-content: flex-end; padding: 16px 0; background: none; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy { max-width: 410px; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy h1 { font-size: 36px; }
+[data-prototype-palette="high-fidelity"] .gc-login-brand-copy > p:last-child { font-size: 15px; }
+[data-prototype-palette="high-fidelity"] .gc-login-card {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+  overflow-y: auto;
+  justify-self: stretch;
+  border-radius: 20px;
+  padding: 34px 40px;
+  background: light-dark(#fff, var(--prototype-surface, #272b34));
+  box-shadow: 0 16px 40px rgb(0 0 0 / 22%);
+}
+
+/* Apply the theme glass surfaces to existing compact action buttons in these workflows. */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button.client-button:not(:disabled) {
+  border: 0;
+  border-radius: 9999px;
+  color: light-dark(#35322a, var(--prototype-text, #f1f2f5));
+  background: var(--yb-glass-secondary);
+  box-shadow: var(--yb-glass-secondary-shadow);
+  backdrop-filter: blur(12px);
+  transition: filter 160ms ease, transform 160ms ease;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button.client-button--primary:not(:disabled) {
+  color: #332800;
+  background: var(--yb-glass-primary);
+  box-shadow: var(--yb-glass-primary-shadow);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:not(:disabled):hover { filter: brightness(1.05); transform: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:not(:disabled):active { transform: translateY(1px); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button:focus-visible { outline: 2px solid #5b4a00; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { [data-prototype-palette="high-fidelity"] .game-companion-client :is(.club-profile-card__actions, .club-support-selection-dialog, .companion-detail-page--panel, .personal-center-page, .orders-list-card, .order-detail-panel, .workbench-order-table-row, .workbench-service-application-dialog) .client-button { transition: none; } }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .companion-detail-page__actions .companion-detail-page__gift { border: 0; background: transparent; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .companion-detail-page__gift img { display: block; width: 48px; height: 48px; object-fit: contain; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .companion-detail-page--panel .companion-detail-page__actions .client-button.companion-detail-page__gift { border: 0; background: transparent; box-shadow: none; }
+
+/* 用户主页评价与礼物使用白色内容卡片和冷灰底。 */
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .detail-list-section { padding-top: 0; }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-filters { flex-wrap: nowrap; gap: 8px; overflow-x: auto; margin: 0; padding-bottom: 2px; }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-filters button { flex: 0 0 auto; min-height: 36px; border: 1px solid transparent; border-radius: 10px; background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#657184, var(--prototype-text-muted, #a8b0be)); font-weight: 400; }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-filters button.is-active { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff9db, var(--prototype-surface, #272b34)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-list { gap: 10px; border: 0; background: transparent; }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item { border: 0; border-radius: 14px; padding: 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item > .client-avatar { border-radius: 50%; }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__heading { flex-wrap: wrap; gap: 5px 9px; }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__heading .rating-mark { margin-left: auto; color: light-dark(#a84a00, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__heading .rating-mark svg { fill: light-dark(#ff6725, currentColor); }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__heading time { flex-basis: 100%; margin-left: 0; color: light-dark(#4e5969, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__body .review-item__content { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 14px; }
+[data-prototype-palette="high-fidelity"] :is(.companion-detail-page--panel, .club-reviews-panel) .review-item__images img { border: 0; border-radius: 8px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall { gap: 10px; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__item { min-height: 150px; justify-content: center; border: 0; border-radius: 14px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__art { width: 72px; height: 72px; background: transparent; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__art > svg { display: none; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__color-art { display: block; font-size: 48px; line-height: 1; }
+[data-prototype-palette="high-fidelity"] .companion-detail-page--panel .gift-wall__count { color: light-dark(#4e5969, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .club-reviews-panel .club-review-scores { border: 0; border-radius: 14px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .club-reviews-panel .club-review-score__track { background: light-dark(#f1f2f8, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .club-reviews-panel .club-review-score__track span { background: #ffd60a; }
+[data-prototype-palette="high-fidelity"] .club-reviews-panel .club-review-score strong { color: light-dark(#ff6725, var(--prototype-danger, #ff918c)); }
+
+[data-prototype-palette="high-fidelity"] .club-qualification-dialog { overflow: hidden; border: 0; border-radius: 20px; background: linear-gradient(180deg, light-dark(#ffed99, var(--client-dark-selection, #393523)) 0%, light-dark(#f7f3df, var(--client-dark-input, #1c1f27)) 27%, light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)) 55%); }
+[data-prototype-palette="high-fidelity"] .club-qualification-dialog > .windows-dialog-panel__header { border: 0; padding: 20px 22px 12px; background: transparent; }
+[data-prototype-palette="high-fidelity"] .club-qualification-dialog > .windows-dialog-panel__header h2 { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 20px; }
+[data-prototype-palette="high-fidelity"] .club-qualification-dialog > .windows-dialog-panel__content { padding: 4px 16px 20px; }
+[data-prototype-palette="high-fidelity"] .club-qualification { gap: 10px; }
+[data-prototype-palette="high-fidelity"] .club-qualification :is(.club-qualification__identity, .club-qualification__ratings, .club-qualification__date, .club-qualification__license) { border: 0; border-radius: 14px; padding: 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .club-qualification__identity .client-avatar { border: 0; border-radius: 50%; }
+[data-prototype-palette="high-fidelity"] .club-qualification__identity h3 { margin-bottom: 6px; font-size: 17px; }
+[data-prototype-palette="high-fidelity"] .club-qualification__identity .rating-mark { border-radius: 999px; padding: 3px 8px; background: light-dark(#fff0e9, var(--client-dark-input, #1c1f27)); color: light-dark(#ff6725, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .club-qualification__identity .rating-mark svg { fill: currentColor; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .club-qualification__identity .client-button { min-height: 36px; border: 0; background: light-dark(#f3f4fa, var(--client-dark-input, #1c1f27)); color: light-dark(#657184, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .club-qualification__ratings { gap: 20px; }
+[data-prototype-palette="high-fidelity"] .club-qualification__ratings > div { gap: 10px; color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .club-qualification__ratings > div > span:last-child { color: light-dark(#ff6725, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .club-qualification__ratings meter::-webkit-meter-bar { border-radius: 999px; background: light-dark(#f0f1f7, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .club-qualification__ratings meter::-webkit-meter-optimum-value { border-radius: 999px; background: linear-gradient(90deg, #ff2920, light-dark(#ff9c28, #412b32)); }
+[data-prototype-palette="high-fidelity"] .club-qualification__ratings meter::-moz-meter-bar { border-radius: 999px; background: linear-gradient(90deg, #ff2920, light-dark(#ff9c28, #412b32)); }
+[data-prototype-palette="high-fidelity"] .club-qualification__license { --prototype-surface: #fffdf3; --prototype-border-strong: #b1b59b; --prototype-border: #d8ddc8; --prototype-text-secondary: #42463a; }
+[data-prototype-palette="high-fidelity"] .club-qualification__license svg { margin-top: 12px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .club-qualification-dialog > .windows-dialog-panel__content { background: transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-dialog-panel.club-qualification-dialog { background: linear-gradient(180deg, light-dark(#ffed99, var(--client-dark-selection, #393523)) 0%, light-dark(#f7f3df, var(--client-dark-input, #1c1f27)) 27%, light-dark(#f4f5fb, var(--client-dark-input, #1c1f27)) 55%); }
+
+/* Verified identity uses the supplied badge artwork in high-fidelity mode. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .verified-identity-badge {
+  display: inline-block;
+  flex: none;
+  width: 52px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: url('../assets/verified-badge.webp') center / contain no-repeat;
+  font-size: 0;
+  vertical-align: middle;
+}

@@ -1,0 +1,161 @@
+/* 订单操作弹窗：保持现有结构，统一文字层级和数量字段。 */
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-action-confirmation"]:has(.order-early-end-summary, .order-early-end-quantity), [data-overlay="workbench-order-action"]:has(.workbench-waiver-field, .order-early-end-summary)) .windows-dialog-panel__header h2 { font-size:18px; line-height:26px; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-action-confirmation"]:has(.order-early-end-summary, .order-early-end-quantity), [data-overlay="workbench-order-action"]:has(.workbench-waiver-field, .order-early-end-summary)) .windows-dialog-panel__content { padding:16px 20px 20px; }
+.game-companion-client :is([data-overlay="order-action-confirmation"]:has(.order-early-end-summary, .order-early-end-quantity), [data-overlay="workbench-order-action"]:has(.workbench-waiver-field, .order-early-end-summary)) :is(.grayscale-confirmation-dialog__message, .grayscale-confirmation-dialog__extra > p) { margin:0; color:var(--client-text); font-size:14px; line-height:22px; text-align:center; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-action-confirmation"]:has(.order-early-end-summary, .order-early-end-quantity), [data-overlay="workbench-order-action"]:has(.workbench-waiver-field, .order-early-end-summary)) .grayscale-confirmation-dialog__extra { margin-top:0; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) .order-early-end-summary { margin:16px 0 0; padding:14px 16px; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) :is(.order-renew-quantity, .workbench-waiver-field) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px 12px; margin:0 0 16px; font-size:14px; font-weight:500; }
+.game-companion-client :is([data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) .workbench-waiver-field small { grid-column:1 / -1; font-size:12px; line-height:18px; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) :is(.order-renew-quantity__control, .order-early-end-quantity__controls) { display:flex; width:auto; height:40px; align-items:center; gap:6px; margin:0; overflow:visible; border:0; box-shadow:none; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) :is(.order-renew-quantity__control button, .order-early-end-quantity__controls button) { display:grid; width:36px; height:36px; min-height:36px; flex:0 0 36px; place-items:center; border:1px solid var(--client-border); border-radius:50%; padding:0; background:var(--prototype-surface-muted,#f9fafb); font-size:18px; line-height:1; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) :is(.order-renew-quantity__control input, .order-early-end-quantity__controls label, .workbench-waiver-field > input) { box-sizing:border-box; width:70px; height:36px; min-height:36px; flex:0 0 auto; border:1px solid var(--client-border); border-radius:8px; padding:0 6px; background:var(--prototype-surface-muted,#f9fafb); color:var(--client-text); font:inherit; text-align:center; }
+.game-companion-client :is([data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) .order-early-end-quantity__controls label input { width:100%; height:100%; min-width:0; border:0; padding:0; background:transparent; text-align:center; }
+.game-companion-client [data-overlay="order-renew"] .order-renew-summary { gap:12px; padding:12px; }
+.game-companion-client [data-overlay="order-renew"] .order-renew-summary > div:not(.checkout-coupon) { font-size:14px; line-height:20px; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) :is(.order-renew-quantity, .workbench-waiver-field) { width:100%; box-sizing:border-box; text-align:left; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) :is(.order-renew-quantity > span, .workbench-waiver-field > span, .workbench-waiver-field > small) { text-align:left; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) :is(.order-renew-quantity__control, .order-early-end-quantity__controls) { justify-self:end; flex-wrap:nowrap; }
+.game-companion-client :is([data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) .order-early-end-quantity__controls label { position:relative; margin-right:0; }
+.game-companion-client [data-overlay="order-renew"] .order-renew-quantity__control > span { width:24px; text-align:center; white-space:nowrap; font-size:12px; }
+.game-companion-client :is([data-overlay="order-action-confirmation"]:has(.order-early-end-quantity), [data-overlay="workbench-order-action"]:has(.workbench-waiver-field)) .grayscale-confirmation-dialog__extra { width:100%; }
+.game-companion-client [data-overlay="order-action-confirmation"] .grayscale-confirmation-dialog__message + .grayscale-confirmation-dialog__extra { margin-top:16px; }
+.game-companion-client :is([data-overlay="order-action-confirmation"], [data-overlay="workbench-order-action"]) .order-purchased-quantity { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 16px; color:var(--client-text); font-size:14px; line-height:20px; text-align:left; }
+.game-companion-client :is([data-overlay="order-action-confirmation"], [data-overlay="workbench-order-action"]) .order-purchased-quantity strong { font-weight:500; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-action-confirmation"], [data-overlay="workbench-order-action"]) :is(.order-purchased-quantity > span, .workbench-waiver-field > span, .order-renew-quantity > span, .order-renew-summary > div:not(.checkout-coupon) > span) { color:var(--client-text); font-size:14px; font-weight:500; line-height:20px; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-action-confirmation"], [data-overlay="workbench-order-action"]) :is(.order-purchased-quantity > strong, .order-renew-summary > div > strong) { color:var(--client-text); font-size:14px; font-weight:500; line-height:20px; }
+.game-companion-client [data-overlay="order-action-confirmation"] .order-early-end-quantity__controls label:not(:has(> span)) { margin-right:0; }
+.game-companion-client [data-overlay="workbench-order-action"] .grayscale-confirmation-dialog__extra:has(.workbench-waiver-field) > p { margin:0 0 16px; text-align:center; }
+.game-companion-client [data-overlay="order-renew"] .order-renew-quantity__control > span { width:32px; }
+.game-companion-client [data-overlay="order-renew"] .order-renew-summary { border:0; padding:0; background:transparent; }
+.game-companion-client [data-overlay="order-renew"] .order-renew-quantity__control input { appearance:textfield; }
+.game-companion-client [data-overlay="order-renew"] .order-renew-quantity__control input::-webkit-inner-spin-button, .game-companion-client [data-overlay="order-renew"] .order-renew-quantity__control input::-webkit-outer-spin-button { appearance:none; margin:0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is([data-overlay="order-renew"], [data-overlay="workbench-order-action"], [data-overlay="order-action-confirmation"]) :is(.order-renew-quantity__control, .order-early-end-quantity__controls) > button:last-child:not(:disabled) { border-color:light-dark(#ffd60a, var(--prototype-border, #3c424f)); background:#ffd60a; color:#1d2129; box-shadow:none; }
+.checkout-duration__shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.checkout-duration__shortcuts .client-choice-button { min-width: 76px; padding: 0 12px; }
+.checkout-tip { display: grid; align-content: start; gap: 8px; min-width: 0; margin: 0; }
+.checkout-tip > span, .checkout-payment-options legend { font-size: 12px; font-weight: 600; }
+.checkout-tip > span small { margin-left: 5px; color: var(--client-muted); font-size: 12px; font-weight: 400; line-height: 18px; }
+.checkout-tip > div { display: flex; height: 40px; align-items: center; gap: 8px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 11px; color: var(--client-muted); font-size: 12px; }
+.checkout-tip input { width: 0; min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--client-text); font: inherit; font-size: 12px; }
+.checkout-tip > div > span { flex: 0 0 auto; white-space: nowrap; font-size: 12px; }
+.checkout-duration__controls input, .checkout-tip input { appearance: textfield; -moz-appearance: textfield; }
+.checkout-duration__controls input::-webkit-inner-spin-button, .checkout-duration__controls input::-webkit-outer-spin-button, .checkout-tip input::-webkit-inner-spin-button, .checkout-tip input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+.checkout-tip > div:focus-within { border-color: var(--prototype-text-subtle, #9ca3af); outline: 2px solid var(--prototype-border, #e5e7eb); }
+.checkout-tip-error { margin: 0; color: light-dark(#dc2626, var(--prototype-text, #f1f2f5)); font-size: 12px; }
+.checkout-payment-options { display: grid; gap: 7px; margin: 0 0 14px; border: 0; border-bottom: 1px solid var(--client-border); padding: 0 0 14px; }
+.checkout-payment-options legend { margin-bottom: 8px; padding: 0; }
+.checkout-payment-option { display: flex; min-height: 44px; align-items: center; gap: 9px; border: 1px solid var(--client-border); border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+.checkout-payment-option.is-active { border-color: var(--prototype-text-muted, #6b7280); background: var(--prototype-surface-muted, #f9fafb); }
+.checkout-payment-option.is-disabled { color: var(--prototype-text-subtle, #9ca3af); background: var(--prototype-surface-muted, #f9fafb); cursor: not-allowed; }
+.checkout-payment-option input { width: 14px; height: 14px; margin: 0; accent-color: var(--prototype-text-secondary, #374151); }
+.checkout-payment-option > span { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: space-between; gap: 8px; }
+.checkout-payment-option strong { overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.checkout-payment-option small { flex: 0 0 auto; color: var(--client-muted); font-size: 12px; }
+.checkout-remark { position: relative; display: grid; gap: 8px; margin-top: 20px; }
+.checkout-remark > span { font-size: 12px; font-weight: 600; }
+.checkout-remark > span small { margin-left: 5px; color: var(--client-muted); font-size: 12px; font-weight: 400; line-height: 18px; }
+.checkout-remark textarea { width: 100%; min-height: 76px; resize: vertical; border: 1px solid var(--client-border); border-radius: 6px; padding: 9px 11px 24px; background: var(--prototype-surface, #fff); color: var(--client-text); font: inherit; font-size: 12px; }
+.checkout-remark textarea:focus-visible { outline: 2px solid var(--prototype-text-subtle, #9ca3af); outline-offset: 1px; }
+.checkout-remark__count { position: absolute; right: 10px; bottom: 8px; color: var(--client-muted); font-size: 12px; }
+.client-choice-button { min-width: 88px; min-height: 36px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; background: var(--prototype-surface, #fff); color: var(--prototype-text-secondary, #4b5563); font: inherit; font-size: 14px; cursor: pointer; }
+.client-choice-button:hover, .client-choice-button.is-active { border-color: var(--prototype-text-muted, #6b7280); background: var(--prototype-canvas, #f3f4f6); color: var(--client-text); }
+.client-choice-button.is-active { box-shadow: inset 0 0 0 1px var(--prototype-text-subtle, #9ca3af); font-weight: 600; }
+.checkout-summary-card h2 { margin-bottom: 19px; }
+.checkout-summary-line { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--prototype-canvas, #f3f4f6); padding: 11px 0; color: var(--client-muted); font-size: 12px; }
+.checkout-summary-line strong { color: var(--client-text); font-weight: 600; }
+.checkout-summary-line--balance { border: 0; }
+.checkout-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid var(--client-border); padding-top: 16px; }
+.checkout-total > span { color: var(--prototype-text-secondary, #4b5563); font-size: 12px; }
+.checkout-total > strong { font-size: 22px; font-weight: 600; }
+.checkout-total small { color: var(--client-muted); font-size: 12px; font-weight: 400; }
+.checkout-pay-button { width: 100%; margin-top: 18px; }
+.checkout-insufficient { display: grid; gap: 7px; border: 1px solid var(--prototype-border-strong, #d1d5db); border-radius: 6px; margin-top: 16px; padding: 12px; background: var(--prototype-surface-muted, #f9fafb); }
+.checkout-insufficient strong { font-size: 12px; }
+.checkout-insufficient span { color: var(--client-muted); font-size: 12px; }
+.checkout-insufficient button { width: fit-content; margin-top: 3px; }
+.checkout-success-card { display: flex; min-height: 420px; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
+.checkout-success-card__icon { display: grid; width: 58px; height: 58px; place-items: center; border: 1px solid var(--prototype-text-subtle, #9ca3af); border-radius: 50%; color: var(--prototype-text-secondary, #374151); }
+.dialog-illustration { display:block; width:96px; height:96px; object-fit:contain; margin:0 auto 12px; filter:grayscale(1); }
+[data-prototype-palette="high-fidelity"] .dialog-illustration { filter:none; }
+.game-companion-client .client-confirmation__panel--illustrated > .windows-dialog-panel__header { position:relative; display:block; padding:24px 24px 0; text-align:center; }
+.game-companion-client .client-confirmation__panel--illustrated > .windows-dialog-panel__header > div { width:100%; }
+.game-companion-client .client-confirmation__panel--illustrated > .windows-dialog-panel__header > button { position:absolute; top:12px; right:12px; }
+.game-companion-client .client-confirmation__panel--illustrated .dialog-illustration { width:112px; height:96px; margin:0 auto 8px; }
+.game-companion-client .client-confirmation__panel--illustrated > .windows-dialog-panel__header h2 { font-size:20px; line-height:28px; font-weight:600; }
+.game-companion-client .client-confirmation__panel--illustrated > .windows-dialog-panel__content { padding:8px 24px 20px; text-align:center; }
+.game-companion-client .client-confirmation__panel--illustrated .grayscale-confirmation-dialog__message { font-size:14px; line-height:22px; }
+.game-companion-client .client-confirmation__panel--illustrated .grayscale-confirmation-dialog__extra:first-child { margin-top:0; }
+.game-companion-client .client-confirmation__panel--illustrated .grayscale-confirmation-dialog__extra > p { margin:0; color:var(--prototype-text-secondary, #4e5969); font-size:14px; line-height:22px; text-align:center; }
+.game-companion-client .client-confirmation__panel--illustrated .order-start-duration { box-sizing:border-box; width:100%; margin:16px 0 0; padding:12px 16px; border:0; border-radius:8px; background:var(--prototype-surface-muted, #f2f3f7); text-align:left; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-confirmation__panel--illustrated .order-start-duration { background:light-dark(#f2f3f7, var(--client-dark-input, #1c1f27)); }
+.game-companion-client .client-confirmation__panel--illustrated > .windows-dialog-panel__footer { padding:0 24px 24px; }
+/* 我的订单：统一确认弹窗的外层留白；考核资料弹窗不在此范围。 */
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-renew-success"], [data-overlay="order-action-confirmation"], [data-overlay="order-payment-confirmation"], [data-overlay="workbench-order-action"], [data-overlay="exam-order-list-cancel-confirm"], [data-overlay="exam-order-cancel-confirm"], [data-overlay="exam-order-payment-confirm"]) .client-confirmation__panel:not(.client-confirmation__panel--illustrated) > .windows-dialog-panel__header { padding:24px 44px 0; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-renew-success"], [data-overlay="order-action-confirmation"], [data-overlay="order-payment-confirmation"], [data-overlay="workbench-order-action"], [data-overlay="exam-order-list-cancel-confirm"], [data-overlay="exam-order-cancel-confirm"], [data-overlay="exam-order-payment-confirm"]) .client-confirmation__panel:not(.client-confirmation__panel--illustrated) > .windows-dialog-panel__content { padding:16px 24px 20px; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-renew-success"], [data-overlay="order-action-confirmation"], [data-overlay="order-payment-confirmation"], [data-overlay="workbench-order-action"], [data-overlay="exam-order-list-cancel-confirm"], [data-overlay="exam-order-cancel-confirm"], [data-overlay="exam-order-payment-confirm"]) .client-confirmation__panel > .windows-dialog-panel__footer { gap:11px; padding:0 24px 24px; }
+.game-companion-client :is([data-overlay="order-renew"], [data-overlay="order-action-confirmation"], [data-overlay="workbench-order-action"]) .grayscale-confirmation-dialog__extra > :is(.order-renew-quantity, .workbench-waiver-field):last-child { margin-bottom:0; }
+.game-companion-client :is([data-overlay="order-action-confirmation"], [data-overlay="workbench-order-action"]) .grayscale-confirmation-dialog__extra > .order-early-end-summary:first-child { margin-top:0; }
+.game-companion-client .store-benefit-dialog.transaction-result-dialog { position:relative; display:flex; flex-direction:column; box-sizing:border-box; width:min(360px,calc(100% - 48px)); height:auto; max-height:calc(100% - 48px); gap:0; padding:24px; overflow-y:auto; border-radius:8px; }
+.game-companion-client .transaction-result-dialog > header { position:absolute; z-index:1; top:12px; right:12px; display:block; margin:0; padding:0; border:0; background:transparent; }
+.game-companion-client .transaction-result-dialog > header h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.game-companion-client .transaction-result-dialog .dialog-illustration { width:112px; height:96px; margin:0 auto 8px; }
+.game-companion-client .transaction-result-dialog :is(.bean-withdraw-result,.bean-exchange-result) { gap:8px; padding:0; }
+.game-companion-client .transaction-result-dialog :is(.bean-withdraw-result,.bean-exchange-result) .dialog-illustration { margin:0; }
+.game-companion-client .transaction-result-dialog :is(.bean-withdraw-result h3,.bean-exchange-result h3,.checkout-success-card h1) { margin:0; font-size:20px; line-height:28px; font-weight:600; }
+.game-companion-client .transaction-result-dialog :is(.bean-withdraw-result__amount,.bean-exchange-result > strong) { font-size:20px; }
+.game-companion-client .transaction-result-dialog > footer { display:flex; width:100%; border:0; padding:20px 0 0; }
+.game-companion-client .transaction-result-dialog > footer .client-button { flex:1; height:48px; min-height:48px; }
+.game-companion-client .transaction-result-dialog > .wallet-recharge-success-content { padding:0; overflow:visible; }
+.game-companion-client .transaction-result-dialog .checkout-success-card { min-height:0; padding:0; }
+.game-companion-client .transaction-result-dialog .checkout-success-card p { margin:8px 0 0; font-size:14px; line-height:22px; }
+.game-companion-client .transaction-result-dialog .checkout-success-card__actions { display:flex; width:100%; gap:8px; margin-top:20px; }
+.game-companion-client .transaction-result-dialog .checkout-success-card__actions .client-button { flex:1; min-width:0; height:48px; min-height:48px; }
+.checkout-success-card h1 { margin: 16px 0 0; font-size: 20px; }
+.checkout-success-card p { color: var(--client-muted); font-size: 12px; }
+.checkout-success-card__actions { display: flex; gap: 8px; margin-top: 9px; }
+
+.store-page { position: relative; }
+.store-balance-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--client-border); border-radius: 6px; padding: 8px 11px; background: var(--prototype-surface, #fff); color: var(--prototype-text-secondary, #374151); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.store-balance-chip strong { color: var(--client-text); font-size: 14px; font-weight: 700; }
+.store-balance-chip .balance-refresh-button { width: 24px; height: 24px; margin-left: 2px; }
+.store-checkout-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, .8fr); align-items: start; gap: 16px; }
+.store-main-card, .store-summary-card, .coupon-page-card { padding: 22px; }
+.store-main-card .client-section-heading { align-items: center; }
+.store-main-card .client-section-heading h2, .store-summary-card h2 { margin: 3px 0 0; font-size: 17px; font-weight: 600; }
+.recharge-amount-field { display: grid; gap: 7px; margin-top: 18px; color: var(--client-text); font-size: 14px; font-weight: 600; }
+.recharge-amount-field > div { display: flex; min-height: 42px; align-items: center; gap: 8px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 12px; background: var(--prototype-surface, #fff); color: var(--client-muted); }
+.recharge-amount-field > div:focus-within { border-color: var(--prototype-text-muted, #6b7280); box-shadow: 0 0 0 2px rgb(107 114 128 / 16%); }
+.recharge-amount-field input { width: 100%; min-width: 0; border: 0; outline: 0; padding: 0; color: var(--client-text); font: inherit; font-size: 16px; font-weight: 600; }
+.recharge-package-heading { margin-top: 0; }
+.recharge-package-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.recharge-package { display: grid; min-height: 104px; gap: 5px; border: 1px solid var(--client-border); border-radius: 8px; padding: 13px 15px; background: var(--prototype-surface, #fff); color: var(--client-text); font: inherit; text-align: left; cursor: pointer; }
+.recharge-package:hover, .recharge-package.is-active { border-color: var(--prototype-text-muted, #6b7280); background: var(--prototype-surface-muted, #f9fafb); }
+.recharge-package.is-active { box-shadow: inset 0 0 0 1px var(--prototype-text-muted, #6b7280); }
+.recharge-package > strong { font-size: 19px; font-weight: 600; }
+.recharge-package > strong small { color: var(--client-muted); font-size: 12px; font-weight: 400; }
+.recharge-package > b { font-size: 14px; font-weight: 600; }
+.store-section-divider { height: 1px; margin: 20px 0; background: var(--client-border); }
+.store-subheading { align-items: center; }
+.store-subheading h2 { font-size: 15px !important; }
+.store-subheading .client-text-button { display: inline-flex; align-items: center; gap: 3px; border: 0; padding: 4px 0; background: transparent; color: var(--prototype-text-secondary, #4b5563); font: inherit; font-size: 14px; cursor: pointer; }
+.recharge-coupon-picker { display: flex; min-height: 42px; align-items: center; gap: 10px; border: 1px solid var(--client-border); border-radius: 6px; margin-top: 12px; padding: 0 12px; background: var(--prototype-surface, #fff); }
+.recharge-coupon-picker:focus-within { border-color: var(--prototype-text-muted, #6b7280); box-shadow: 0 0 0 2px rgb(107 114 128 / 16%); }
+.recharge-coupon-select { width: 100%; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; color: var(--client-text); font: inherit; font-size: 12px; }
+.recharge-coupon-select:disabled { color: var(--client-muted); }
+.recharge-coupon-picker > strong { flex: 0 0 auto; color: var(--client-text); font-size: 14px; }
+.recharge-coupon-select-wrap { margin-top: 12px; }
+.recharge-coupon-trigger { height: 42px; border: 1px solid var(--client-border); border-radius: 6px; background: var(--prototype-surface, #fff); font-size: 12px; }
+.recharge-coupon-trigger strong { flex: 0 0 auto; color: var(--client-text); }
+.recharge-coupon-menu { top: auto; bottom: calc(100% + 6px); box-sizing: border-box; width: 100%; }
+.recharge-coupon-menu .directory-select__option { white-space: normal; }
+.recharge-coupon-menu .directory-select__option:disabled { color: light-dark(#9ca3af, var(--prototype-text-muted, #a8b0be)); cursor: not-allowed; }
+.store-muted-note, .store-demo-note { color: var(--client-muted); font-size: 12px; line-height: 1.6; }
+.store-summary-card h2 { margin-bottom: 16px; }
+.store-submit-button { width: 100%; margin-top: 17px; }
+.payment-method-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.payment-method { display: flex; min-width: 150px; min-height: 48px; align-items: center; gap: 9px; border: 1px solid var(--client-border); border-radius: 6px; padding: 0 11px; background: var(--prototype-surface, #fff); color: var(--client-text); font: inherit; font-size: 12px; cursor: pointer; }
+.payment-method.is-active { border-color: var(--prototype-text-muted, #6b7280); background: var(--prototype-surface-muted, #f9fafb); box-shadow: inset 0 0 0 1px var(--prototype-text-muted, #6b7280); }
+.payment-method__mark { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--client-border); border-radius: 5px; color: var(--prototype-text-secondary, #4b5563); }
+.payment-method__mark img { display: block; width: 22px; height: 22px; object-fit: contain; }
+.payment-method__radio { width: 14px; height: 14px; margin-left: auto; border: 1px solid var(--prototype-text-subtle, #9ca3af); border-radius: 50%; }
+.payment-method.is-active .payment-method__radio { border: 4px solid var(--prototype-text-secondary, #374151); }

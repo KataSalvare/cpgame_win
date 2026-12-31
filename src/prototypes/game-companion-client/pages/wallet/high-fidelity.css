@@ -1,0 +1,180 @@
+/* Wallet assets use the supplied illustrations and the reference's soft color blocks. */
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card {
+  position: relative;
+  min-height: 246px;
+  padding: 28px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(110deg, light-dark(rgb(240 248 255 / 95%), rgb(39 43 52 / 0.95)), light-dark(rgb(205 226 255 / 93%), rgb(39 43 52 / 0.93))), url('../../assets/wallet-card-soft.webp') center / cover;
+  box-shadow: none;
+}
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(1) {
+  background: url('../../assets/wallet-card-soft.webp') center / cover;
+}
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(2) {
+  background: linear-gradient(110deg, light-dark(rgb(255 241 248 / 96%), rgb(39 43 52 / 0.96)), light-dark(rgb(255 207 230 / 95%), rgb(39 43 52 / 0.95))), url('../../assets/wallet-card-soft.webp') center / cover;
+}
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(4) { background: linear-gradient(110deg, light-dark(rgb(248 243 255 / 96%), rgb(39 43 52 / 0.96)), light-dark(rgb(222 208 255 / 95%), rgb(39 43 52 / 0.95))), url('../../assets/wallet-card-soft.webp') center / cover; }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card__heading { gap: 10px; margin-bottom: 14px; }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card__heading h2 { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 18px; font-weight: 700; }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card__icon { position: absolute; top: 36px; right: 38px; width: 92px; height: 92px; border: 0; background: transparent; color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); filter: drop-shadow(0 12px 12px rgb(78 76 103 / 14%)); pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(-n+2) .wallet-balance-card__icon { background: center / contain no-repeat url('../../assets/wallet-gold-bean.webp'); }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(2) .wallet-balance-card__icon { background-image: url('../../assets/wallet-candy-bean.webp'); }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(-n+2) .wallet-balance-card__icon svg { visibility: hidden; }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card__amount { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 34px; font-weight: 700; }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card__breakdown { color: light-dark(#667080, var(--prototype-text-muted, #a8b0be)); font-size: 13px; }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card__breakdown strong { color: light-dark(#4e5969, var(--prototype-text, #f1f2f5)); font-size: 13px; }
+
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(3) .wallet-balance-card__icon { background: center / contain no-repeat url('../../assets/wallet-coupon.webp'); }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(4) .wallet-balance-card__icon { background: center / contain no-repeat url('../../assets/wallet-premium-card.webp'); }
+[data-prototype-palette="high-fidelity"] .wallet-page .wallet-balance-card:nth-child(n+3) .wallet-balance-card__icon svg { visibility: hidden; }
+[data-prototype-palette="high-fidelity"] .wallet-page .balance-refresh-button {
+  border: 0;
+  color: light-dark(#35322a, var(--prototype-text, #f1f2f5));
+  background: linear-gradient(155deg, light-dark(rgb(255 255 255 / 85%), rgb(39 43 52 / 0.85)), light-dark(rgb(255 255 255 / 38%), rgb(39 43 52 / 0.38)) 48%, light-dark(rgb(220 216 205 / 32%), rgb(39 43 52 / 0.32)));
+  box-shadow: inset 0 1px 2px light-dark(rgb(255 255 255 / 95%), rgb(12 14 19 / 0.95)), inset 0 -2px 5px rgb(112 105 86 / 10%), 0 3px 9px rgb(62 55 38 / 11%);
+  backdrop-filter: blur(12px);
+}
+[data-prototype-palette="high-fidelity"] .wallet-page .balance-refresh-button:hover { filter: brightness(1.05); }
+[data-prototype-palette="high-fidelity"] .wallet-page .balance-refresh-button:active { transform: translateY(1px); }
+[data-prototype-palette="high-fidelity"] .wallet-page .balance-refresh-button:focus-visible { outline: 2px solid #5b4a00; outline-offset: 2px; }
+
+/* Wallet ledgers: pill filters and readable, borderless transaction cards. */
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel {
+  background: light-dark(#f4f5fa, var(--client-dark-input, #1c1f27));
+}
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel :is(.transaction-filter-heading, .wallet-ledger-type-tabs) {
+  border: 0;
+}
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel :is(.transaction-filter-tabs, .wallet-ledger-type-tabs) {
+  gap: 8px;
+}
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel :is(.transaction-filter-tabs, .wallet-ledger-type-tabs) button {
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: light-dark(#e9ebf3, var(--client-dark-input, #1c1f27));
+  color: light-dark(#343945, var(--prototype-text, #f1f2f5));
+  font-size: 14px;
+}
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel :is(.transaction-filter-tabs, .wallet-ledger-type-tabs) button.is-active {
+  background: #ffd60a;
+  color: #1d2129;
+  font-weight: 600;
+}
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel :is(.transaction-filter-tabs, .wallet-ledger-type-tabs) button:focus-visible {
+  outline: 2px solid #665200;
+  outline-offset: 2px;
+}
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction-list { gap: 10px; margin-top: 12px; }
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction {
+  gap: 10px;
+  padding: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: light-dark(#fff, var(--prototype-surface, #272b34));
+  box-shadow: none;
+}
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction > header { border: 0; padding: 0; }
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction > header > span { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 16px; font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction > header > strong,
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction > header > strong.is-income { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 16px; font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction dl { gap: 8px; }
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction dt { color: light-dark(#4e5969, var(--prototype-text-muted, #a8b0be)); font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction dd { color: light-dark(#343945, var(--prototype-text, #f1f2f5)); font-size: 14px; }
+
+/* Wallet drawers share the client canvas and the common category tabs. */
+[data-prototype-palette="high-fidelity"] .game-companion-drawer:has(:is(.wallet-ledger-panel, .coupon-page-card, .premium-card-detail-page)) :is(.windows-right-drawer__panel, .windows-right-drawer__header, .windows-right-drawer__content) {
+  background: var(--prototype-canvas);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-drawer:has(:is(.wallet-ledger-panel, .coupon-page-card, .premium-card-detail-page)) .windows-right-drawer__header { border: 0; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel { background: transparent; }
+[data-prototype-palette="high-fidelity"] :is(.wallet-ledger-panel, .coupon-page-card, .premium-card-detail-transactions) .wallet-ledger-category-tabs { margin-bottom: 10px; }
+[data-prototype-palette="high-fidelity"] :is(.wallet-ledger-panel, .coupon-page-card, .premium-card-detail-transactions) .wallet-ledger-category-tabs .theme-category-tabs__tab { flex: 1 0 auto; min-height: 38px; padding: 0 10px; font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer :is(.coupon-page-card, .premium-card-detail-transactions) { padding: 0; border: 0; background: transparent; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon { --wallet-coupon-value-width: 64px; position: relative; overflow: hidden; border: 0; border-radius: 14px; padding: 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); box-shadow: 0 3px 12px rgb(40 45 60 / 7%); }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__separator { position: absolute; z-index: 1; top: 9px; bottom: 9px; left: calc(16px + var(--wallet-coupon-value-width)); display: block; border-left: 2px dashed rgb(201 54 43 / 38%); pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__notch { position: absolute; z-index: 1; left: calc(16px + var(--wallet-coupon-value-width) - 8px); display: block; width: 16px; height: 16px; border-radius: 50%; background: light-dark(#f0f1f7, var(--client-dark-input, #1c1f27)); pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__notch--top { top: -8px; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__notch--bottom { bottom: -8px; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__value,
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__detail { position: relative; z-index: 2; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__value { border-right: 0; color: light-dark(#c9362b, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__status { position: relative; z-index: 1; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive { background: light-dark(#f1f1f4, var(--client-dark-input, #1c1f27)); color: light-dark(#868d9a, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive .wallet-coupon__separator { border-left-color: rgb(134 141 154 / 36%); }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive .wallet-coupon__value,
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive .wallet-coupon__detail span,
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon--inactive .wallet-coupon__detail small,
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .wallet-coupon__status { color: light-dark(#868d9a, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .premium-card-transaction-list { gap: 10px; }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .premium-card-transaction { border: 0; border-radius: 14px; padding: 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-drawer .premium-card-transaction__icon { border: 0; background: light-dark(#f4f5fa, var(--client-dark-input, #1c1f27)); }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__workspace:has(> .windows-client-frame__main .wallet-page) .wallet-coupon__value { border: 0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__workspace:has(> .windows-client-frame__main .wallet-page) .premium-card { border: 0; }
+
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel { gap: 12px; }
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-ledger-category-tabs,
+[data-prototype-palette="high-fidelity"] .wallet-ledger-panel .wallet-transaction-list { margin: 0; }
+[data-prototype-palette="high-fidelity"] :is(.wallet-ledger-panel, .premium-card-detail-transactions, .coupon-page-card) .wallet-ledger-filter-tabs {
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+}
+[data-prototype-palette="high-fidelity"] :is(.wallet-ledger-panel, .premium-card-detail-transactions, .coupon-page-card) .wallet-ledger-filter-tabs .theme-category-tabs__tab {
+  border-radius: 999px;
+  background: transparent;
+  color: light-dark(#4e5969, var(--prototype-text, #f1f2f5));
+}
+[data-prototype-palette="high-fidelity"] :is(.wallet-ledger-panel, .premium-card-detail-transactions, .coupon-page-card) .wallet-ledger-filter-tabs .theme-category-tabs__tab.is-active {
+  background: light-dark(#fff8d6, var(--prototype-surface, #272b34));
+  color: light-dark(#1d2129, var(--prototype-text, #f1f2f5));
+}
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .gift-panel__footer .client-button--primary { height: 38px; min-height: 38px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .gift-panel__header > .client-icon-button { border: 0; background: transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .gift-panel__header > .client-icon-button:hover { background: rgb(29 33 41 / 8%); }
+
+/* Supplied artwork distinguishes the demo cards; it does not imply card tiers. */
+[data-prototype-palette="high-fidelity"] .premium-card {
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: light-dark(#fff, var(--prototype-surface, #272b34));
+  box-shadow: 0 5px 18px rgb(41 45 61 / 6%);
+}
+[data-prototype-palette="high-fidelity"] .premium-card__cover {
+  min-height: 150px;
+  padding: 20px;
+  background: light-dark(#ffe597, var(--client-dark-selection, #393523)) url('../../assets/premium-card-gold.webp') center / cover no-repeat;
+  color: light-dark(#1d2129, var(--prototype-text, #f1f2f5));
+}
+[data-prototype-palette="high-fidelity"] .premium-card[data-card-id$="-b"] .premium-card__cover { background-image: url('../../assets/premium-card-rose.webp'); }
+[data-prototype-palette="high-fidelity"] .premium-card[data-card-id$="-c"] .premium-card__cover { background-image: url('../../assets/premium-card-blue.webp'); }
+[data-prototype-palette="high-fidelity"] .premium-card__heading { min-height: 110px; max-width: 64%; }
+[data-prototype-palette="high-fidelity"] .premium-card__heading h2 { font-size: 20px; font-weight: 700; line-height: 1.2; }
+[data-prototype-palette="high-fidelity"] .premium-card__discount { margin-top: 8px; color: light-dark(#303039, var(--prototype-text, #f1f2f5)); font-size: 13px; font-weight: 500; }
+[data-prototype-palette="high-fidelity"] .premium-card__club { color: light-dark(#303039, var(--prototype-text, #f1f2f5)); font-size: 13px; }
+[data-prototype-palette="high-fidelity"] .premium-card__footer { min-height: 68px; padding: 12px 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .premium-card :is(.premium-card__price, .premium-card__balance) { color: light-dark(#4e5969, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .premium-card :is(.premium-card__price, .premium-card__balance) strong { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 17px; }
+[data-prototype-palette="high-fidelity"] .premium-card__actions .client-button {
+  border: 0;
+  border-radius: 999px;
+  color: light-dark(#373631, var(--prototype-text, #f1f2f5));
+  background: linear-gradient(155deg, light-dark(rgb(255 255 255 / 95%), rgb(39 43 52 / 0.95)), light-dark(rgb(243 244 248 / 80%), rgb(39 43 52 / 0.8)) 50%, light-dark(rgb(221 224 232 / 74%), rgb(39 43 52 / 0.74)));
+  box-shadow: inset 0 1px 2px light-dark(rgb(255 255 255 / 95%), rgb(12 14 19 / 0.95)), inset 0 -2px 5px rgb(91 99 117 / 10%), 0 3px 9px rgb(54 60 77 / 13%);
+  backdrop-filter: blur(12px);
+}
+[data-prototype-palette="high-fidelity"] .premium-card__actions .client-button--primary {
+  color: #332800;
+  background: linear-gradient(155deg, light-dark(#fff0a0, var(--client-dark-selection, #393523)), #ffdc32 52%, #f5c21b);
+  box-shadow: inset 0 1px 2px light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 5px rgb(157 112 0 / 12%), 0 3px 9px rgb(165 124 0 / 16%);
+}
+[data-prototype-palette="high-fidelity"] .premium-card__actions .client-button:hover { filter: brightness(1.04); }
+[data-prototype-palette="high-fidelity"] .premium-card__actions .client-button:active { transform: translateY(1px); }

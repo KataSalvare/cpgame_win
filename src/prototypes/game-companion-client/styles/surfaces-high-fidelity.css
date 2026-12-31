@@ -1,0 +1,275 @@
+/* Update notification uses the yellow and black palette. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-update-entry__popover { border: 1px solid light-dark(rgb(225 226 230 / 90%), rgb(100 110 128 / 0.9)); border-radius: 12px; background: light-dark(#fff, var(--prototype-surface, #272b34)); box-shadow: 0 8px 24px rgb(35 38 47 / 16%), 0 2px 6px rgb(35 38 47 / 6%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-update-entry__popover::before { border-color: light-dark(#e1e2e6, var(--prototype-border, #3c424f)); background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-update-entry__icon { border-radius: 10px; background: linear-gradient(145deg, light-dark(#fff3b7, var(--client-dark-selection, #393523)), #ffe06a); color: #705300; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-update-entry__content strong { color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-update-entry__content small { color: light-dark(#667080, var(--prototype-text-muted, #a8b0be)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .client-update-entry__track span { background: light-dark(#d6a600, #412b32); }
+
+/* Service review uses the standard branded header and a single full-width action. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-dialog { overflow: hidden; border: 0; border-radius: 22px; padding: 0; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-dialog > header { position: relative; box-sizing: border-box; flex: 0 0 auto; min-height: 92px; align-items: center; border: 0; border-radius: 0; padding: 22px 24px 30px; background: radial-gradient(ellipse at 90% 8%, light-dark(#fff4ad, var(--client-dark-selection, #393523)), transparent 55%), linear-gradient(115deg, light-dark(#ffd0c0, #412b32), light-dark(#ffeab6, var(--client-dark-selection, #393523)) 55%, light-dark(#fff1a5, var(--client-dark-selection, #393523))); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-dialog > header h2 { font-size: 20px; font-weight: 700; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-dialog > header .order-action-dialog__close { border: 0; border-radius: 50%; background: light-dark(rgb(255 255 255 / 65%), rgb(39 43 52 / 0.65)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-form { position: relative; border-radius: 18px 18px 0 0; margin-top: -10px; padding: 20px 24px 0; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-dialog > footer { margin: 0; border: 0; padding: 20px 24px 24px; background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-dialog > footer .client-button { flex: 1 1 100%; height: 48px; min-height: 48px; border: 0; border-radius: 9999px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-dialog > footer .client-button--secondary:disabled { background: light-dark(#e8eaf0, var(--client-dark-input, #1c1f27)); color: light-dark(#87909e, var(--prototype-text-muted, #a8b0be)); opacity: 1; }
+
+/* Review ratings use the same orange as the homepage rating stars. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-rating button.is-selected { color: light-dark(#ff7821, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-anonymous input:checked { background: #ffd60a; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-subject > .client-avatar { overflow: hidden; border: 0; border-radius: 50%; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-subject[data-review-companion-id="companion-001"] > .client-avatar { background: light-dark(#e9e5f6, var(--client-dark-input, #1c1f27)) url('../assets/generated/user-avatar.webp') center / contain no-repeat; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-subject[data-review-companion-id="companion-006"] > .client-avatar { background: light-dark(#e9e5f6, var(--client-dark-input, #1c1f27)) url('../assets/generated/companion-portrait-03.webp') center / contain no-repeat; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-subject[data-review-club-id="club-001"] > .client-avatar { background: #101137 url('../assets/generated/club-avatar.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-subject[data-review-club-id="club-003"] > .client-avatar { background: #28213b url('../assets/generated/club-cover-03.webp') center / cover no-repeat; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .order-review-subject:is([data-review-companion-id="companion-001"], [data-review-companion-id="companion-006"], [data-review-club-id="club-001"], [data-review-club-id="club-003"]) > .client-avatar > * { visibility: hidden; }
+
+/* 内容画布：消息页和语音房保留各自配色。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .windows-client-frame__main:not(:has(.messages-page, .voice-page)) { background: light-dark(#f7f5f1, var(--client-dark-input, #1c1f27)); }
+
+/* 个人中心、订单和工作台以表面颜色区分模块。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.personal-center-page, .orders-list-card) .client-card,
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.personal-center-page .client-card, .orders-list-card) {
+  border: 0;
+  border-radius: 14px;
+  background: light-dark(#fff, var(--prototype-surface, #272b34));
+  box-shadow: none;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.personal-center-page, .orders-list-card) :is(.account-settings-list button, .personal-order-stats button, .account-balance-mini, .personal-empty-state) {
+  border: 0;
+  border-radius: 10px;
+  background: light-dark(#f7f5f1, var(--client-dark-input, #1c1f27));
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-summary-values .account-balance-mini:first-child { background: light-dark(#fff6d7, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-summary-values .account-balance-mini:nth-child(2) { background: light-dark(#fff0f6, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.personal-center-page, .orders-list-card) :is(.workbench-request, .workbench-order, .order-item) {
+  border: 0;
+  border-radius: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  background: light-dark(#f7f5f1, var(--client-dark-input, #1c1f27));
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.personal-center-page, .orders-list-card) :is(.workbench-request, .workbench-order, .order-item):hover { background: light-dark(#edeae4, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page :is(.workbench-services-heading, .workbench-services-games, .workbench-service-play h3, .workbench-service-level + .workbench-service-level) { border: 0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page .workbench-services-games { background: light-dark(#edeae4, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page .workbench-services-games button.is-active { background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.personal-center-page, .orders-list-card) :is(.account-settings-list button, .personal-order-stats button):hover { background: light-dark(#edeae4, var(--client-dark-input, #1c1f27)); }
+
+/* 工作台和订单列表直接置于内容区，使用白色条目区分内容。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-page > .orders-list-card, .workbench-page > .workbench-stats, .workbench-page > .workbench-section, .workbench-page > .orders-list-card) {
+  padding: 0;
+  background: transparent;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-page .orders-list-card, .workbench-page) :is(.account-balance-mini, .workbench-request, .workbench-order, .order-item) { background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.orders-page .orders-list-card, .workbench-page) :is(.workbench-request, .workbench-order, .order-item):hover { background: light-dark(#fffdf8, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-overview-columns .workbench-section:first-child { background: light-dark(#fff, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page .workbench-overview-columns .workbench-request,
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page .workbench-overview-columns .workbench-request:hover { margin: 0 0 16px; padding: 12px 20px 20px; gap: 10px 16px; border-radius: 16px; background: linear-gradient(180deg, light-dark(#fff5c9, var(--client-dark-selection, #393523)) 0%, light-dark(#fffaf0, var(--prototype-surface, #272b34)) 28%, light-dark(#fff, var(--prototype-surface, #272b34)) 58%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page .workbench-overview-columns .workbench-order,
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page .workbench-overview-columns .workbench-order:hover { background: light-dark(#f7f8fc, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-page > .workbench-wallet {
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  background: light-dark(#fff0f6, var(--client-dark-input, #1c1f27));
+  box-shadow: inset 0 -7px 0 light-dark(#fbdce9, var(--prototype-border, #3c424f));
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-wallet h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-wallet h2::before { width: 40px; height: 40px; flex: 0 0 40px; background: center / contain no-repeat url('../assets/wallet-candy-bean.webp'); content: ''; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .workbench-wallet > div:first-child > strong { font-size: 34px; }
+
+/* 结算操作与匹配面板采用一致的玻璃按钮。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .match-panel__title-icon { background: transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-companion__communicate {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(160deg, light-dark(#fff, var(--prototype-surface, #272b34)), light-dark(#e8eaf1, var(--client-dark-input, #1c1f27)));
+  color: light-dark(#353d49, var(--prototype-text, #f1f2f5));
+  box-shadow: 0 3px 8px rgb(30 38 55 / 10%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-payment-option.is-active { border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: light-dark(#fff6cc, var(--client-dark-selection, #393523)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-pay-button:not(:disabled) {
+  border: 1px solid light-dark(#e7bc00, var(--prototype-border, #3c424f));
+  border-radius: 999px;
+  background: linear-gradient(160deg, light-dark(#fff3a5, var(--client-dark-selection, #393523)) 0%, #ffe04b 42%, #ffd60a 70%, #f3bb00 100%);
+  color: #1d2129;
+  box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 90%), rgb(12 14 19 / 0.9)), inset 0 -2px 4px rgb(180 127 0 / 15%), 0 3px 7px rgb(141 105 0 / 18%);
+}
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-invite-dialog .voice-invite-friends .social-select-friend:not(:has(input:checked)) { background: transparent; box-shadow: none; }
+
+/* 入驻入口使用柔和渐变和独立插画。 */
+[data-prototype-palette="high-fidelity"] .personal-center-page .onboarding-card {
+  position: relative;
+  display: flex;
+  min-height: 210px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+  padding: 28px;
+  background: linear-gradient(125deg, light-dark(#d9e8ff, var(--client-dark-input, #1c1f27)), light-dark(#e9f2ff, var(--client-dark-input, #1c1f27)) 58%, light-dark(#c3d9ff, #243348));
+  box-shadow: none;
+}
+[data-prototype-palette="high-fidelity"] .personal-center-page .onboarding-card:nth-child(2) { background: linear-gradient(125deg, light-dark(#ffe4ad, var(--client-dark-selection, #393523)), light-dark(#fff3d7, var(--client-dark-input, #1c1f27)) 58%, light-dark(#ffdfad, var(--client-dark-selection, #393523))); }
+[data-prototype-palette="high-fidelity"] .personal-center-page .onboarding-card__icon { display: none; }
+[data-prototype-palette="high-fidelity"] .personal-center-page .onboarding-card__art { display: block; position: absolute; right: 10px; top: 50%; width: 42%; height: 90%; object-fit: contain; transform: translateY(-50%); pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .personal-center-page .onboarding-card > div { position: relative; z-index: 1; max-width: 56%; }
+[data-prototype-palette="high-fidelity"] .personal-center-page .onboarding-card h3 { font-size: 22px; }
+[data-prototype-palette="high-fidelity"] .personal-center-page .onboarding-card > div > p { margin: 6px 0 0; font-size: 14px; }
+[data-prototype-palette="high-fidelity"] .personal-center-page .onboarding-card > .client-button { position: relative; z-index: 1; min-height: 36px; border: 0; border-radius: 999px; padding: 0 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#303a4b, var(--prototype-text, #f1f2f5)); box-shadow: 0 3px 10px rgb(65 79 105 / 10%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-page .onboarding-card:first-child { background: linear-gradient(125deg, light-dark(#d9e8ff, var(--client-dark-input, #1c1f27)), light-dark(#e9f2ff, var(--client-dark-input, #1c1f27)) 58%, light-dark(#c3d9ff, #243348)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-center-page .onboarding-card > .client-button:not(:disabled) { background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#303a4b, var(--prototype-text, #f1f2f5)); box-shadow: 0 3px 10px rgb(65 79 105 / 10%); }
+
+/* 弹窗底部操作与页面液态玻璃按钮保持一致。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.windows-dialog-panel__footer, .store-benefit-dialog > footer, .workbench-dialog > footer, .order-renew-dialog > footer, .order-review-dialog > footer, .checkout-order-notice-dialog > footer, .match-dialog > footer, .system-path-dialog > footer, .gc-login-dialog > footer, .wallet-recharge-dialog .checkout-success-card__actions, .wallet-recharge-dialog .wallet-recharge-payment__actions, .transaction-result-dialog .checkout-success-card__actions) > .client-button:is(.client-button--primary, .client-button--secondary):not(:disabled) {
+  min-height: 48px; border: 0; border-radius: 9999px; color: light-dark(#35322a, var(--prototype-text-muted, #a8b0be));
+  background: var(--yb-glass-secondary, linear-gradient(155deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 38%) 48%, rgb(220 216 205 / 32%)));
+  box-shadow: inset 0 1px 2px light-dark(rgb(255 255 255 / 95%), rgb(12 14 19 / 0.95)), inset 0 -2px 4px rgb(112 105 86 / 8%), 0 2px 6px rgb(62 55 38 / 9%);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: filter 160ms ease, transform 160ms ease;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.windows-dialog-panel__footer, .store-benefit-dialog > footer, .workbench-dialog > footer, .order-renew-dialog > footer, .order-review-dialog > footer, .checkout-order-notice-dialog > footer, .match-dialog > footer, .system-path-dialog > footer, .gc-login-dialog > footer, .wallet-recharge-dialog .checkout-success-card__actions, .wallet-recharge-dialog .wallet-recharge-payment__actions, .transaction-result-dialog .checkout-success-card__actions) > .client-button.client-button--primary:not(:disabled) {
+  color: light-dark(#332800, var(--prototype-text-muted, #a8b0be)); background: var(--yb-glass-primary, linear-gradient(155deg, rgb(255 239 139 / 94%), rgb(255 214 10 / 78%) 52%, rgb(243 190 0 / 72%)));
+  box-shadow: inset 0 1px 2px light-dark(rgb(255 255 255 / 85%), rgb(12 14 19 / 0.85)), inset 0 -2px 4px rgb(157 112 0 / 10%), 0 2px 6px rgb(165 124 0 / 13%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.windows-dialog-panel__footer, .store-benefit-dialog > footer, .workbench-dialog > footer, .order-renew-dialog > footer, .order-review-dialog > footer, .checkout-order-notice-dialog > footer, .match-dialog > footer, .system-path-dialog > footer, .gc-login-dialog > footer, .wallet-recharge-dialog .checkout-success-card__actions, .wallet-recharge-dialog .wallet-recharge-payment__actions, .transaction-result-dialog .checkout-success-card__actions) > .client-button:is(.client-button--primary, .client-button--secondary):not(:disabled):hover { filter: brightness(1.05); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.windows-dialog-panel__footer, .store-benefit-dialog > footer, .workbench-dialog > footer, .order-renew-dialog > footer, .order-review-dialog > footer, .checkout-order-notice-dialog > footer, .match-dialog > footer, .system-path-dialog > footer, .gc-login-dialog > footer, .wallet-recharge-dialog .checkout-success-card__actions, .wallet-recharge-dialog .wallet-recharge-payment__actions, .transaction-result-dialog .checkout-success-card__actions) > .client-button:is(.client-button--primary, .client-button--secondary):not(:disabled):active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { [data-prototype-palette="high-fidelity"] .game-companion-client :is(.windows-dialog-panel__footer, .store-benefit-dialog > footer, .workbench-dialog > footer) > .client-button { transition: none; } }
+
+/* Withdrawal uses the yellow-black platform dialog and control styles. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog:not(.transaction-result-dialog) { gap: 0; border-radius: 22px; padding: 24px; background: light-dark(#fff, var(--prototype-surface, #272b34)); box-shadow: 0 20px 60px rgb(33 27 14 / 22%); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog:not(.transaction-result-dialog) > header { position: relative; top: auto; min-height: 92px; align-items: center; justify-content: space-between; margin: -24px -24px 16px; border-radius: 22px 22px 0 0; padding: 22px 26px 30px; background: radial-gradient(ellipse at 90% 8%, light-dark(#fff4ad, var(--client-dark-selection, #393523)), transparent 55%), linear-gradient(115deg, light-dark(#ffd0c0, #412b32), light-dark(#ffeab6, var(--client-dark-selection, #393523)) 55%, light-dark(#fff1a5, var(--client-dark-selection, #393523))); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog:not(.transaction-result-dialog) > header::after { display: block; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog:not(.transaction-result-dialog) > header h2 { margin: 0; color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 20px; font-weight: 700; line-height: 28px; text-align: left; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog:not(.transaction-result-dialog) > header .client-icon-button { position: static; background: light-dark(rgb(255 255 255 / 65%), rgb(39 43 52 / 0.65)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog > .bean-withdraw-balance { margin: 0 0 16px; border: 0; border-radius: 12px; background: light-dark(#fff0f6, var(--client-dark-input, #1c1f27)); box-shadow: inset 0 -7px 0 light-dark(#fbdce9, var(--prototype-border, #3c424f)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog > :is(.bean-payout-list, .bean-account-name-row, .bean-account-field) { margin-top: 16px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog > footer { gap: 11px; margin-top: 20px; padding-top: 0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog > footer .client-button { flex: 1 1 0; height: 48px; min-height: 48px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog :is(.bean-payout-choice, .bean-payout-card) { border: 1px solid light-dark(#e5e6eb, var(--prototype-border, #3c424f)); border-radius: 8px; background: light-dark(#fff, var(--prototype-surface, #272b34)); box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-payout-choice.is-active { border-color: light-dark(#e2e5eb, var(--prototype-border, #3c424f)); background: light-dark(#f6f7f9, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-payout-card.is-selected { border-color: light-dark(#ffe59a, var(--prototype-border, #3c424f)); background: light-dark(#fff9e4, var(--prototype-surface, #272b34)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-payout-card__delete { color: light-dark(#e5484d, var(--prototype-danger, #ff918c)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-withdraw-amount > div:not(.bean-withdraw-amount__heading) { border: 1px solid transparent; border-radius: 10px; background: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-withdraw-amount input { height: 100%; border: 0; padding: 0; outline: 0; background: transparent; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-account-field input { height: 44px; border: 1px solid transparent; border-radius: 10px; padding: 0 12px; background: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-account-field input:disabled { border-color: light-dark(#e5e6eb, var(--prototype-border, #3c424f)); background: light-dark(#f6f7fd, var(--prototype-surface, #272b34)); color: light-dark(#4e5969, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog :is(.bean-withdraw-amount > div:not(.bean-withdraw-amount__heading):focus-within, .bean-account-field input:focus-visible) { border-color: transparent; outline: 0; box-shadow: inset 0 0 0 2px #4e5969; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog :is(.bean-withdraw-amount__heading button.is-active, .bean-account-type .orders-filter-chip.is-active) { background: light-dark(#fff4bd, var(--client-dark-selection, #393523)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-weight: 600; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .transaction-agreement input { accent-color: #e6b800; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-withdraw-submit { height: 48px; min-height: 48px; border: 0; border-radius: 9999px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-withdraw-submit:not(:disabled) { color: #332800; background: var(--yb-glass-primary); box-shadow: var(--yb-glass-primary-shadow); }
+
+/* 禁用主操作保留对应的正常底色，只降低文字对比度。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.match-panel__submit, .match-panel__matching-actions .client-button--primary, .premium-topup-dialog > footer .client-button--primary, .wallet-recharge-dialog .store-submit-button, .identity-flow-dialog .client-button--primary):disabled {
+  border-color: light-dark(#ffd60a, var(--prototype-border, #3c424f)); background: linear-gradient(160deg, light-dark(#ffe764, var(--client-dark-selection, #393523)), light-dark(#ffd60a, #412b32) 68%, light-dark(#f9bd24, #412b32)); color: light-dark(#69717e, var(--prototype-text-muted, #a8b0be)); opacity: 1;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .checkout-pay-button:disabled {
+  border-color: light-dark(#e7bc00, var(--prototype-border, #3c424f)); background: linear-gradient(160deg, light-dark(#fff3a5, var(--client-dark-selection, #393523)) 0%, #ffe04b 42%, #ffd60a 70%, #f3bb00 100%); color: #69717e; opacity: 1;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.windows-dialog-panel__footer, .store-benefit-dialog > footer, .workbench-dialog > footer, .order-renew-dialog > footer, .order-review-dialog > footer, .checkout-order-notice-dialog > footer, .match-dialog > footer, .system-path-dialog > footer, .gc-login-dialog > footer) > .client-button.client-button--primary:disabled,
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-withdraw-dialog .bean-withdraw-submit:disabled {
+  border-color: transparent; background: var(--yb-glass-primary); box-shadow: var(--yb-glass-primary-shadow); color: light-dark(#69717e, var(--prototype-text-muted, #a8b0be)); opacity: 1;
+}
+
+/* Bean exchange uses the wallet's candy and gold colors for the converter. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-dialog:not(.transaction-result-dialog) > header h2 { margin: 0; color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); font-size: 20px; font-weight: 700; line-height: 28px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-dialog > .bean-exchange-balance { gap: 10px; border-radius: 12px; padding: 18px 20px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-dialog > .bean-exchange-balance > strong { font-size: 28px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__heading { margin-bottom: 12px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__row { min-height: 88px; border: 0; border-radius: 14px; padding: 16px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__row::before { width: 32px; height: 32px; flex: 0 0 32px; background: center / contain no-repeat; content: ''; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__input { background: linear-gradient(180deg, light-dark(#ffd7e9, var(--client-dark-input, #1c1f27)), light-dark(#fff0f6, var(--client-dark-input, #1c1f27))); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__input::before { background-image: url('../assets/wallet-candy-bean.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__output { background: linear-gradient(180deg, light-dark(#fff1c4, var(--client-dark-selection, #393523)), light-dark(#fff9df, var(--prototype-surface, #272b34))); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__output::before { background-image: url('../assets/wallet-gold-bean.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__output > span { flex: 1; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__input input { height: auto; border: 0; padding: 0; background: transparent; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__input:focus-within { outline: 2px solid light-dark(#4e5969, var(--prototype-border-strong, #646e80)); outline-offset: -2px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__input input:focus-visible { outline: 0; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__icon { width: 36px; height: 36px; border: 0; margin: -12px 0; background: light-dark(#fff, var(--prototype-surface, #272b34)); color: light-dark(#1d2129, var(--prototype-text, #f1f2f5)); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-converter__icon svg { transform: rotate(90deg); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .bean-exchange-notes { border: 0; background: light-dark(#f2f3f9, var(--client-dark-input, #1c1f27)); box-shadow: none; }
+
+/* Order details fill the drawer; only the cards scroll above the action bar. */
+[data-prototype-palette="high-fidelity"] .game-companion-client .game-order-drawer .windows-right-drawer__content { padding: 0; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .game-order-drawer .order-detail-scroll { padding: 12px 20px 20px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .game-order-drawer .order-detail-actions { border: 0; padding: 12px 20px 20px; background: light-dark(#f0f1f7, var(--client-dark-input, #1c1f27)); }
+
+[data-prototype-palette="high-fidelity"] .game-companion-client .game-order-drawer :is(.order-detail-section, .order-detail-status-card) { border: 0; border-radius: 16px; background: light-dark(#fff, var(--prototype-surface, #272b34)); padding: 18px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .game-order-drawer .order-detail-actions .client-button { height: 48px; min-height: 48px; padding: 0 18px; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .game-order-drawer .order-detail-companion > .client-avatar { border-radius: 50%; }
+
+/* 登录、入驻及消息操作使用主题液态玻璃；保留各场景原有尺寸。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .conversation-group-tag--support { border:1px solid #b89549; border-radius:4px; background:linear-gradient(145deg, #303039, #17181e); color:#ffe29a; font-weight:600; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) .chat-support-actions > .client-button { border:1px solid light-dark(rgb(255 255 255 / 90%), rgb(100 110 128 / 0.9)); border-radius:999px; background:linear-gradient(150deg, light-dark(#fff9cf, var(--client-dark-selection, #393523)), light-dark(#ffedaa, var(--client-dark-selection, #393523)) 62%, light-dark(#ffe48c, var(--client-dark-selection, #393523))); box-shadow:inset 0 1px 2px light-dark(rgb(255 255 255 / 95%), rgb(12 14 19 / 0.95)), inset 0 -1px 2px rgb(157 112 0 / 10%), 0 2px 7px rgb(130 91 37 / 14%); color:light-dark(#302809, var(--prototype-text, #f1f2f5)); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) .chat-support-actions > .client-button:hover:not(:disabled) { border-color:light-dark(#fff, var(--prototype-border, #3c424f)); background:linear-gradient(150deg, light-dark(#fffbe3, var(--prototype-surface, #272b34)), light-dark(#ffe78c, var(--client-dark-selection, #393523))); }
+[data-prototype-palette="high-fidelity"] .gc-login-page .gc-login-code-button:not(:disabled) {
+  border: 0;
+  background: var(--yb-glass-secondary, linear-gradient(155deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 38%) 48%, rgb(220 216 205 / 32%)));
+  color: light-dark(#35322a, var(--prototype-text, #f1f2f5));
+  box-shadow: var(--yb-glass-secondary-shadow, inset 0 1px 2px rgb(255 255 255 / 95%), inset 0 -2px 5px rgb(112 105 86 / 10%), 0 3px 9px rgb(62 55 38 / 11%));
+  backdrop-filter: blur(12px);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client .gift-panel__footer .client-button--primary:not(:disabled),
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) :is(.chat-send-button:not(:disabled), .voice-room-share-message header > .client-button:not(:disabled)) {
+  border: 0;
+  background: var(--yb-glass-primary, linear-gradient(155deg, rgb(255 239 139 / 94%), rgb(255 214 10 / 78%) 52%, rgb(243 190 0 / 72%)));
+  color: #332800;
+  box-shadow: var(--yb-glass-primary-shadow, inset 0 1px 2px rgb(255 255 255 / 85%), inset 0 -2px 5px rgb(157 112 0 / 12%), 0 3px 9px rgb(165 124 0 / 16%));
+  backdrop-filter: blur(12px);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) .chat-send-button:disabled {
+  border: 0;
+  background: var(--yb-glass-primary, linear-gradient(155deg, rgb(255 239 139 / 94%), rgb(255 214 10 / 78%) 52%, rgb(243 190 0 / 72%)));
+  color: #69717e;
+  box-shadow: var(--yb-glass-primary-shadow, inset 0 1px 2px rgb(255 255 255 / 85%), inset 0 -2px 5px rgb(157 112 0 / 12%), 0 3px 9px rgb(165 124 0 / 16%));
+  opacity: 1;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) .chat-composer,
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .room-chat-composer {
+  border:1px solid light-dark(rgb(255 255 255 / 88%), rgb(100 110 128 / 0.88));
+  border-radius:18px;
+  background:linear-gradient(150deg, light-dark(rgb(255 255 255 / 94%), rgb(39 43 52 / 0.94)), light-dark(rgb(246 245 241 / 82%), rgb(39 43 52 / 0.82)) 58%, light-dark(rgb(231 232 239 / 76%), rgb(39 43 52 / 0.76)));
+  box-shadow:inset 0 1px 2px light-dark(rgb(255 255 255 / 96%), rgb(12 14 19 / 0.96)), inset 0 -1px 2px rgb(87 92 105 / 7%), 0 3px 10px rgb(45 48 58 / 10%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  backdrop-filter:blur(16px) saturate(135%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat) .chat-composer textarea,
+[data-prototype-palette="high-fidelity"] .game-companion-client .voice-page .room-chat-composer textarea { background:transparent; }
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat, .voice-page) .voice-recording-panel {
+  border:1px solid light-dark(rgb(255 255 255 / 88%), rgb(100 110 128 / 0.88));
+  border-radius:14px;
+  background:linear-gradient(150deg, light-dark(rgb(255 255 255 / 95%), rgb(39 43 52 / 0.95)), light-dark(rgb(246 245 241 / 84%), rgb(39 43 52 / 0.84)) 58%, light-dark(rgb(231 232 239 / 78%), rgb(39 43 52 / 0.78)));
+  box-shadow:inset 0 1px 2px light-dark(rgb(255 255 255 / 96%), rgb(12 14 19 / 0.96)), inset 0 -1px 2px rgb(87 92 105 / 7%), 0 10px 26px rgb(45 48 58 / 15%);
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+  backdrop-filter:blur(20px) saturate(135%);
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat, .voice-page) .voice-recording-panel .client-button--primary:not(:disabled) {
+  border:0;
+  background:var(--yb-glass-primary, linear-gradient(155deg, rgb(255 239 139 / 94%), rgb(255 214 10 / 78%) 52%, rgb(243 190 0 / 72%)));
+  box-shadow:var(--yb-glass-primary-shadow, inset 0 1px 2px rgb(255 255 255 / 85%), inset 0 -2px 5px rgb(157 112 0 / 12%), 0 3px 9px rgb(165 124 0 / 16%));
+  color:#332800;
+}
+[data-prototype-palette="high-fidelity"] .game-companion-client :is(.messages-page, .club-support-chat, .voice-page) .voice-recording-panel .client-button--secondary:not(:disabled) {
+  border:1px solid light-dark(rgb(255 255 255 / 86%), rgb(100 110 128 / 0.86));
+  background:var(--yb-glass-secondary, linear-gradient(155deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 38%) 48%, rgb(220 216 205 / 32%)));
+  box-shadow:var(--yb-glass-secondary-shadow, inset 0 1px 2px rgb(255 255 255 / 95%), inset 0 -2px 5px rgb(112 105 86 / 10%), 0 3px 9px rgb(62 55 38 / 11%));
+  color:light-dark(#35322a, var(--prototype-text, #f1f2f5));
+}
+[data-prototype-palette="high-fidelity"] :is(.gc-login-page .gc-login-code-button, .game-companion-client .personal-center-page .onboarding-card > .client-button, .game-companion-client .gift-panel__footer .client-button--primary, .game-companion-client :is(.messages-page, .club-support-chat) :is(.chat-send-button, .voice-room-share-message header > .client-button)):not(:disabled):hover { filter: brightness(1.05); }
+[data-prototype-palette="high-fidelity"] :is(.gc-login-page .gc-login-code-button, .game-companion-client .personal-center-page .onboarding-card > .client-button, .game-companion-client .gift-panel__footer .client-button--primary, .game-companion-client :is(.messages-page, .club-support-chat) :is(.chat-send-button, .voice-room-share-message header > .client-button)):focus-visible { outline: 2px solid #5b4a00; outline-offset: 2px; }
+
+/* 个人总览资产与钱包页采用相同背景和图标，保留紧凑摘要。 */
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-life-photo-stage { height: auto; aspect-ratio: 1 / 1; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-summary-values .account-balance-mini { position: relative; min-height: 108px; overflow: hidden; padding: 18px 88px 18px 18px; border-radius: 12px; box-shadow: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-summary-values .account-balance-mini:first-child { background: url('../assets/wallet-card-soft.webp') center / cover; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-summary-values .account-balance-mini:nth-child(2) { background: linear-gradient(110deg, light-dark(rgb(255 241 248 / 96%), rgb(39 43 52 / 0.96)), light-dark(rgb(255 207 230 / 95%), rgb(39 43 52 / 0.95))), url('../assets/wallet-card-soft.webp') center / cover; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-summary-values .account-balance-mini::after { position: absolute; top: 50%; right: 18px; width: 60px; height: 60px; transform: translateY(-50%); background: center / contain no-repeat url('../assets/wallet-gold-bean.webp'); content: ''; pointer-events: none; }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-summary-values .account-balance-mini:nth-child(2)::after { background-image: url('../assets/wallet-candy-bean.webp'); }
+[data-prototype-palette="high-fidelity"] .game-companion-client .personal-summary-values .account-balance-mini > span::before { content: none; }
