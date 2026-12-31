@@ -1,6 +1,6 @@
 # 资源指南
 
-`src/resources/` 用于存放项目资料、需求说明、文档、图表和原型讨论中需要长期保留的上下文，方便后续生成、修改和复盘原型时读取。新建项目文档时，默认保存到这里。
+`src/resources/` 用于存放项目资料、需求说明、文档、图表和原型讨论中需要长期保留的上下文，方便后续生成、修改和复盘原型时读取。工作台展示的 Markdown 文档默认按 `documentation-guide.md` 放在 `src/docs/`，已有资料在原位置维护。
 
 常见内容包括：
 
@@ -12,7 +12,7 @@
 ## 目录边界
 
 - `src/resources/` 存放长期项目资料、文档、图表、数据样例和业务附件。
-- `src/resources/templates/` 存放可复用文档模板；模板也是文档资源的一种。
+- 可复用的 Markdown 文档模板见 `src/docs/templates/`。
 - 原型页面专属素材放在对应原型目录内，例如 `src/prototypes/<name>/assets/`。
 - 画布截图、原型占位位图、画布生成图等放在对应原型的 `canvas-assets/`，不要搬到资源目录。
 - 主题素材放在对应主题目录内，例如 `src/themes/<theme-key>/assets/`。
@@ -32,7 +32,7 @@
 /?projectId=<projectId>&doc=<resource-path>
 ```
 
-其中 `resource-path` 是相对 `src/resources/` 的路径，例如 `templates/prd-template.md` 或 `flows/order-status.drawio`。
+其中 `resource-path` 是相对 `src/resources/` 的路径，例如 `flows/order-status.drawio`。
 
 除 Markdown 外，所有资源的只读链接统一使用文档资源文件地址：
 

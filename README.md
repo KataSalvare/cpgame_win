@@ -42,6 +42,10 @@ npm run dev
 
 其他页面入口及内部状态见 [页面配置](tools/config/pages.ts) 和客户端 SPEC。每个预览路由在 `src/docs/page-prds/` 下关联独立 PRD，PRD 内容由产品负责人维护；原型 `spec.md` 继续记录原型实现规格。客户端默认按 PC 画布预览，工作台等比缩放画布以适应可用空间，不改变布局尺寸；支持移动端预览的工作台能力仍保留。
 
+### 按页阅读客户端文档
+
+运行 `npm run docs:pages -- 我的订单`，在 `.pm/client-docs/orders/` 查看拆出的 PRD 和 SPEC。命令也接受路由或 entryView，不带参数时生成全部分组和索引。副本仅供本地阅读，修改后需从原文重新生成。原型文档、独立页面 PRD 和交接校验仍使用原路径。详见[页面规格定位](rules/prototype-development-guide.md#定位页面规格)。
+
 ## 项目结构
 
 | 路径 | 内容 |
@@ -66,7 +70,7 @@ npm run check:docs # 检查 PRD/SPEC 文档交接
 npm run preview   # 预览静态构建
 ```
 
-客户端视觉以 [`src/themes/grayscale-prototype/DESIGN.md`](src/themes/grayscale-prototype/DESIGN.md) 为准。新增或调整业务页面时，更新客户端 PRD/SPEC，并遵循 [`rules/prototype-development-guide.md`](rules/prototype-development-guide.md) 与 [`rules/requirements-alignment-guide.md`](rules/requirements-alignment-guide.md)。目录归属、部署和完整验收约定见 [AGENTS.md](AGENTS.md) 及 `rules/`。
+客户端视觉以 [`src/themes/grayscale-prototype/DESIGN.md`](src/themes/grayscale-prototype/DESIGN.md) 为准。新增或调整业务页面时，核对已确认的需求并同步实现规格，页面 PRD 由产品负责人维护。开发时按任务查阅 [`rules/prototype-development-guide.md`](rules/prototype-development-guide.md) 与 [`rules/requirements-alignment-guide.md`](rules/requirements-alignment-guide.md)。目录归属、部署和完整验收约定见 [AGENTS.md](AGENTS.md) 及 `rules/`。
 
 `npm run preview` 只预览静态构建，不验证 Worker、批注 API 或 KV。批注和 Cloudflare 配置说明见 [`rules/cloudflare-deployment-guide.md`](rules/cloudflare-deployment-guide.md)。
 

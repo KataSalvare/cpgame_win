@@ -1,17 +1,18 @@
 # 原型开发与验收指南
 
-用于 `src/prototypes/<name>/` 下的前端原型和后台原型实现、局部修改、多页面组织和预览验收。原型浏览工具本身的修改不适用本指南，应参考 `rules/architecture-guide.md`。主题创建、派生和主题页验收优先看 `rules/theme-guide.md`。
+适用于业务原型。按修改点选读，调整现有页面时先定位对应规格，新增原型再查类型与文件结构。
 
-开发流程：
+## 定位页面规格
 
-```text
-读取已确认需求和设计决策 -> 修改原型目录内代码 -> 运行验收脚本 -> 按错误信息修复 -> 重新验收
-```
+客户端在根目录执行 `npm run docs:pages -- orders`，读取输出目录中的 `prd.md`、`spec.md`，同时核对 `src/docs/page-prds/game-companion-orders.md`。可传页面名、完整路由或 entryView，空白页面 PRD 保留原样。
+
+- 按任务追加分组。例如 `npm run docs:pages -- orders workbench-orders states` 用于核对跨角色订单状态。子页共享行为另查父页，公共边界查 shared，布局、配色、动效、弹窗和图片查看分别查 layout、appearance、motion、dialogs、image-viewer。
+- 不带参数生成全部分组。路由索引在 `.pm/client-docs/index.md`。每次先生成再读，局部生成仅刷新指定组。切勿编辑或提交这些副本。
+- 只有原型目录的 `prd.md`、`spec.md` 参与原有整篇交接校验。分组缺少上下文、内容冲突或命令报错时，回查原文及相关 `.spec/` 补充资料。按需用 `rg -n --max-columns 100 --max-columns-preview '我的订单|orders|FR-82' src/prototypes/game-companion-client/{prd,spec}.md` 定位。
+- 调整源文档后运行 `npm run docs:pages`。新增编号、标题或修改分段开头时同步维护 `scripts/client-doc-sections.json`。requirements 关联编号，prd 和 spec 按标题或行首匹配，后续正文沿用当前分组直到下一处分段。新路由复用已有页面时检查脚本中的别名。运行 `node --test scripts/client-doc-pages.test.mjs` 检查覆盖与隔离。
 
 ## 实现边界
 
-- 前端原型和后台原型都是被原型浏览工具加载的业务内容；两者都必须放在 `src/prototypes/<name>/`，不能放入 `tools/`。
-- 原型浏览工具包括侧边栏、顶部栏、工作区路由、主题/文档浏览、批注、快捷键和 Figma 复制；这些能力放在 `tools/`，不写进具体原型。
 - 一个原型目录就是主要隔离边界，页面组件、样式和素材优先留在对应原型目录内。
 - 不为单个原型随意修改 `src/common/`、全局主题或共享工具。
 - 多步骤或高风险修改先拆成短任务，逐项处理并维护当前状态。
@@ -30,12 +31,7 @@
 
 ## 界面信息与可发现性
 
-- 优先用清晰的视觉层级和自解释的结构表达信息，避免依赖文字说明界面如何理解或操作。
-- 默认不添加 slogan 式文案、教学段落，也不在每个区块下重复放置帮助说明。
-- 确需补充解释时，优先使用 info 图标配合 tooltip，避免让次要说明长期占据页面空间。
-- 精简可见说明时，仍须保留必要的表单标签和可访问名称，确保读屏软件能识别控件；清爽布局不能以牺牲可访问性为代价。
-- 删除、支付、提交永久性变更等危险或不可逆操作，必须清晰提示操作后果。
-- 移除说明文字后，首次使用者仍应能判断下一步操作入口，以及触发后会发生什么；若无法做到，应调整结构或补充必要提示。
+按 `skills/prototype-design/SKILL.md` 处理信息层级、可访问名称和操作后果，验收见 `rules/quality-gates-guide.md` 第 3 节。
 
 ## 原型与真实业务边界
 
@@ -203,10 +199,10 @@ useEffect(() => registerOverlayReveal('<唯一标识>', () => {
 
 ## 验收流程
 
-运行原型验收脚本：
+使用 `tools/config/pages.ts` 中的实际预览路径，例如我的订单。脚本自行启动 Vite，避免与已运行的 1045 端口服务冲突。
 
 ```bash
-node scripts/check-app-ready.mjs /prototypes/[原型目录]
+node scripts/check-app-ready.mjs /game-companion-orders
 ```
 
 关键返回字段：

@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "check:docs": "node scripts/check-doc-handoff.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
-    "verify:push": "node scripts/verify-push.mjs"
+    "verify:push": "node scripts/verify-push.mjs",
+    "docs:pages": "node scripts/client-doc-pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.9",
