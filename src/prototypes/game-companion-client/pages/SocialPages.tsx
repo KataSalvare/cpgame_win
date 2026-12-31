@@ -19,6 +19,7 @@ import { ConfirmationDialog } from '@/prototypes/game-companion-client/component
 import { currentSocialUser, initialSupportQueue, MAX_VOICE_CHANNEL_MEMBERS, MAX_VOICE_GROUP_MEMBERS, UNASSIGNED_VOICE_ROOM_ID, socialFriends, voiceSubchannelIsFull, voiceSubchannelOpenSeats, type ChatMessageKind, type SocialFriend, type SocialMessage, type VoiceActionScope, type VoiceMember, type VoiceRole, type VoiceSubchannel } from '../data/socialMockData'
 import { clubs, companions } from '../data/mockData'
 import { GiftArtwork } from '../components/GiftArtwork'
+import { getMessageDecoration } from '../data/messageDecorations'
 import { PageStatePanel } from '../components/PageStatePanel'
 import type { useSocialLogic } from '../hooks/useSocialLogic'
 import { FixedMessageFeedPanel } from '../components/FixedMessageFeedPanel'
@@ -1966,6 +1967,7 @@ export function ChatMessage({ message, onReedit, selfId = currentSocialUser.id, 
     </div>
   }
   const showIdentity = identityMode === 'all' || (identityMode === 'group' && !isSelf)
+  const decoration = message.kind === 'text' ? getMessageDecoration(message.senderId) : undefined
   return <article className={`social-message${isSelf ? ' is-self' : ''}`} onContextMenu={onContextMenu}>
     <button type="button" className="social-message__avatar"
       onClick={onAvatarClick} disabled={!onAvatarClick} aria-label={`查看${message.senderName}资料`}
@@ -1983,7 +1985,12 @@ export function ChatMessage({ message, onReedit, selfId = currentSocialUser.id, 
       {message.kind === 'room-share' && message.roomShare && <div className="social-message-card voice-room-share-message" aria-label="房间分享"><header><AvatarMark initials={message.roomShare.avatarInitials} imageUrl={message.roomShare.avatarDataUrl} size="sm" /><div className="voice-room-share-message__identity"><strong>{message.roomShare.name}</strong><span>ID：{message.roomShare.channelId}</span></div><button type="button" className="client-button client-button--secondary client-button--small" onClick={() => onOpenVoiceRoom?.(message.roomShare!.roomId, message.roomShare!.channelId)} disabled={!onOpenVoiceRoom}>进入房间</button></header></div>}
       {message.kind === 'order' && message.order && <div className="social-message-card order-share-card" aria-label="订单消息"><div className="order-share-card__grayscale"><header><ReceiptText size={17} /><strong>订单信息</strong><span>{message.order.status}</span></header><div className="social-message-card__content"><strong>{message.order.service}</strong><p>{message.order.companion} · {message.order.duration}</p><b>{message.order.amount} 金豆</b></div><footer>订单号 {message.order.id}</footer></div><div className="order-share-card__high-fidelity"><div className="order-share-card__header"><AvatarMark initials={message.order.companion.slice(0, 1)} size="sm" /><UserNameWithLevel name={message.order.companion} identityId={message.order.companion} /><span>{message.order.status}</span></div><div className="order-share-card__service"><div className="order-share-card__game" aria-hidden="true">{message.order.service.split(' · ')[0].slice(0, 2)}</div><div><strong>{message.order.service}</strong><small>{message.order.duration.includes('局') ? '按局' : '按小时'}</small></div></div><div className="order-share-card__facts"><span>服务时长</span><span>{message.order.duration}</span><span>实付</span><span><strong>{message.order.amount}</strong> 金豆</span><span>订单号</span><OrderNumberCopy orderId={message.order.id} /></div></div></div>}
       {message.kind === 'support-review' && message.review && <div className={`social-message-card support-review-card${message.review.submitted ? " is-submitted" : ""}`} aria-label="客服评价消息"><header><Star size={17} /><strong>客服评价</strong>{message.review.submitted && <span>已评价</span>}</header><div className="social-message-card__content"><strong>{message.review.support}</strong><div className="social-message-card__stars" role="group" aria-label="客服评分">{Array.from({ length: 5 }, (_, index) => <button type="button" key={index} disabled={message.review!.submitted || !onReviewChange} aria-label={`${index + 1} 星`} aria-pressed={index < message.review!.rating} onClick={() => onReviewChange?.(index + 1, false)}><Star size={22} fill={index < message.review!.rating ? 'currentColor' : 'none'} /></button>)}{message.review.rating > 0 && <span>{message.review.rating} 分</span>}</div>{message.review.submitted ? <p role="status">评价完成，感谢您的反馈</p> : message.review.rating > 0 && <button type="button" className="client-button client-button--primary" onClick={() => onReviewChange?.(message.review!.rating, true)}>确认评价</button>}</div></div>}
-      {message.kind === 'text' && <p className="social-message__text"><MentionText message={message} selfId={selfId} /></p>}
+      {message.kind === 'text' && <div className="social-message__text-row">
+        <p className="social-message__text" data-bubble={decoration?.bubble}>
+          <MentionText message={message} selfId={selfId} />
+        </p>
+        {decoration?.tail && <span className="social-message__tail" data-tail={decoration.tail} aria-hidden="true" />}
+      </div>}
       {message.kind === 'gift' && message.gift && <div className="social-message__gift" role="group" aria-label={`${message.gift.name}，${message.gift.quantity} 个`}>
         <GiftArtwork giftId={message.gift.id} size={26} />
         <span>{message.gift.name}</span>
