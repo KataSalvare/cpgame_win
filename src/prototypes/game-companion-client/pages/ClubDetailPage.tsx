@@ -1,16 +1,20 @@
+import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 import { GlassButton } from '@/themes/yellow-black-companion/components'
 import { useRemovalConfirmation } from '../components/RemovalConfirmation'
-import { useState, type ReactNode } from 'react'
-import { ArrowLeft, Bell, Headphones, List, MessageCircle, ShieldCheck, ShoppingCart, Star, UsersRound } from 'lucide-react'
+import { useClubDirectoryScroll, useClubPricing } from '../hooks/useClubDetailLogic'
+import type { ReactNode } from 'react'
+import { ArrowLeft, AudioLines, CreditCard, Headset, List, Megaphone, MessageCircle, Mic, ShieldCheck, ShoppingCart, Star, UsersRound } from 'lucide-react'
 import { companions, northernClubCompanionMockData, type Club } from '../data/mockData'
 import { AvatarMark } from '../components/AvatarMark'
 import { FollowIconButton } from '../components/FollowIconButton'
-import { ClubInfoDialog, ClubMoreActions, type ClubInfoTab } from '../components/ClubMoreActions'
+import { ClubPricing } from '../components/ClubPricing'
+import { ClubMoreActions } from '../components/ClubMoreActions'
 import { CompanionDirectory } from '../components/CompanionDirectory'
 import { PageStatePanel } from '../components/PageStatePanel'
 import { PromotionBanner } from '../components/PromotionBanner'
 import { BackToTopButton } from '../components/BackToTopButton'
 import { CopyableProfileId } from '../components/CopyableProfileId'
+import type { ClubTab } from '../useClientNavigation'
 import type { useSocialLogic } from '../hooks/useSocialLogic'
 
 type Props = {
@@ -19,7 +23,10 @@ type Props = {
   onBack: () => void
   onOpenCompanion: (companionId: string) => void
   onChatWithCompanion: (companionId: string) => void
-  onOpenVoiceRoom: () => void
+  hall: ReactNode
+  connected: boolean
+  activeTab: ClubTab
+  onSelectTab: (tab: ClubTab) => void
   onOpenClubGroups: () => void
   onOpenMatch: () => void
   onOpenClubSupport: () => void
@@ -30,10 +37,12 @@ type Props = {
   onRetry: () => void
 }
 
-export function ClubDetailPage({ club, pageState, onBack, onOpenCompanion, onChatWithCompanion, onOpenVoiceRoom, onOpenClubGroups, onOpenMatch, onOpenClubSupport, onOpenPremiumCards, onOpenAnnouncements, onOpenClubReviews, social, onRetry }: Props) {
+export function ClubDetailPage({ club, pageState, onBack, onOpenCompanion, onChatWithCompanion, hall, connected, activeTab, onSelectTab, onOpenClubGroups, onOpenMatch, onOpenClubSupport, onOpenPremiumCards, onOpenAnnouncements, onOpenClubReviews, social, onRetry }: Props) {
   const { requestRemoval, dialog: removalDialog } = useRemovalConfirmation()
   const toggleFollow = () => social.followedClubIds.includes(club.id) ? requestRemoval('取消关注', club.name, () => social.toggleClubFollow(club.id)) : social.toggleClubFollow(club.id)
-  const [clubInfoTab, setClubInfoTab] = useState<ClubInfoTab | null>(null)
+  const pricing = useClubPricing(club.id)
+  const showMembers = activeTab === 'members'
+  const { directoryRef, bannerRef, filtersPinned } = useClubDirectoryScroll(club.id, showMembers && pageState === 'normal')
   if (pageState !== 'normal') {
     return <div className="client-content client-content--narrow-state">
       <button type="button" className="client-back-link" onClick={onBack} aria-label="返回首页"><ArrowLeft size={16} /> 首页</button>
@@ -47,41 +56,46 @@ export function ClubDetailPage({ club, pageState, onBack, onOpenCompanion, onCha
     </div>
   }
 
-  return <div className="client-content club-detail-page">
-    <div className="club-detail-page__heading"><button type="button" className="client-back-link" onClick={onBack} aria-label="返回首页"><ArrowLeft size={16} /></button><h1>俱乐部</h1></div>
-    <PromotionBanner />
-    <CompanionDirectory clubId={club.id} companionSource={[...companions, ...northernClubCompanionMockData]} pageState="normal" searchable onRetry={onRetry} onOpenCompanion={onOpenCompanion} onChatWithCompanion={onChatWithCompanion} stickyHeader={<section className="client-card club-profile-card" data-club-id={club.id}>
+  return <div className={`client-content club-detail-page${filtersPinned ? ' has-pinned-filters' : ''}`}>
+    <header className="club-profile-card" data-club-id={club.id}>
+      <button type="button" className="client-back-link" onClick={onBack} aria-label="返回首页"><ArrowLeft size={18} /></button>
       <div className="club-profile-card__main">
         <AvatarMark initials={club.initials} size="lg" />
         <div className="club-profile-card__body">
           <div className="club-card__name-row"><h1>{club.name}</h1>{club.selfOperated && <span className="client-badge"><ShieldCheck size={13} /> 自营</span>}</div>
           <div className="club-profile-card__subline"><CopyableProfileId value={club.id.replace('club-', 'C-')} entityLabel="俱乐部" /><button type="button" className="rating-mark club-profile-rating-button" onClick={onOpenClubReviews} aria-label={`查看俱乐部评价，评分 ${club.rating.toFixed(1)}`}><Star size={14} />{club.rating.toFixed(1)}</button></div>
-          <p>{club.intro}</p>
         </div>
-        <div className="club-profile-card__tools"><FollowIconButton followed={social.followedClubIds.includes(club.id)} name={club.name} onToggle={toggleFollow} /><ClubMoreActions club={club} followed={social.followedClubIds.includes(club.id)} onToggleFollow={toggleFollow} onOpenInfo={setClubInfoTab} showFollow /></div>
       </div>
+      <CategoryTabs<ClubTab>
+        className="club-view-switch"
+        label="俱乐部内容"
+        value={activeTab}
+        items={[
+          { id: 'members', label: '陪玩', tabIcon: <UsersRound size={16} /> },
+          { id: 'hall', label: '接待大厅', tabIcon: connected && activeTab !== 'hall' ? <AudioLines size={17} aria-label="语音已连接" className="club-view-switch__connected" /> : <Mic size={16} /> },
+          { id: 'pricing', label: '价目表', tabIcon: <List size={16} /> },
+        ]}
+        onChange={onSelectTab}
+      />
       <div className="club-profile-card__actions" role="group" aria-label="俱乐部操作">
-        <div className="club-profile-card__primary-actions" role="group" aria-label="主要操作">
-        <DisplayAction icon={<UsersRound size={17} />} label="接待大厅" onClick={onOpenVoiceRoom} variant="primary" />
-        <DisplayAction icon={<ShoppingCart size={17} />} label="自助下单" onClick={onOpenMatch} variant="primary" />
-        </div>
-        <div className="club-profile-card__secondary-actions" role="group" aria-label="俱乐部服务">
-        <DisplayAction icon={<Headphones size={15} />} label="客服" onClick={onOpenClubSupport} />
-        <DisplayAction icon={<ShieldCheck size={15} />} label="尊享卡" onClick={onOpenPremiumCards} />
-        <DisplayAction icon={<List size={15} />} label="价目表" onClick={() => setClubInfoTab('pricing')} />
-        </div>
-        <div className="club-profile-card__community-actions" role="group" aria-label="俱乐部动态">
-        <DisplayAction icon={<Bell size={15} />} label="俱乐部公告" onClick={onOpenAnnouncements} />
-        <DisplayAction icon={<MessageCircle size={15} />} label="群聊" onClick={onOpenClubGroups} />
+        <GlassButton className="client-display-action" variant="primary" onClick={onOpenMatch}><ShoppingCart size={16} />自助下单</GlassButton>
+        <button type="button" className="club-toolbar-action" onClick={onOpenClubSupport}><Headset size={16} />客服</button>
+        <button type="button" className="club-toolbar-action" onClick={onOpenAnnouncements}><Megaphone size={16} />公告</button>
+        <button type="button" className="club-toolbar-action" onClick={onOpenPremiumCards}><CreditCard size={16} />尊享卡</button>
+        <button type="button" className="club-toolbar-action" onClick={onOpenClubGroups}><MessageCircle size={16} />群聊</button>
+        <div className="club-profile-card__tools">
+          <FollowIconButton followed={social.followedClubIds.includes(club.id)} name={club.name} onToggle={toggleFollow} />
+          <ClubMoreActions club={club} followed={social.followedClubIds.includes(club.id)} onToggleFollow={toggleFollow} />
         </div>
       </div>
-    </section>} />
-    <BackToTopButton />
+    </header>
+    <div ref={directoryRef} className="club-directory" hidden={!showMembers}>
+      <div ref={bannerRef} className="club-directory__banner"><PromotionBanner /></div>
+      <CompanionDirectory clubId={club.id} companionSource={[...companions, ...northernClubCompanionMockData]} pageState="normal" searchable onRetry={onRetry} onOpenCompanion={onOpenCompanion} onChatWithCompanion={onChatWithCompanion} />
+      {showMembers && <BackToTopButton scrollRef={directoryRef} />}
+    </div>
+    {hall}
+    {activeTab === 'pricing' && <ClubPricing {...pricing} />}
     {removalDialog}
-    {clubInfoTab && <ClubInfoDialog key={`${club.id}-${clubInfoTab}`} club={club} initialTab={clubInfoTab} onClose={() => setClubInfoTab(null)} />}
   </div>
-}
-
-function DisplayAction({ icon, label, onClick, disabled = false, variant = 'secondary' }: { icon: ReactNode; label: string; onClick?: () => void; disabled?: boolean; variant?: 'primary' | 'secondary' }) {
-  return <GlassButton className="client-display-action" variant={variant} onClick={onClick} disabled={disabled}>{icon}{label}</GlassButton>
 }

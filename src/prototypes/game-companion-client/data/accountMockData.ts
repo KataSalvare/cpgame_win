@@ -1,3 +1,4 @@
+import type { UserTag } from './userTags'
 import type { Companion, Service } from './mockData'
 import cafeLifePhoto from '../assets/profile-life-photo-cafe.svg'
 import windowLifePhoto from '../assets/profile-life-photo-window.svg'
@@ -92,6 +93,7 @@ export type PlayerProfile = {
   birthday: string
   realNameVerified: boolean
   signature: string
+  tags: UserTag[]
   lifePhotoDataUrls: string[]
   friends: number
   following: number
@@ -107,6 +109,7 @@ export const playerProfile: PlayerProfile = {
   birthday: '2000-08-12',
   realNameVerified: true,
   signature: '热爱战术竞技，也喜欢轻松组队。',
+  tags: ['战术大师', '甜心搭档'],
   lifePhotoDataUrls: [cafeLifePhoto, windowLifePhoto, cityLifePhoto],
   friends: 28,
   following: 136,
@@ -138,9 +141,9 @@ export const walletEntries = {
 export const initialOrders: ClientOrder[] = [
   { id: 'GC-20261030-0002', companionId: 'companion-001', companionName: '林间晚风', companionInitials: '晚风', serviceItemName: '组队开黑', serviceName: '默契排位', levelName: '进阶场', gameName: '无畏契约', duration: 2, durationUnit: '局', unitPrice: 160, amount: 320, paymentSource: 'wallet', remark: '', status: '已暂停', isTransferred: true, createdAt: '2026-10-30 10:20', serviceSegments: [{ id: 'transfer-1', companionName: '折光', companionId: 'companion-006', startAt: '2026-10-30 10:30', endAt: '2026-10-30 11:00' }, { id: 'transfer-2', companionName: '林间晚风', companionId: 'companion-001', startAt: '2026-10-30 11:05', endAt: '2026-10-30 11:35' }], afterSalesSegments: [] },
   { id: 'GC-20261018-0051', companionId: 'companion-006', companionName: '折光', companionInitials: '折光', serviceItemName: '组队开黑', serviceName: '战术陪练', levelName: '标准场', gameName: '无畏契约', duration: 1, durationUnit: '小时', unitPrice: 190, amount: 190, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '已完成', createdAt: '2026-10-18 17:32', serviceSegments: [{ id: 'service-1', startAt: '2026-10-18 17:45', endAt: '2026-10-18 18:15' }, { id: 'service-2', startAt: '2026-10-18 18:20', endAt: '2026-10-18 18:50' }], afterSalesSegments: [{ id: 'GC-20261018-0051-waiver', startAt: null, endAt: '2026-10-18 18:02', category: '免单' }, { id: 'GC-20261018-0051-early-end', startAt: null, endAt: '2026-10-18 18:28', category: '提前结束' }, { id: 'GC-20261018-0051-after-sales', startAt: null, endAt: '2026-10-19 09:15', category: '售后' }] },
-  { id: 'GC-20261029-0001', companionId: 'companion-002', companionName: '北纬三十度', companionInitials: '北纬', serviceItemName: '组队开黑', serviceName: '团队上分', levelName: '团队场', gameName: '无畏契约', duration: 1, durationUnit: '小时', unitPrice: 140, amount: 140, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '待支付', createdAt: '2026-10-29 10:20', serviceSegments: [{ id: 'service-1', startAt: null, endAt: null }], afterSalesSegments: [] },
+  { id: 'GC-20261029-0001', companionId: 'companion-002', companionName: '超速电竞-魔王PRO-北纬三十度六十分', companionInitials: '北纬', serviceItemName: '组队开黑', serviceName: '团队上分', levelName: '团队场', gameName: '无畏契约', duration: 1, durationUnit: '小时', unitPrice: 140, amount: 140, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '待支付', createdAt: '2026-10-29 10:20', serviceSegments: [{ id: 'service-1', startAt: null, endAt: null }], afterSalesSegments: [] },
   { id: 'GC-20261022-0182', companionId: 'companion-001', companionName: '林间晚风', companionInitials: '晚风', serviceItemName: '组队开黑', serviceName: '默契排位', levelName: '进阶场', gameName: '无畏契约', duration: 2, durationUnit: '小时', unitPrice: 160, amount: 324, tipAmount: 20, discountAmount: 16, paymentSource: 'premium-card', premiumCardId: 'premium-001-a', remark: '', status: '待接单', createdAt: '2026-10-22 20:16', servedDurationMinutes: 0, earlyEndRefundAmount: 50, serviceSegments: [{ id: 'service-1', startAt: null, endAt: null }], afterSalesSegments: [] },
-  { id: 'GC-20261021-0127', companionId: 'companion-002', companionName: '北纬三十度', companionInitials: '北纬', serviceItemName: '组队开黑', serviceName: '团队上分', levelName: '团队场', gameName: '无畏契约', duration: 1, durationUnit: '小时', unitPrice: 140, amount: 140, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '待服务', createdAt: '2026-10-21 19:25', servedDurationMinutes: 0, earlyEndRefundAmount: 50, serviceSegments: [{ id: 'service-1', startAt: null, endAt: null }], afterSalesSegments: [] },
+  { id: 'GC-20261021-0127', companionId: 'companion-002', companionName: '超速电竞-魔王PRO-北纬三十度六十分', companionInitials: '北纬', serviceItemName: '组队开黑', serviceName: '团队上分', levelName: '团队场', gameName: '无畏契约', duration: 1, durationUnit: '小时', unitPrice: 140, amount: 140, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '待服务', createdAt: '2026-10-21 19:25', servedDurationMinutes: 0, earlyEndRefundAmount: 50, serviceSegments: [{ id: 'service-1', startAt: null, endAt: null }], afterSalesSegments: [] },
   { id: 'GC-20261020-0084', companionId: 'companion-004', companionName: '莓莓汽水', companionInitials: '莓莓', serviceItemName: '组队开黑', serviceName: '轻松娱乐', levelName: '娱乐局', gameName: '英雄联盟', duration: 2, durationUnit: '小时', unitPrice: 130, amount: 260, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '服务中', createdAt: '2026-10-20 21:08', servedDurationMinutes: 45, earlyEndRefundAmount: 50, serviceSegments: [{ id: 'service-1', startAt: '2026-10-20 21:20', endAt: null }], afterSalesSegments: [] },
   { id: 'GC-20261019-0038', companionId: 'companion-001', companionName: '林间晚风', companionInitials: '晚风', serviceItemName: '组队开黑', serviceName: '默契排位', levelName: '进阶场', gameName: '无畏契约', duration: 2, durationUnit: '局', unitPrice: 160, amount: 320, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '已暂停', createdAt: '2026-10-19 19:10', servedDurationMinutes: 45, earlyEndRefundAmount: 50, serviceSegments: [{ id: 'service-1', startAt: '2026-10-19 19:20', endAt: '2026-10-19 20:05' }], afterSalesSegments: [] },
   { id: 'GC-20261017-0046', companionId: 'companion-005', companionName: '小满', companionInitials: '小满', serviceItemName: '组队开黑', serviceName: '默契排位', levelName: '进阶场', gameName: '无畏契约', duration: 2, durationUnit: '小时', unitPrice: 150, amount: 300, tipAmount: 0, discountAmount: 0, paymentSource: 'wallet', remark: '', status: '服务中', earlyEndPending: true, createdAt: '2026-10-17 20:10', servedDurationMinutes: 65, earlyEndRefundAmount: 50, serviceSegments: [{ id: 'service-1', startAt: '2026-10-17 20:15', endAt: null }], afterSalesSegments: [] },

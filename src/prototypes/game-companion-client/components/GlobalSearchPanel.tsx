@@ -1,3 +1,4 @@
+import { getMockUserId } from '../data/userId'
 import { GenderAgeBadge } from './GenderAgeBadge'
 import { useEffect, useMemo, useState } from 'react'
 import { useDialogFocus } from '@/components/WindowsClient/useDialogFocus'
@@ -40,6 +41,11 @@ const tabItems: { id: ResultTab; label: string }[] = [
   { id: 'clubs', label: '俱乐部' },
 ]
 
+function matchesUser(user: GlobalSearchUser, term: string) {
+  return [user.name, user.profileId, user.id, getMockUserId(user.profileId)]
+    .some(value => value.toLocaleLowerCase().includes(term))
+}
+
 function readHistory(): string[] {
   try {
     const value = window.localStorage.getItem(HISTORY_KEY)
@@ -74,7 +80,7 @@ export function GlobalSearchPanel({ clubs, rooms, users, onClose, onOpenClub, on
         }] : []),
       ],
       clubs: clubs.filter((club) => includes(club.name) || includes(club.id) || includes(clubPublicId(club.id))),
-      users: users.filter((user) => includes(user.name) || includes(user.profileId) || includes(user.id)),
+      users: users.filter(user => matchesUser(user, normalizedQuery)),
     }
   }, [clubs, normalizedQuery, rooms, users])
   const counts = { rooms: results.rooms.length, clubs: results.clubs.length, users: results.users.length }
@@ -85,7 +91,7 @@ export function GlobalSearchPanel({ clubs, rooms, users, onClose, onOpenClub, on
     const term = value.trim().toLocaleLowerCase()
     if (!term) { setActiveTab('rooms'); return }
     if (term === '11' || rooms.some((room) => room.name.toLocaleLowerCase().includes(term))) setActiveTab('rooms')
-    else if (users.some((user) => user.name.toLocaleLowerCase().includes(term) || user.profileId.toLocaleLowerCase().includes(term) || user.id.toLocaleLowerCase().includes(term))) setActiveTab('users')
+    else if (users.some(user => matchesUser(user, term))) setActiveTab('users')
     else setActiveTab('clubs')
   }
 
@@ -146,7 +152,7 @@ export function GlobalSearchPanel({ clubs, rooms, users, onClose, onOpenClub, on
             <RecommendedClubs clubs={recommendedClubs} onSelect={(clubId) => openResult(() => onOpenClub(clubId))} />
           </> : activeTab === 'rooms' ? counts.rooms ? results.rooms.map((room) => <button type="button" className="global-search-result global-search-result--room" key={room.id} onClick={() => openResult(() => onOpenRoom(room.targetRoomId))}><span className="global-search-result__icon"><UsersRound size={17} /></span><span className="global-search-result__text"><strong>{room.name}</strong><small>{room.description}</small></span><span className="global-search-result__kind">进入房间</span></button>) : <CategoryEmpty label="语音房" />
             : activeTab === 'clubs' ? counts.clubs ? results.clubs.map((club) => <button type="button" className="global-search-result global-search-result--club" data-club-id={club.id} key={club.id} onClick={() => openResult(() => onOpenClub(club.id))}><AvatarMark initials={club.initials} size="md" /><span className="global-search-result__text"><strong>{club.name}{club.selfOperated && <span className="global-search-result__owned">自营</span>}</strong><span className="global-search-result__rating"><Star size={12} fill="currentColor" />{club.rating.toFixed(1)}</span><span className="global-search-result__meta"><small>ID：{clubPublicId(club.id)}</small><span className="global-search-result__count" aria-label={`${club.companionCount} 位陪玩`}><UsersRound size={12} aria-hidden="true" />{club.companionCount}</span></span></span><span className="global-search-result__intro">{club.intro}</span></button>) : <CategoryEmpty label="俱乐部" />
-              : counts.users ? results.users.map((user) => <button type="button" className="global-search-result global-search-result--user" key={user.id} onClick={() => openResult(() => onOpenUser(user))}><AvatarMark initials={user.initials} size="md" /><span className="global-search-result__text"><strong><UserNameWithLevel name={user.name} identityId={user.profileId} /><GenderAgeBadge gender={user.gender} age={user.age} /></strong><small>ID：{user.profileId}</small></span><span className="global-search-result__kind">{user.kind}</span></button>) : <CategoryEmpty label="用户" />}
+              : counts.users ? results.users.map((user) => <button type="button" className="global-search-result global-search-result--user" key={user.id} onClick={() => openResult(() => onOpenUser(user))}><AvatarMark initials={user.initials} size="md" /><span className="global-search-result__text"><strong><UserNameWithLevel name={user.name} identityId={user.profileId} /><GenderAgeBadge gender={user.gender} age={user.age} /></strong><small>{getMockUserId(user.profileId)}</small></span><span className="global-search-result__kind">{user.kind}</span></button>) : <CategoryEmpty label="用户" />}
         </div>
       </>}
     </section>

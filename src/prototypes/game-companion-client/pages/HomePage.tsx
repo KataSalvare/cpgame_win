@@ -11,7 +11,7 @@ type Props = {
   followedClubIds?: string[]
   pageState: 'normal' | 'loading' | 'empty' | 'error'
   onOpenClub: (clubId: string) => void
-  onBrowseClub: () => void
+  onBrowseClub: (clubId: string) => void
   onSelfOrderClub: (clubId: string) => void
   onRetry: () => void
 }
@@ -53,7 +53,7 @@ export function HomePage({ pageState, followedClubIds, onOpenClub, onBrowseClub,
       </div>
 
       {logic.visibleClubs.length > 0 ? <div className="client-card-grid client-card-grid--clubs">
-        {logic.visibleClubs.map((club) => <ClubCard key={club.id} club={club} layout="gallery" onOpen={() => onOpenClub(club.id)} onBrowse={onBrowseClub} onSelfOrder={() => onSelfOrderClub(club.id)} />)}
+        {logic.visibleClubs.map((club) => <ClubCard key={club.id} club={club} layout="gallery" onOpen={() => onOpenClub(club.id)} onBrowse={() => onBrowseClub(club.id)} onSelfOrder={() => onSelfOrderClub(club.id)} />)}
       </div> : <div className="client-inline-empty"><p>没有符合条件的俱乐部</p><button type="button" className="client-button client-button--secondary" onClick={logic.resetFilters}>恢复默认筛选</button></div>}
     </section>
     <BackToTopButton />

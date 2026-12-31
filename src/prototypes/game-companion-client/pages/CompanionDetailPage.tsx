@@ -1,7 +1,7 @@
 import profileGiftIcon from '../assets/profile-gift.webp'
 import { demoImageKind } from '../components/demoImage'
 import { useRemovalConfirmation } from '../components/RemovalConfirmation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, BatteryCharging, ChevronDown, ChevronLeft, ChevronRight, HandHeart, Heart, MessageCircle, Orbit, Sparkles, Star, UsersRound } from 'lucide-react'
 import type { Companion } from '../data/mockData'
 import { games, gifts, reviews, servicesByCompanion } from '../data/mockData'
@@ -14,6 +14,7 @@ import { PageStatePanel } from '../components/PageStatePanel'
 import { VoiceMessageButton } from '../components/VoiceMessageButton'
 import { ReviewContent } from '../components/ReviewContent'
 import { ImageLightbox } from '../components/ImageLightbox'
+import { CategoryTabs } from '@/themes/grayscale-prototype/components/CategoryTabs'
 
 type Props = {
   onShare?: (friendIds: string[]) => void
@@ -37,7 +38,6 @@ type Props = {
 
 type DetailTab = 'services' | 'reviews' | 'gifts'
 type ReviewFilter = 'all' | 'images' | 'latest' | 'good' | 'middle' | 'poor'
-const tabNames: Record<DetailTab, string> = { services: '陪玩', reviews: '评价', gifts: '礼物' }
 const giftIcons = [Star, HandHeart, BatteryCharging, UsersRound, Sparkles, Orbit]
 const giftArtwork = ['🌟', '👏', '⚡', '🤝', '🎆', '🌌']
 const receivedGiftCount = gifts.reduce((total, gift) => total + gift.count, 0)
@@ -46,6 +46,31 @@ function ServiceGameFilter({ gameId, onSelect }: { gameId: string; onSelect: (ga
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const filterRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const popover = popoverRef.current
+    const panel = popover?.closest('.companion-detail-page--panel')
+    const footer = panel?.querySelector('.companion-detail-page__actions')
+    const scroller = panel?.parentElement
+    if (!popover || !panel || !footer || !scroller) return
+
+    // Compare rendered positions so the preview scale applies to all three elements.
+    const tabs = popover.offsetParent
+    if (!tabs) return
+    const positionMenu = () => {
+      const available = footer.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom
+      popover.toggleAttribute('data-above', available < popover.getBoundingClientRect().height)
+    }
+    positionMenu()
+    const observer = new ResizeObserver(positionMenu)
+    observer.observe(scroller)
+    observer.observe(panel)
+    scroller.addEventListener('scroll', positionMenu)
+    return () => {
+      observer.disconnect()
+      scroller.removeEventListener('scroll', positionMenu)
+    }
+  }, [open])
   useEffect(() => {
     if (!open) return
     const closeOutside = (event: PointerEvent) => { if (!filterRef.current?.contains(event.target as Node)) setOpen(false) }
@@ -58,8 +83,19 @@ function ServiceGameFilter({ gameId, onSelect }: { gameId: string; onSelect: (ga
     setOpen(false)
     triggerRef.current?.focus()
   }}>
-    <span>游戏</span><button ref={triggerRef} type="button" className="service-game-filter__trigger" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((value) => !value)}>{games.find((game) => game.id === gameId)?.name ?? '全部游戏'}<ChevronDown size={16} /></button>
-    {open && <div className="home-game-popover service-game-filter__popover" role="group" aria-label="游戏筛选">{games.map((game) => <button key={game.id} type="button" className={`home-game-popover__option${gameId === game.id ? ' is-active' : ''}`} aria-pressed={gameId === game.id} onClick={() => { onSelect(game.id); setOpen(false) }}><span className="game-choice__mark home-game-choice__mark">{game.icon && <img className="game-icon" src={game.icon} alt="" />}</span><span>{game.name}</span></button>)}</div>}
+    <button ref={triggerRef} type="button" className="service-game-filter__trigger" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      {games.find((game) => game.id === gameId)?.name ?? '全部游戏'}<ChevronDown size={16} />
+    </button>
+    {open && <div ref={popoverRef} className="home-game-popover service-game-filter__popover" role="group" aria-label="游戏筛选">
+      {games.map((game) => <button key={game.id} type="button" className={`home-game-popover__option${gameId === game.id ? ' is-active' : ''}`} aria-pressed={gameId === game.id} onClick={() => {
+        onSelect(game.id)
+        setOpen(false)
+        triggerRef.current?.focus({ preventScroll: true })
+      }}>
+        <span className="game-choice__mark">{game.icon && <img className={game.id === 'all' ? 'game-icon game-icon--all' : 'game-icon'} src={game.icon} alt="" />}</span>
+        <span>{game.name}</span>
+      </button>)}
+    </div>}
   </div>
 }
 
@@ -94,15 +130,17 @@ export function CompanionDetailPage({ companion, pageState, onBack, onRetry, onO
     <CompanionProfileCard onShare={onShare} profile={{ ...companionToProfileCard(companion), ...profileOverride }} onChat={onChat} followed={followed} blocked={blocked} onToggleFollow={onToggleFollow} onBlock={onBlock} note={note} onSaveNote={onSaveNote} immersive={presentation === 'panel'} onClose={presentation === 'panel' ? onClose ?? onBack : undefined} />
 
     <section className="companion-detail-content">
-      <div className="companion-tabs" role="tablist" aria-label="陪玩详情内容">
-        {(Object.keys(tabNames) as DetailTab[]).map((tab) => <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} className={`companion-tabs__tab${activeTab === tab ? ' is-active' : ''}`} onClick={() => setActiveTab(tab)}>
-          {tabNames[tab]}<span>{tab === 'services' ? totalServiceCount : tab === 'reviews' ? reviews.length : receivedGiftCount}</span>
-        </button>)}
+      <div className="companion-tabs">
+        <CategoryTabs<DetailTab> label="陪玩详情内容" value={activeTab} onChange={setActiveTab} items={[
+          { id: 'services', label: <>陪玩<span>{totalServiceCount}</span></> },
+          { id: 'reviews', label: <>评价<span>{reviews.length}</span></> },
+          { id: 'gifts', label: <>礼物<span>{receivedGiftCount}</span></> },
+        ]} />
+        {activeTab === 'services' && <ServiceGameFilter gameId={logic.gameId} onSelect={logic.selectGame} />}
       </div>
 
       <div className="companion-tab-panel" role="tabpanel">
         {activeTab === 'services' && <section className="service-section" aria-label="陪玩">
-          <div className="client-section-heading service-section__heading"><ServiceGameFilter gameId={logic.gameId} onSelect={logic.selectGame} /></div>
           {logic.totalServices === 0 ? <div className="client-inline-empty"><p>该游戏暂时没有服务项目</p><button type="button" className="client-button client-button--secondary" onClick={() => logic.selectGame('all')}>查看全部服务</button></div> : <>
             {presentation === 'panel' ? <div className="service-offer-list">{logic.pageServices.map((service) => {
               const game = games.find((item) => item.id === service.gameId)

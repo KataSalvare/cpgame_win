@@ -1,5 +1,6 @@
+import type { UserTag } from '../data/userTags'
 import type { ClientOrder } from '../data/accountMockData'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   currentSocialUser,
   initialBlockedProfileIds,
@@ -63,14 +64,20 @@ function prepareMessageRecall(messages: SocialMessage[], messageId: string, self
   )
 }
 
+// Club previews share a demo room template, not their in-session membership or chat.
+const roomsForClub = (clubId?: string | null) => clubId
+  ? initialVoiceRooms.map(room => ({ ...room, ownerType: 'club' as const, clubId }))
+  : initialVoiceRooms
+
 export type VoiceSnapshot = {
+  messages?: Record<string, SocialMessage[]>
   rooms: VoiceRoom[]
   roomId: string
   channelId: string
   invitations: VoiceInvitation[]
 }
 
-export function useSocialLogic(initialConversationId?: string, initialVoiceServer: 'personal' | 'club' = 'personal', initialVoice?: VoiceSnapshot) {
+export function useSocialLogic(selfTags: UserTag[], initialConversationId?: string, initialVoiceServer: 'personal' | 'club' = 'personal', initialVoice?: VoiceSnapshot, initialClubId?: string | null) {
   const [activeFixedFeed, setActiveFixedFeed] = useState<FixedMessageFeed | null>(null)
   const [groupJoinRequests, setGroupJoinRequests] = useState(initialGroupJoinRequests)
   const resolveGroupJoinRequest = (requestId: string, status: 'approved' | 'rejected') => {
@@ -84,11 +91,39 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
   const [clubGroups, setClubGroups] = useState(initialClubGroups)
   const [selectedConversationId, setSelectedConversationId] = useState(initialConversationId ?? 'direct-friend-1')
   const [activeMessagesTab, setActiveMessagesTab] = useState<'messages' | 'friends'>('messages')
-  useEffect(() => { const selectRequestedTab = () => { const params = new URLSearchParams(window.location.hash.slice(1)); if (params.get('page') === 'messages' && params.get('tab') === 'friends') { setActiveFixedFeed(null); setActiveMessagesTab('friends') } }; selectRequestedTab(); window.addEventListener('hashchange', selectRequestedTab); return () => window.removeEventListener('hashchange', selectRequestedTab) }, [])
   const [chatSearch, setChatSearch] = useState('')
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null)
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null)
-  const [voiceRooms, setVoiceRooms] = useState(initialVoice?.rooms ?? initialVoiceRooms)
+  const selectPlatformSupport = useCallback(() => {
+    setActiveMessagesTab('messages')
+    setChatSearch('')
+    setSelectedFriendId(null)
+    setSelectedProfileId(null)
+    setActiveFixedFeed('platform-support')
+  }, [setActiveMessagesTab, setChatSearch, setSelectedFriendId, setSelectedProfileId, setActiveFixedFeed])
+
+  const openPlatformSupport = () => {
+    const target = '#page=messages&feed=platform-support'
+    if (window.location.hash === target) selectPlatformSupport()
+    else window.location.hash = target
+  }
+
+  useEffect(() => {
+    const selectRequestedTab = () => {
+      const params = new URLSearchParams(window.location.hash.slice(1))
+      if (params.get('page') !== 'messages') return
+      if (params.get('feed') === 'platform-support') selectPlatformSupport()
+      else if (params.get('tab') === 'friends') {
+        setActiveFixedFeed(null)
+        setActiveMessagesTab('friends')
+      }
+    }
+    selectRequestedTab()
+    window.addEventListener('hashchange', selectRequestedTab)
+    return () => window.removeEventListener('hashchange', selectRequestedTab)
+  }, [selectPlatformSupport])
+
+  const [voiceRooms, setVoiceRooms] = useState(() => initialVoice?.rooms ?? roomsForClub(initialClubId))
 
   const [followedProfileIds, setFollowedProfileIds] = useState<string[]>([])
   const [followedClubIds, setFollowedClubIds] = useState<string[]>(() => clubs.filter((club) => club.followed).map((club) => club.id))
@@ -100,18 +135,19 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
   const setProfileNote = (profileId: string, note: string) => setProfileNotes((items) => ({ ...items, [profileId]: note }))
   const [activeVoiceRoomId, setActiveVoiceRoomId] = useState(initialVoice?.roomId ?? initialVoiceRooms[0].id)
   const [activeSubchannelId, setActiveSubchannelId] = useState(initialVoice?.channelId ?? initialVoiceRooms[0].channels[0].id)
-  const [roomMessagesByRoom, setRoomMessagesByRoom] = useState(initialRoomMessagesByRoom)
-  const voiceServerSnapshots = useRef<Partial<Record<'personal' | 'club', { rooms: VoiceRoom[]; messages: Record<string, SocialMessage[]> }>>>({})
-  const voiceServer = useRef(initialVoiceServer)
+  const [roomMessagesByRoom, setRoomMessagesByRoom] = useState(initialVoice?.messages ?? initialRoomMessagesByRoom)
+  const voiceServerSnapshots = useRef<Partial<Record<string, { rooms: VoiceRoom[]; messages: Record<string, SocialMessage[]> }>>>({})
+  const voiceServer = useRef<string>(initialClubId ?? initialVoiceServer)
   const roomMessageLastSentAt = useRef<Record<string, number>>({})
   const [voiceInvitations, setVoiceInvitations] = useState(initialVoice?.invitations ?? initialVoiceInvitations)
   const [draggedMemberId, setDraggedMemberId] = useState<string | null>(null)
 
   const selectedConversation = conversations.find((item) => item.id === selectedConversationId) ?? conversations[0]
   const selectedFriend = socialFriends.find((friend) => friend.id === selectedFriendId) ?? null
-  const selectedProfile = selectedProfileId === currentSocialUser.id
-    ? { ...currentSocialUser, status: '在线', online: true }
-    : socialFriends.find((friend) => friend.id === selectedProfileId) ?? null
+  const getUserProfile = (id: string | null) => id === currentSocialUser.id
+    ? { ...currentSocialUser, tags: selfTags }
+    : socialFriends.find((friend) => friend.id === id) ?? null
+  const selectedProfile = getUserProfile(selectedProfileId)
   const visibleConversations = useMemo(() => {
     const query = chatSearch.trim().toLocaleLowerCase()
     return conversations.filter((item) => !query || item.title.toLocaleLowerCase().includes(query))
@@ -558,12 +594,13 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
     setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoom.id ? room : { ...room, channels: room.channels.map((channel) => ({ ...channel, members: channel.members.filter((member) => member.id !== currentSocialUser.id) })) }))
   }
 
-  const switchVoiceServer = (target: 'personal' | 'club') => {
-    if (target === voiceServer.current) return
+  const switchVoiceServer = (target: 'personal' | 'club', clubId?: string) => {
+    const serverKey = clubId ?? target
+    if (serverKey === voiceServer.current && !clubId) return
     const withoutSelf = (rooms: VoiceRoom[]) => rooms.map((room) => ({ ...room, channels: room.channels.map((channel) => ({ ...channel, members: channel.members.filter((member) => member.id !== currentSocialUser.id) })) }))
     voiceServerSnapshots.current[voiceServer.current] = { rooms: withoutSelf(voiceRooms), messages: roomMessagesByRoom }
-    const snapshot = voiceServerSnapshots.current[target]
-    const rooms = withoutSelf(snapshot?.rooms ?? initialVoiceRooms)
+    const snapshot = voiceServerSnapshots.current[serverKey]
+    const rooms = withoutSelf(snapshot?.rooms ?? roomsForClub(clubId))
     const targetRoom = rooms.find((room) => room.channels.some((channel) => channel.isDefault)) ?? rooms.find((room) => room.channels.length > 0)
     const targetChannel = targetRoom?.channels.find((channel) => channel.isDefault) ?? targetRoom?.channels[0]
     if (!targetRoom || !targetChannel) return
@@ -572,15 +609,7 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
     setRoomMessagesByRoom(snapshot?.messages ?? initialRoomMessagesByRoom)
     setActiveVoiceRoomId(targetRoom.id)
     setActiveSubchannelId(targetChannel.id)
-    voiceServer.current = target
-  }
-
-  const disconnectVoiceAndSelectSubchannel = (roomId: string, channelId: string) => {
-    if (!voiceRooms.some((room) => room.id === roomId && room.channels.some((channel) => channel.id === channelId))) return false
-    setVoiceRooms((rooms) => rooms.map((room) => room.id !== activeVoiceRoomId ? room : { ...room, channels: room.channels.map((channel) => ({ ...channel, members: channel.members.filter((member) => member.id !== currentSocialUser.id) })) }))
-    setActiveVoiceRoomId(roomId)
-    setActiveSubchannelId(channelId)
-    return true
+    voiceServer.current = serverKey
   }
 
   const toggleMic = () => {
@@ -834,17 +863,17 @@ export function useSocialLogic(initialConversationId?: string, initialVoiceServe
   const unblockProfile = (profileId: string) => setBlockedProfileIds((items) => items.filter((id) => id !== profileId))
 
   return {
-    shareCompanionToFriends,
+    getUserProfile, shareCompanionToFriends,
     followedClubIds, toggleClubFollow, followedChannelIds, toggleChannelFollow,
     conversations, selectedConversation, selectedFriend, selectedProfile, visibleConversations, visibleFriends, clubGroups,
     followedProfileIds, blockedProfileIds, toggleProfileFollow, blockProfile, unblockProfile, profileNotes, setProfileNote,
     activeMessagesTab, setActiveMessagesTab, chatSearch, setChatSearch, selectedFriendId, setSelectedFriendId,
-    activeFixedFeed, setActiveFixedFeed, groupJoinRequests, resolveGroupJoinRequest,
+    activeFixedFeed, setActiveFixedFeed, openPlatformSupport, groupJoinRequests, resolveGroupJoinRequest,
     selectedProfileId, setSelectedProfileId, openConversation, setConversationPinned, markConversationRead, markAllConversationsRead, clearConversationMessages, deleteConversation, startDirectMessage, startDirectMessageToUser, startDirectMessageWithCompanion, createGroup, inviteFriendsToGroup, renameGroup, updateGroupAvatar, setGroupAdmin, removeGroupMember, setGroupJoinApproval, setConversationMuted, leaveGroup, dissolveGroup, sendChatMessage, sendChatGiftMessage, sendChatMessageToConversation, recallChatMessage, sendSupportCard, sendSupportCardToConversation, updateSupportReview, updateSupportReviewInConversation, applyToClubGroup, openClubGroupChat,
     voiceRooms, activeVoiceRoom, activeSubchannel, activeVoiceRoomId, activeSubchannelId, visibleVoiceRooms, nextVoiceChannelName: getNextVoiceChannelName(voiceRooms),
-    roomMessages, voiceInvitations, totalUnread, isMicOn, isSelfMuted, isInVoice,
+    roomMessagesByRoom, roomMessages, voiceInvitations, totalUnread, isMicOn, isSelfMuted, isInVoice,
     setActiveSubchannelId: switchSubchannel, selectVoiceRoom, selectVoiceSubchannel, sendRoomMessage, sendRoomGiftMessage, recallRoomMessage, moveMember, moveVoiceMember, moveMembers, setDraggedMemberId, draggedMemberId,
-    joinVoice, leaveVoice, switchVoiceServer, disconnectVoiceAndSelectSubchannel, toggleMic, setVoiceMemberMic, toggleSelfMute, createVoiceRoom, renameVoiceRoom, updateVoiceRoom, moveVoiceRoom, setDefaultVoiceSubchannel, moveVoiceSubchannel, deleteVoiceRoom, createSubchannel,
+    joinVoice, leaveVoice, switchVoiceServer, toggleMic, setVoiceMemberMic, toggleSelfMute, createVoiceRoom, renameVoiceRoom, updateVoiceRoom, moveVoiceRoom, setDefaultVoiceSubchannel, moveVoiceSubchannel, deleteVoiceRoom, createSubchannel,
     deleteSubchannel, removeVoiceMember, setVoiceMemberMuted, updateVoiceMemberScope, inviteFriendsToRoom,
     updateSubchannel,
     joinNotifiedRoom, ignoreVoiceInvitation,

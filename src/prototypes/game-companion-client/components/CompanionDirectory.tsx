@@ -6,7 +6,7 @@ import { PageStatePanel } from './PageStatePanel'
 import { DirectorySelect } from './DirectorySelect'
 import { GameFilter } from './GameFilter'
 import { MenuIcon } from './MenuIcon'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState } from 'react'
 
 type PageState = 'normal' | 'loading' | 'empty' | 'error'
 
@@ -19,7 +19,6 @@ type Props = {
   searchable?: boolean
   showTalentCategoryFilter?: boolean
   companionSource?: Companion[]
-  stickyHeader?: ReactNode
 }
 
 const ages = ['全部年龄', '18-25岁', '26-30岁', '31-35岁', '36-40岁', '40岁以上']
@@ -39,20 +38,8 @@ const talentCategories = [
   { id: 'star', label: '明星大神', tabIcon: <MenuIcon name="talents" size={16} /> },
 ] as const
 
-export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion, onChatWithCompanion, searchable = false, showTalentCategoryFilter = false, companionSource = companions, stickyHeader }: Props) {
+export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion, onChatWithCompanion, searchable = false, showTalentCategoryFilter = false, companionSource = companions }: Props) {
   const logic = useCompanionDirectoryLogic(clubId, companionSource)
-  const [headerCompact, setHeaderCompact] = useState(false)
-  const stickySentinelRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const sentinel = stickySentinelRef.current
-    const scrollRoot = sentinel?.closest('.windows-client-frame__main')
-    if (!sentinel || !scrollRoot || !stickyHeader) return
-    const observer = new IntersectionObserver(([entry]) => {
-      setHeaderCompact(!entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0))
-    }, { root: scrollRoot, rootMargin: '-48px 0px 0px 0px', threshold: 0 })
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [stickyHeader, pageState])
   const [talentCategory, setTalentCategory] = useState<(typeof talentCategories)[number]['id']>('all')
   const visibleCompanions = showTalentCategoryFilter && talentCategory !== 'all'
     ? logic.visibleCompanions.filter(person => person.talentCategories?.includes(talentCategory))
@@ -70,9 +57,7 @@ export function CompanionDirectory({ clubId, pageState, onRetry, onOpenCompanion
   }
 
   return <section className="club-members-section" aria-label="陪玩列表">
-    {stickyHeader && <div ref={stickySentinelRef} className="companion-directory-sentinel" aria-hidden="true" />}
-    <div className={stickyHeader || showTalentCategoryFilter ? `companion-directory-sticky${headerCompact ? ' is-compact' : ''}` : undefined}>
-    {stickyHeader}
+    <div className="companion-directory-sticky">
     <div className={`companion-directory-filters${showTalentCategoryFilter ? ' companion-directory-filters--talents' : ''}`}>
     {showTalentCategoryFilter && <CategoryTabs variant="filter" label="陪玩分类筛选" items={talentCategories} value={talentCategory} onChange={setTalentCategory} className="talent-category-filter" />}
     <div className="club-game-filter"><GameFilter gameId={logic.gameId} onSelect={logic.setGameId} layout={showTalentCategoryFilter ? 'home' : 'club'} includeHomeExtraGames={false} /></div>

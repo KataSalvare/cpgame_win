@@ -89,3 +89,25 @@
 .order-service-table th, .order-service-table td { border: 1px solid var(--prototype-border, #e5e7eb); padding: 8px; text-align: left; overflow-wrap: anywhere; vertical-align: top; }
 .order-service-table th { background: var(--prototype-canvas, #f3f4f6); color: var(--client-muted); font-weight: 600; }
 .order-service-table td small { display: block; color: var(--client-muted); font-size: 12px; }
+
+/* 灰阶内嵌详情占用列表宽度时，将快捷操作移到订单信息下方。 */
+[data-prototype-palette="grayscale"] .orders-list-card:not(.workbench-matches-table) { container: order-table / inline-size; }
+@container order-table (max-width: 1080px) {
+  .orders-list :is(.order-list-header, .order-item) {
+    grid-template-columns: 1fr 1fr 1.3fr 48px 150px 92px;
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  .orders-list.exam-orders-list :is(.order-list-header, .exam-order-row) {
+    grid-template-columns: 1fr 1.2fr 1.5fr 90px 100px;
+    min-width: 0;
+  }
+  .orders-list :is(.order-item__main, .exam-order-row__main) {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    gap: inherit;
+  }
+  .orders-list .order-list-header > span:last-child,
+  .orders-list :is(.order-item__actions, .exam-order-row__actions, .workbench-order__actions):empty { display: none; }
+  .orders-list :is(.order-item__actions, .exam-order-row__actions, .workbench-order__actions) { display: flex; grid-column: 1 / -1; }
+}

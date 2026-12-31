@@ -1,3 +1,4 @@
+import { getCompanionUserTags, type UserTag } from '../data/userTags'
 import type { Companion, VoiceMessage } from '../data/mockData'
 import { clubs } from '../data/mockData'
 import cafeLifePhoto from '../assets/generated/user-life.webp'
@@ -18,7 +19,7 @@ export type ProfileCardData = {
   friendCount?: number
   followingCount?: number
   followerCount?: number
-  tags: string[]
+  tags: UserTag[]
   intro: string
   voiceMessage?: VoiceMessage
   lifePhotos?: string[]
@@ -51,7 +52,7 @@ export function companionToProfileCard(companion: Companion): ProfileCardData {
     friendCount,
     followingCount,
     followerCount,
-    tags: companion.tags,
+    tags: getCompanionUserTags(companion.id),
     intro: companion.intro,
     voiceMessage: companion.voiceMessage,
     lifePhotos: [cafeLifePhoto, windowLifePhoto, cityLifePhoto, portraitLifePhoto],

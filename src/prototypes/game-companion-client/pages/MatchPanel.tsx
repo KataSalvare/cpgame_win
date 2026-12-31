@@ -1,3 +1,4 @@
+import { useFloatingPosition } from '../hooks/useFloatingPosition'
 import { NoticeDialog } from '@/themes/grayscale-prototype/components/NoticeDialog'
 import { GenderAgeBadge } from '../components/GenderAgeBadge'
 import { ConfirmationDialog } from '../components/ConfirmationDialog'
@@ -51,9 +52,10 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
   const [clubPickerOpen, setClubPickerOpen] = useState(false)
   const [servicePickerOpen, setServicePickerOpen] = useState(false)
   const [clubSearch, setClubSearch] = useState('')
-  const [miniPosition, setMiniPosition] = useState<{ left: number; top: number } | null>(null)
+  const showMiniCard = !open && matching
+  const [miniRef, miniPosition, setMiniPosition] = useFloatingPosition<HTMLDivElement>(showMiniCard)
   const [miniDragging, setMiniDragging] = useState(false)
-  const [matchPanelPosition, setMatchPanelPosition] = useState<{ left: number; top: number } | null>(null)
+  const [panelRef, matchPanelPosition, setMatchPanelPosition] = useFloatingPosition<HTMLElement>(open)
   const [matchPanelDragging, setMatchPanelDragging] = useState(false)
   const clubTriggerRef = useRef<HTMLButtonElement>(null)
   const clubPickerRef = useRef<HTMLDivElement>(null)
@@ -85,10 +87,8 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
     const host = matchHostRef.current
     const card = event.currentTarget
     if (!host) return
-    const hostRect = host.getBoundingClientRect()
-    const cardRect = card.getBoundingClientRect()
-    const left = miniPosition?.left ?? cardRect.left - hostRect.left
-    const top = miniPosition?.top ?? cardRect.top - hostRect.top
+    const left = card.offsetLeft
+    const top = card.offsetTop
     miniDragRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left, top, moved: false }
     card.setPointerCapture(event.pointerId)
     setMiniPosition({ left, top })
@@ -102,8 +102,9 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
     const card = event.currentTarget
     const maxLeft = Math.max(0, host.clientWidth - card.offsetWidth)
     const maxTop = Math.max(0, host.clientHeight - card.offsetHeight)
-    const deltaX = event.clientX - drag.startX
-    const deltaY = event.clientY - drag.startY
+    const bounds = host.getBoundingClientRect()
+    const deltaX = (event.clientX - drag.startX) * host.clientWidth / bounds.width
+    const deltaY = (event.clientY - drag.startY) * host.clientHeight / bounds.height
     if (Math.abs(deltaX) + Math.abs(deltaY) > 4) drag.moved = true
     setMiniPosition({ left: Math.min(maxLeft, Math.max(0, drag.left + deltaX)), top: Math.min(maxTop, Math.max(0, drag.top + deltaY)) })
   }
@@ -120,9 +121,8 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
     const panel = event.currentTarget.parentElement
     if (!host || !panel) return
     const hostRect = host.getBoundingClientRect()
-    const panelRect = panel.getBoundingClientRect()
-    const left = matchPanelPosition?.left ?? panelRect.left - hostRect.left
-    const top = matchPanelPosition?.top ?? panelRect.top - hostRect.top
+    const left = panel.offsetLeft
+    const top = panel.offsetTop
     matchPanelDragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -257,10 +257,8 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
     return () => unregister.forEach((unregisterOne) => unregisterOne())
   }, [onRestore, onStartMatching])
 
-  const showMiniCard = !open && matching
-
   return <div ref={matchHostRef} data-reveal-overlay={matching ? 'quick-match-matching' : 'quick-match'} className={`match-panel-host${showMiniCard ? ' is-minimized' : !open ? ' is-hidden' : ''}`} aria-hidden={!open && !showMiniCard}>
-    {showMiniCard && <div
+    {showMiniCard && <div ref={miniRef}
       className={`match-mini-card${miniDragging ? ' is-dragging' : ''}${hasCandidateList ? ' is-ready' : ''}`}
       style={miniPosition ? { left: miniPosition.left, top: miniPosition.top, right: 'auto' } : undefined}
       role="button"
@@ -277,7 +275,7 @@ export function MatchPanel({ open, hideClubSelector = false, matching, logic, on
       <span className="match-mini-card__content"><strong>{hasCandidateList ? '等待选人' : '匹配中'}</strong>{hasCandidateList && <small>已匹配 {candidates.length} 位</small>}</span>
       <Maximize2 className="match-mini-card__restore" size={15} aria-hidden="true" />
     </div>}
-    {open && <section className={`match-panel${matchPanelDragging ? ' is-dragging' : ''}`} style={matchPanelPosition ? { left: matchPanelPosition.left, top: matchPanelPosition.top, right: 'auto' } : undefined} aria-label={matching ? '匹配中' : '自助下单'}>
+    {open && <section ref={panelRef} className={`match-panel${matchPanelDragging ? ' is-dragging' : ''}`} style={matchPanelPosition ? { left: matchPanelPosition.left, top: matchPanelPosition.top, right: 'auto' } : undefined} aria-label={matching ? '匹配中' : '自助下单'}>
       <header className="match-panel__header is-draggable" onPointerDown={startMatchPanelDrag} onPointerMove={moveMatchPanel} onPointerUp={finishMatchPanelDrag} onPointerCancel={finishMatchPanelDrag}>
         <div className="match-panel__title-icon"><img className="client-quick-match-icon" src={quickMatchGamepad} alt="" /></div>
         <div className="match-panel__heading"><h2>{matching ? '匹配中' : '自助下单'}</h2></div>

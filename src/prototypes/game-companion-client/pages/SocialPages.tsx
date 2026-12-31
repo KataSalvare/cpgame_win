@@ -21,6 +21,7 @@ import { clubs, companions } from '../data/mockData'
 import { GiftArtwork } from '../components/GiftArtwork'
 import { getMessageDecoration } from '../data/messageDecorations'
 import { PageStatePanel } from '../components/PageStatePanel'
+import { useFloatingPosition } from '../hooks/useFloatingPosition'
 import type { useSocialLogic } from '../hooks/useSocialLogic'
 import { FixedMessageFeedPanel } from '../components/FixedMessageFeedPanel'
 import { fixedMessageFeeds } from '../data/socialMockData'
@@ -33,6 +34,8 @@ import { OrderNumberCopy } from '../components/OrderNumberCopy'
 import { UserNameWithLevel } from '../components/UserNameWithLevel'
 import { CompanionProfileCard } from '../components/CompanionProfileCard'
 import { ClubInfoDialog } from '../components/ClubMoreActions'
+import { getCompanionUserTags } from '../data/userTags'
+import { UserTags } from '../components/UserTags'
 import type { ProfileCardData } from '../components/profileCardData'
 import { CompanionDetailPage } from './CompanionDetailPage'
 import { UserReportDialog } from '../components/UserReportDialog'
@@ -362,7 +365,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
   const directFriend = directMemberId ? socialFriends.find((friend) => friend.id === directMemberId) : undefined
   const directCompanion = (directFriend?.companionId ? companions.find((companion) => companion.id === directFriend.companionId) : undefined)
     ?? companions.find((companion) => companion.id === directMemberId)
-  const directUserTags = directFriend?.tags ?? directCompanion?.tags ?? []
+  const directUserTags = directFriend?.tags ?? getCompanionUserTags(directCompanion?.id)
   const directSettingsOpen = conversation?.kind === 'direct' && conversation.id === directSettingsId
     && logic.activeMessagesTab === 'messages' && !logic.activeFixedFeed && !logic.selectedProfile
   const directName = directFriend?.name ?? directCompanion?.name ?? conversation?.title.replace(/-用户视角|-客服视角/, '') ?? ''
@@ -558,7 +561,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
             <button type="button" className="chat-avatar-trigger" aria-expanded={conversation.kind === 'group' ? groupSettingsOpen : Boolean(logic.selectedProfile)} onClick={() => conversation.kind === 'direct' ? showFriendProfile(conversation.members[0]) : openGroupSettings()} aria-label={conversation.kind === 'group' ? `打开${conversation.title}群设置` : `查看${conversation.title}资料`}><span className="social-avatar-wrap"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} identityId={directMemberId} size="md" />{conversation.kind === 'direct' && (directFriend?.online ?? (directCompanion ? directCompanion.onlineStatus === '在线' : conversation.status === '在线')) && <i className="is-online" aria-label="在线" />}</span></button>
             <div>{conversation.kind === 'direct' ? <>
               <div className="chat-panel__titleline"><h2><UserNameWithLevel name={conversation.title} supportLabel={conversation.label === '客服'} identityId={directFriend?.profileId ?? directCompanion?.id ?? directMemberId ?? conversation.id} /></h2>{(conversation.status || directCompanion) && <span className="chat-companion-status" data-person-status={conversation.supportAction && conversation.status === '在线' ? '空闲中' : conversation.status ?? directCompanion?.status} aria-label="状态">{conversation.supportAction && conversation.status === '在线' ? '空闲中' : conversation.status ?? directCompanion?.status}</span>}{conversation.label && conversation.label !== '客服' && <span className={`conversation-group-tag${conversation.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{conversation.label}</span>}</div>
-              {directUserTags.length > 0 && <div className="chat-user-tags" aria-label="用户标签">{directUserTags.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div>}
+              <UserTags tags={directUserTags} />
             </> : <><h2>{conversation.title}</h2><small>{conversation.members.length + 1} 位成员</small></>}</div>
           </div>
           {conversation.kind === 'direct' ? <button type="button" ref={settingsButtonRef} className="windows-icon-button"
@@ -633,7 +636,7 @@ export function MessagesPage({ sendMode, logic, orders, pageState, onRetry, onOr
         onClear={() => setConversationAction({ type: 'clear', conversation })}
         onNotice={setGlobalNotice}
       />}
-      {!logic.selectedProfile && groupSettingsOpen && conversation?.kind === 'group' && <GroupSettingsPanel
+      {!logic.activeFixedFeed && !logic.selectedProfile && groupSettingsOpen && conversation?.kind === 'group' && <GroupSettingsPanel
         key={conversation.id}
         conversation={conversation}
         onClose={() => setGroupSettingsOpen(false)}
@@ -894,7 +897,7 @@ function GroupMemberRemoveDialog({ friends, onClose, onSubmit }: { friends: Soci
   </DialogPanel>
 }
 
-export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice, onOpenClubSupport, onOpenCallNotifications, onOpenVoiceRoom, onOpenGift, onChatWithCompanion, onSwitchServer, settings, onChangeSettings, onOpenSettings, ownerSource = 'personal', userPerspective = false, customerServicePerspective = false, callNotificationCount = 0 }: PageStateProps & { logic: SocialLogic; onOrder: (serviceId: string, companionId: string) => void; onExitVoice: () => void; onOpenClubSupport: () => void; onOpenCallNotifications: () => void; onOpenVoiceRoom: (roomId: string, channelId: string) => void; onOpenGift: (recipients: GiftRecipient[], fixedRecipient?: GiftRecipient, anchor?: HTMLButtonElement) => void; onChatWithCompanion: (companionId: string) => void; onSwitchServer: (source: 'personal' | 'club') => void; settings: ClientSystemSettings; onChangeSettings: (changes: Partial<ClientSystemSettings>) => void; onOpenSettings: () => void; ownerSource?: 'personal' | 'club'; userPerspective?: boolean; customerServicePerspective?: boolean; callNotificationCount?: number }) {
+export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice, onOpenClubSupport, onOpenCallNotifications, onOpenVoiceRoom, onOpenGift, onChatWithCompanion, onSwitchServer, settings, onChangeSettings, onOpenSettings, ownerSource = 'personal', embedded = false, userPerspective = false, customerServicePerspective = false, callNotificationCount = 0 }: PageStateProps & { logic: SocialLogic; onOrder: (serviceId: string, companionId: string) => void; onExitVoice: () => void; onOpenClubSupport: () => void; onOpenCallNotifications: () => void; onOpenVoiceRoom: (roomId: string, channelId: string) => void; onOpenGift: (recipients: GiftRecipient[], fixedRecipient?: GiftRecipient, anchor?: HTMLButtonElement) => void; onChatWithCompanion: (companionId: string) => void; onSwitchServer: (source: 'personal' | 'club') => void; settings: ClientSystemSettings; onChangeSettings: (changes: Partial<ClientSystemSettings>) => void; onOpenSettings: () => void; ownerSource?: 'personal' | 'club'; embedded?: boolean; userPerspective?: boolean; customerServicePerspective?: boolean; callNotificationCount?: number }) {
   const voicePageRef = useRef<HTMLDivElement>(null)
   const [serverMenuOpen, setServerMenuOpen] = useState(false)
   const [switchRoomOpen, setSwitchRoomOpen] = useState(false)
@@ -1260,9 +1263,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   const canDeleteChannel = Boolean(deletingChannel && deletingChannel.members.length <= deleteAvailableCapacity)
   const canManage = !userPerspective && room?.currentRole !== 'member'
   const isOwner = !userPerspective && room?.currentRole === 'owner'
-  const selectedProfile = voiceProfileId === currentSocialUser.id
-    ? { ...currentSocialUser, status: '在线', online: true }
-    : socialFriends.find((friend) => friend.id === voiceProfileId) ?? null
+  const selectedProfile = logic.getUserProfile(voiceProfileId)
   const selectedProfileFriend = selectedProfile ? socialFriends.find((friend) => friend.id === selectedProfile.id) : undefined
   const linkedCompanion = selectedProfileFriend?.companionId ? companions.find((item) => item.id === selectedProfileFriend.companionId) : undefined
   const selectedProfileCard: ProfileCardData | undefined = selectedProfile ? {
@@ -1508,17 +1509,17 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
   return <div className={`social-page voice-page${userPerspective ? ' voice-page--user-view' : ''}`} ref={voicePageRef}>
     <div className="voice-workspace">
       <aside className="voice-room-tree" aria-label="语音分组与房间">
-        <section className="voice-owner-card" aria-label="房间归属" data-club-id={roomClub?.id}>
+        {!embedded && <section className="voice-owner-card" aria-label="房间归属" data-club-id={roomClub?.id}>
           <AvatarMark initials={roomClub?.initials ?? roomOwner?.initials ?? currentSocialUser.initials} size="md" />
           <div className="voice-owner-card__identity">{roomClub ? <strong>{roomClub.name}</strong> : <strong><UserNameWithLevel name={roomOwner?.name ?? currentSocialUser.name} identityId={roomOwner?.id ?? currentSocialUser.profileId} /></strong>}<span className="voice-owner-card__id-row">ID：<button type="button" className="voice-owner-card__id-copy" onClick={() => void copyRoomOwnerId()} aria-label={`复制 ID ${roomOwnerId}`} title="点击复制 ID">{roomOwnerId}<Copy size={11} /></button>{ownerIdCopyFeedback && <FeedbackToast message={ownerIdCopyFeedback} variant={ownerIdCopyFeedback === '复制成功' ? 'success' : 'error'} onDismiss={() => setOwnerIdCopyFeedback('')} />}</span></div>
           {roomClub && <button type="button" className="voice-owner-card__support" aria-label="联系俱乐部客服" onClick={() => setClubSupportSelectionOpen(true)}><Headphones size={14} />客服</button>}
-        </section>
+        </section>}
         <label className="voice-room-search"><Search size={15} /><input type="search" value={roomSearch} onChange={(event) => setRoomSearch(event.target.value)} placeholder="搜索房间" aria-label="搜索房间" /></label>
         <div className="voice-tree-section-actions">
-          <div className="voice-server-switcher" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setServerMenuOpen(false) }} onKeyDown={(event) => { if (event.key === 'Escape') setServerMenuOpen(false) }}>
+          {!embedded && <div className="voice-server-switcher" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setServerMenuOpen(false) }} onKeyDown={(event) => { if (event.key === 'Escape') setServerMenuOpen(false) }}>
             <button type="button" className="voice-create-group-entry voice-server-trigger" aria-haspopup="menu" aria-expanded={serverMenuOpen} onClick={() => setServerMenuOpen((open) => !open)}>切换<ChevronDown size={13} /></button>
             {serverMenuOpen && <div className="voice-server-menu" role="menu" aria-label="切换服务器">{([{ id: 'personal', label: '个人服务器' }, { id: 'club', label: clubs[0].name }] as const).map((server) => <button key={server.id} type="button" role="menuitemradio" className={ownerSource === server.id ? 'is-selected' : ''} aria-checked={ownerSource === server.id} onClick={() => { setServerMenuOpen(false); if (server.id === ownerSource) return; if (logic.isInVoice) setPendingServer(server.id); else onSwitchServer(server.id) }}><span>{server.label}</span>{ownerSource === server.id && <Check size={14} />}</button>)}</div>}
-          </div>
+          </div>}
           {!userPerspective && <>
           <button type="button" className="voice-create-group-entry" onClick={openCreateRoom}><Plus size={14} />创建分组</button>
           <button type="button" className="voice-create-group-entry" onClick={() => openChannelDialog('create', undefined, UNASSIGNED_VOICE_ROOM_ID)}><Plus size={14} />创建房间</button>
@@ -1587,7 +1588,7 @@ export function VoiceRoomsPage({ logic, pageState, onRetry, onOrder, onExitVoice
         <header className="voice-stage__header">
           <div className="voice-stage__room-identity"><AvatarMark initials={channel?.name.slice(0, 1) ?? '房'} imageUrl={channel?.imageDataUrl} size="md" /><div className="voice-stage__room-copy"><strong className="voice-stage__room-name">{channel?.name ?? '语音房'}</strong><div className="voice-stage__room-meta"><span>ID：{channel?.id ?? '—'}</span><span>{members.length}/{channel?.capacity ?? '不限'} 人</span></div></div></div>
           <div className="voice-stage__header-actions">
-            {roomClub && <GlassButton className="client-display-action voice-pricing-entry" variant="secondary" aria-label="价目表" title="价目表" onClick={() => setPricingOpen(true)}><List size={15} /><span>价目表</span></GlassButton>}
+            {roomClub && !embedded && <GlassButton className="client-display-action voice-pricing-entry" variant="secondary" aria-label="价目表" title="价目表" onClick={() => setPricingOpen(true)}><List size={15} /><span>价目表</span></GlassButton>}
             <button type="button" className="voice-support-call" aria-label={customerServicePerspective ? `呼叫通知，${callNotificationCount} 条待处理` : supportQueued ? `排队中，第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'} title={customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'} onClick={customerServicePerspective ? onOpenCallNotifications : () => setSupportDialogOpen(true)}><Headphones size={14} /><span className="voice-support-call__label">{customerServicePerspective ? '呼叫通知' : supportQueued ? `排队中 · 第 ${initialSupportQueue.length + 1} 位` : '呼叫客服'}</span>{customerServicePerspective && callNotificationCount > 0 && <span className="voice-support-call__count" aria-hidden="true">{callNotificationCount > 99 ? '99+' : callNotificationCount}</span>}</button>
             <div className="voice-mode-control" ref={voiceModeMenuRef}>
             {userPerspective ? <span className="voice-mode-trigger voice-mode-trigger--readonly"><span className="voice-mode-full">{voiceMode}</span><span className="voice-mode-short">{voiceMode.replace('模式', '')}</span></span> : <button type="button" className="voice-mode-trigger" aria-haspopup="menu" aria-expanded={voiceModeOpen} onClick={() => setVoiceModeOpen((open) => !open)}><span className="voice-mode-full">{voiceMode}</span><span className="voice-mode-short">{voiceMode.replace('模式', '')}</span><ChevronDown size={14} /></button>}
@@ -1828,15 +1829,14 @@ export function ClubSupportChatPanel({ sendMode, conversation, orders, onClose, 
   const [selectedOrderId, setSelectedOrderId] = useState('')
   const messagesRef = useRef<HTMLDivElement>(null)
   useKeepChatAtBottom(messagesRef, Boolean(conversation))
-  const draggablePanelRef = useRef<HTMLElement>(null)
-  const dragStartRef = useRef<{ pointerId: number; pointerX: number; pointerY: number; rect: DOMRect; bounds: DOMRect; scaleX: number; scaleY: number; x: number; y: number } | null>(null)
-  const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
+  const [draggablePanelRef, dragPosition, setDragPosition] = useFloatingPosition<HTMLElement>(Boolean(conversation))
+  const dragStartRef = useRef<{ pointerId: number; pointerX: number; pointerY: number; rect: DOMRect; bounds: DOMRect; scaleX: number; scaleY: number } | null>(null)
   useEffect(() => { if (messagesRef.current) messagesRef.current.scrollTop = messagesRef.current.scrollHeight }, [conversation?.messages.length])
   if (!conversation) return null
   const memberId = conversation.members[0]
   const friend = socialFriends.find((item) => item.id === memberId)
   const companion = companions.find((item) => item.id === (friend?.companionId ?? memberId))
-  const userTags = friend?.tags ?? companion?.tags ?? []
+  const userTags = friend?.tags ?? getCompanionUserTags(companion?.id)
   const submit = () => {
     if (!draft.trim()) return
     onSend('text', draft.trim(), undefined, replyTarget ? replySnapshot(replyTarget) : undefined)
@@ -1853,7 +1853,7 @@ export function ClubSupportChatPanel({ sendMode, conversation, orders, onClose, 
     const rect = panel.getBoundingClientRect()
     const scaleX = bounds.offsetWidth ? boundsRect.width / bounds.offsetWidth : 1
     const scaleY = bounds.offsetHeight ? boundsRect.height / bounds.offsetHeight : 1
-    dragStartRef.current = { pointerId: event.pointerId, pointerX: event.clientX, pointerY: event.clientY, rect, bounds: boundsRect, scaleX: scaleX || 1, scaleY: scaleY || 1, ...dragPosition }
+    dragStartRef.current = { pointerId: event.pointerId, pointerX: event.clientX, pointerY: event.clientY, rect, bounds: boundsRect, scaleX: scaleX || 1, scaleY: scaleY || 1 }
     event.currentTarget.setPointerCapture(event.pointerId)
     event.preventDefault()
   }
@@ -1862,15 +1862,15 @@ export function ClubSupportChatPanel({ sendMode, conversation, orders, onClose, 
     if (!start || start.pointerId !== event.pointerId) return
     const left = Math.min(Math.max(start.rect.left + event.clientX - start.pointerX, start.bounds.left), start.bounds.right - start.rect.width)
     const top = Math.min(Math.max(start.rect.top + event.clientY - start.pointerY, start.bounds.top), start.bounds.bottom - start.rect.height)
-    setDragPosition({ x: start.x + (left - start.rect.left) / start.scaleX, y: start.y + (top - start.rect.top) / start.scaleY })
+    setDragPosition({ left: (left - start.bounds.left) / start.scaleX, top: (top - start.bounds.top) / start.scaleY })
   }
   const endDrag = (event: ReactPointerEvent<HTMLElement>) => {
     if (dragStartRef.current?.pointerId !== event.pointerId) return
     dragStartRef.current = null
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
-  return <section ref={draggablePanelRef} className="club-support-chat" style={{ transform: `translate3d(${dragPosition.x}px, ${dragPosition.y}px, 0)` }} aria-label={`${conversation.title}聊天窗口`} role="region">
-    <header className="chat-panel__header is-draggable" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><div className="chat-panel__identity"><span className="social-avatar-wrap"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} identityId={memberId} size="md" />{(friend?.online ?? (companion ? companion.onlineStatus === '在线' : conversation.status === '在线')) && <i className="is-online" aria-label="在线" />}</span><div><div className="chat-panel__titleline"><h2><UserNameWithLevel name={conversation.title} supportLabel={conversation.label === '客服'} identityId={friend?.profileId ?? companion?.id ?? memberId ?? conversation.id} /></h2>{(conversation.status || companion) && conversation.status !== '在线' && <span className="chat-companion-status" data-person-status={conversation.status ?? companion?.status} aria-label="状态">{conversation.status ?? companion?.status}</span>}{conversation.label && conversation.label !== '客服' && <span className={`conversation-group-tag${conversation.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{conversation.label}</span>}</div>{userTags.length > 0 && <div className="chat-user-tags" aria-label="用户标签">{userTags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</div>}</div></div><div className="chat-panel__window-actions"><button type="button" className="windows-icon-button" onClick={onExpand} aria-label="在消息中打开聊天" title="在消息中打开"><Maximize2 size={16} /></button><button type="button" className="windows-icon-button" onClick={onClose} aria-label={`关闭与${conversation.title}的聊天`}><X size={17} /></button></div></header>
+  return <section ref={draggablePanelRef} className="club-support-chat" style={dragPosition ? { ...dragPosition, right: 'auto', bottom: 'auto' } : undefined} aria-label={`${conversation.title}聊天窗口`} role="region">
+    <header className="chat-panel__header is-draggable" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><div className="chat-panel__identity"><span className="social-avatar-wrap"><AvatarMark initials={conversation.initials} imageUrl={conversation.avatarDataUrl} identityId={memberId} size="md" />{(friend?.online ?? (companion ? companion.onlineStatus === '在线' : conversation.status === '在线')) && <i className="is-online" aria-label="在线" />}</span><div><div className="chat-panel__titleline"><h2><UserNameWithLevel name={conversation.title} supportLabel={conversation.label === '客服'} identityId={friend?.profileId ?? companion?.id ?? memberId ?? conversation.id} /></h2>{(conversation.status || companion) && conversation.status !== '在线' && <span className="chat-companion-status" data-person-status={conversation.status ?? companion?.status} aria-label="状态">{conversation.status ?? companion?.status}</span>}{conversation.label && conversation.label !== '客服' && <span className={`conversation-group-tag${conversation.label === '客服' ? ' conversation-group-tag--support' : ''}`}>{conversation.label}</span>}</div><UserTags tags={userTags} /></div></div><div className="chat-panel__window-actions"><button type="button" className="windows-icon-button" onClick={onExpand} aria-label="在消息中打开聊天" title="在消息中打开"><Maximize2 size={16} /></button><button type="button" className="windows-icon-button" onClick={onClose} aria-label={`关闭与${conversation.title}的聊天`}><X size={17} /></button></div></header>
     <div className="chat-message-list" ref={messagesRef} aria-live="polite"><div className="chat-bottom-spacer" aria-hidden="true" />{conversation.messages.map((message, index) => <div className="chat-message-group" key={message.id}>
       {shouldShowChatTimestamp(message, conversation.messages[index - 1]) && <time className="social-message__time social-message__time--grouped">{formatChatMessageTime(message.time)}</time>}
       <ChatMessage onReedit={reedit} message={message} selfId={conversation.self?.id} identityMode="direct" showInlineTime={false} onReviewChange={(rating, submitted) => onReview(message.id, rating, submitted)} playing={playingMessage === message.id} onTogglePlay={() => setPlayingMessage(playingMessage === message.id ? null : message.id)} onContextMenu={(event) => openMessageMenu(event, message, setContextMessage, setContextPoint)} />

@@ -1,3 +1,4 @@
+import { useFloatingPosition } from '../hooks/useFloatingPosition'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Circle, CircleStop, Pause, Play } from 'lucide-react'
 import { MenuIcon, TITLEBAR_ICON_SIZE } from './MenuIcon'
@@ -33,7 +34,7 @@ export function ScreenRecordingFeature({ autoOpen = false, onOpen, onClose }: { 
     scaleY: number
     container: HTMLElement
   } | null>(null)
-  const [floatingPosition, setFloatingPosition] = useState<{ left: number; top: number } | null>(null)
+  const [toolbarRef, floatingPosition, setFloatingPosition] = useFloatingPosition<HTMLElement>(recordingState !== 'idle', 8)
 
   useEffect(() => {
     if (recordingState !== 'recording') return
@@ -165,6 +166,7 @@ export function ScreenRecordingFeature({ autoOpen = false, onOpen, onClose }: { 
     </ConfirmationDialog>}
 
     {recordingState !== 'idle' && <section
+      ref={toolbarRef}
       className="screen-recording-float"
       aria-label="屏幕录制控制，可拖动"
       onPointerDown={startDragging}

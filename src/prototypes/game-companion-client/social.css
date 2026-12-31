@@ -65,8 +65,7 @@
 .chat-panel__identity small{color:var(--client-muted);font-size:12px}
 .chat-panel__titleline{display:flex;min-width:0;align-items:center;gap:8px}
 .chat-companion-status{flex:0 0 auto;border:1px solid var(--client-border);border-radius:4px;padding:1px 5px;color:var(--client-muted);font-size:12px;line-height:1.4}
-.chat-user-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
-.chat-user-tags span{border:1px solid var(--client-border);border-radius:4px;padding:1px 5px;color:var(--client-muted);font-size:12px;line-height:1.35}
+.chat-panel__identity .user-image-tags img{height:22px}
 .chat-message-list{display:flex;min-height:0;flex:1 1 auto;flex-direction:column;gap:16px;overflow:auto;padding:18px 24px}
 .social-message{display:flex;max-width:90%;align-items:flex-start;gap:14px}
 .social-message.is-self{align-self:flex-end;flex-direction:row-reverse}
@@ -276,8 +275,6 @@
 .social-profile-panel .companion-profile-card{grid-template-columns:52px minmax(0,1fr);gap:12px;margin:14px;padding:14px}
 .social-profile-panel>.companion-detail-page--panel{padding:0 20px 16px}
 .social-profile-panel .companion-detail-page--panel>.companion-profile-card{margin:0}
-.social-profile-panel .companion-profile-card--immersive{display:flex;grid-template-columns:none;gap:0;margin:0;border:0;border-radius:0;padding:0;background:transparent;box-shadow:none}
-.social-profile-panel .companion-profile-card--immersive>.client-avatar--xl{width:100px;height:100px;margin:12px auto 8px}
 .social-profile-panel .companion-detail-page__actions{bottom:8px;margin-bottom:0}
 .social-profile-panel .companion-profile-card:not(.companion-profile-card--immersive)>.client-avatar{width:52px;height:52px}
 .social-profile-panel .companion-profile-card__actions{gap:6px;padding-top:10px}
@@ -1274,8 +1271,13 @@ button.chat-settings-row:hover,
 [data-prototype-palette="high-fidelity"] .voice-page .voice-workspace { background: transparent; }
 
 
-/* 用户主页覆盖房间聊天，不改变聊天状态。 */
+/* 用户主页占用聊天栏的位置。保留聊天节点、草稿和用户拖动设置的宽度。 */
 .voice-workspace { position: relative; }
+.voice-workspace:has(> .voice-profile-panel) > .room-chat-panel {
+  visibility: hidden;
+  min-width: var(--client-profile-drawer-width);
+  max-width: var(--client-profile-drawer-width);
+}
 .voice-workspace > .voice-profile-panel { position: absolute; z-index: 20; inset: 0 0 0 auto; }
 [data-prototype-palette="high-fidelity"] .voice-workspace > .voice-profile-panel {
   inset: 0 0 0 auto;
@@ -1285,13 +1287,34 @@ button.chat-settings-row:hover,
 }
 
 
-/* 消息侧栏覆盖会话，与语音房用户主页保持一致。 */
+/* 最大化时消息侧栏覆盖会话。还原时分栏，保持右侧消息和发送入口可见。 */
 [data-prototype-palette="high-fidelity"] .messages-layout > :is(.social-profile-panel, .chat-settings-panel) {
   inset: 0 0 0 auto;
   width: var(--client-profile-drawer-width);
   max-width: min(var(--client-profile-drawer-width), 100%);
   border: 0;
   border-radius: 12px;
+}
+
+.game-client-window:not(.is-maximized) .messages-layout--profile-open > .messages-list-panel {
+  flex-basis: 268px;
+}
+.game-client-window:not(.is-maximized) .messages-layout--profile-open :is(.conversation-row__title, .chat-panel__identity, .group-settings-member-profile) .client-user-name {
+  max-width: 100%;
+}
+.game-client-window:not(.is-maximized) .messages-layout--profile-open :is(.conversation-row__title, .chat-panel__identity, .group-settings-member-profile) .client-user-name__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game-client-window:not(.is-maximized) .chat-panel__identity > div { min-width: 0; }
+[data-prototype-palette="grayscale"] .game-client-window:not(.is-maximized) .group-settings-member-profile .client-user-name {
+  flex-direction: column;
+  gap: 3px;
+}
+[data-prototype-palette="high-fidelity"] .game-client-window:not(.is-maximized) .messages-layout > :is(.social-profile-panel, .chat-settings-panel) {
+  position: relative;
+  inset: auto;
 }
 
 /* 底部操作区贴齐滚动区域，避免内容从下方透出。 */
@@ -1357,7 +1380,8 @@ button.chat-settings-row:hover,
 .voice-mic-approval small { color: var(--client-muted); font-size: 12px; }
 
 .voice-stage{min-width:420px;overflow:hidden}
-.room-chat-panel{position:relative}
+/* 还原窗口或展开主导航后，拖宽过的聊天栏让出麦位区所需的空间。 */
+.room-chat-panel{position:relative;flex-shrink:1}
 .room-chat-resize{position:absolute;z-index:5;left:0;top:0;bottom:0;width:8px;cursor:col-resize;touch-action:none}
 .voice-leave-button{border:0;background:transparent;color:light-dark(#f04438, var(--prototype-danger, #ff918c));box-shadow:none}
 .voice-leave-button:hover:not(:disabled),.voice-leave-button:focus-visible{background:light-dark(#fff1f0, var(--client-dark-input, #1c1f27));color:light-dark(#d92d20, var(--prototype-danger, #ff918c))}
@@ -1375,8 +1399,7 @@ button.chat-settings-row:hover,
 .voice-pricing-entry svg{flex:none}
 @container (max-width: 560px){
   .voice-stage__header{gap:8px}
-  .voice-stage__header-actions{position:absolute;right:18px;z-index:1;gap:4px;background:var(--prototype-surface, #fff)}
-  [data-prototype-palette="high-fidelity"] .voice-page .voice-stage__header-actions{background:light-dark(#f5f6f8, var(--client-dark-input, #1c1f27))}
+  .voice-stage__header-actions{gap:4px}
   .voice-stage__room-identity{flex:1 1 auto;overflow:hidden}
   .voice-stage__room-meta{overflow:hidden}
   .voice-stage__room-meta>span:last-child{display:none}
@@ -1385,7 +1408,10 @@ button.chat-settings-row:hover,
   .game-companion-client .voice-page .voice-pricing-entry{width:32px;min-width:32px;padding:0}
   .voice-pricing-entry span{display:none}
   .voice-mode-short{display:inline}
-  .voice-members-drawer__list{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));padding:8px 12px 16px}
+  .voice-members-drawer__list{grid-template-columns:minmax(0,1fr);padding:8px 12px 16px}
+  .voice-member-grid{grid-auto-rows:minmax(180px,auto)}
+  .voice-seat__management{position:static;flex:none}
+  .voice-seat__management button{padding-inline:3px}
   .voice-members-drawer__header{padding:8px 12px;gap:6px;flex-wrap:wrap}
   .voice-members-drawer__header>div{white-space:nowrap}
   .voice-members-drawer__search{min-width:80px;flex:1 1 100px;width:auto}
@@ -1513,6 +1539,13 @@ button.chat-settings-row:hover,
 .mention-jump:hover{background:var(--prototype-canvas, #f3f4f6)}
 .mention-jump:focus-visible{outline:2px solid var(--prototype-text-subtle, #9ca3af);outline-offset:2px}
 .room-chat-panel .mention-jump{bottom:125px}
+.game-client-window:not(.is-maximized) .mention-jump {
+  position: static;
+  z-index: auto;
+  flex: none;
+  align-self: flex-end;
+  margin: 0 18px 8px 0;
+}
 
 .conversation-filter .conversation-mark-all-read { display: inline-grid; width: 30px; min-width: 30px; place-items: center; margin-left: auto; padding: 0; }
 [data-prototype-palette="high-fidelity"] .messages-page .conversation-filter .conversation-mark-all-read { width: 30px; padding: 0; }

@@ -5,7 +5,8 @@ export type ClientPage = 'workbench' | 'home' | 'ranking' | 'talents' | 'club-de
 
 type StorePanel = 'coupons' | 'club-cards' | 'my-cards' | 'diamond-ledger' | 'bean-ledger' | 'bean-withdraw' | 'bean-exchange' | 'diamond-recharge' | 'club-groups' | 'club-announcements' | 'club-reviews' | null
 type OrderSelectionMode = 'locked' | 'service' | 'cascade'
-type RouteSnapshot = { applyService: boolean; page: ClientPage; clubId: string; companionId: string | null; companionIds: string[]; serviceId: string | null; orderSelectionMode: OrderSelectionMode; returnTo: ClientPage | null; panel: StorePanel; voiceRoomSource: 'personal' | 'club' }
+export type ClubTab = 'members' | 'hall' | 'pricing'
+type RouteSnapshot = { clubTab: ClubTab; applyService: boolean; page: ClientPage; clubId: string; companionId: string | null; companionIds: string[]; serviceId: string | null; orderSelectionMode: OrderSelectionMode; returnTo: ClientPage | null; panel: StorePanel; voiceRoomSource: 'personal' | 'club' }
 
 const DEFAULT_CLUB_ID = 'club-001'
 const DEFAULT_COMPANION_ID = 'companion-001'
@@ -42,11 +43,20 @@ const readRoute = (entryView: string | undefined): RouteSnapshot => {
   if (page === 'club-detail' && requestedPanel === 'club-announcements') panel = 'club-announcements'
   if (page === 'club-detail' && requestedPanel === 'club-reviews') panel = 'club-reviews'
   if (page === 'wallet' && (requestedPanel === 'coupons' || requestedPanel === 'my-cards' || requestedPanel === 'diamond-ledger' || requestedPanel === 'bean-ledger' || requestedPanel === 'bean-withdraw' || requestedPanel === 'bean-exchange' || requestedPanel === 'diamond-recharge')) panel = requestedPanel
-  const voiceRoomSource = params.get('voiceFrom') === 'club' || (!params.has('voiceFrom') && page === 'voice-room' && params.has('club')) ? 'club' : 'personal'
+  const requestedTab = page === 'club-detail' && !companionId ? params.get('clubTab') : null
+  const clubTab = requestedTab === 'hall' || requestedTab === 'pricing' ? requestedTab : 'members'
+  const voiceRoomSource = clubTab === 'hall' || params.get('voiceFrom') === 'club' || (!params.has('voiceFrom') && page === 'voice-room' && params.has('club')) ? 'club' : 'personal'
   const requestedOrderMode = params.get('orderMode')
   const orderSelectionMode = requestedOrderMode === 'cascade' ? 'cascade' : requestedOrderMode === 'locked' || requestedOrderMode === 'fixed' ? 'locked' : 'service'
   const applyService = page === 'workbench' && (params.get('applyService') === '1' || (!params.has('workbenchTab') && entryView === 'workbench-apply-service'))
-  return { applyService, page, clubId, companionId, companionIds, serviceId: params.get('service') ?? (initialView === 'checkout' ? defaultServiceId : null), orderSelectionMode, returnTo, panel, voiceRoomSource }
+  return { clubTab, applyService, page, clubId, companionId, companionIds, serviceId: params.get('service') ?? (initialView === 'checkout' ? defaultServiceId : null), orderSelectionMode, returnTo, panel, voiceRoomSource }
+}
+
+const writeClubView = (clubId: string, tab: ClubTab, panel?: StorePanel) => {
+  const params = new URLSearchParams({ page: 'club-detail', club: clubId })
+  if (tab !== 'members') params.set('clubTab', tab)
+  if (panel) params.set('panel', panel)
+  window.location.hash = params.toString()
 }
 
 const writeRoute = (page: ClientPage, clubId: string, companionId: string | null, serviceId?: string | null, returnTo?: ClientPage | null, panel?: StorePanel, companionIds?: string[], voiceRoomSource?: 'personal' | 'club', orderSelectionMode?: OrderSelectionMode) => {
@@ -71,7 +81,9 @@ export function useClientNavigation(entryView?: string) {
   }, [entryView])
 
   const goHome = useCallback(() => writeRoute('home', route.clubId, null), [route.clubId])
-  const openClub = useCallback((clubId: string) => writeRoute('club-detail', clubId, route.companionId), [route.companionId])
+  const openClub = useCallback((clubId: string) => writeClubView(clubId, 'members'), [])
+  const selectClubTab = useCallback((tab: ClubTab) => writeClubView(route.clubId, tab), [route.clubId])
+  const openClubHall = useCallback((clubId: string) => writeClubView(clubId, 'hall'), [])
   const openCompanion = useCallback((companionId: string) => {
     const companion = directoryCompanions.find((item) => item.id === companionId)
     if (!companion) return
@@ -81,14 +93,15 @@ export function useClientNavigation(entryView?: string) {
   const closeCompanion = useCallback(() => writeRoute(route.page === 'talents' ? 'talents' : 'club-detail', route.clubId, null), [route.page, route.clubId])
   const backToClub = closeCompanion
   const goToPage = useCallback((requestedPage: ClientPage, returnTo?: ClientPage) => {
-    const page: ClientPage = requestedPage === 'club-cards' ? 'club-detail' : requestedPage === 'coupons' || requestedPage === 'my-cards' ? 'wallet' : requestedPage
-    const panel: StorePanel = requestedPage === 'club-cards' || requestedPage === 'coupons' || requestedPage === 'my-cards' ? requestedPage : null
+    if (requestedPage === 'club-cards') return writeClubView(route.clubId, route.clubTab, 'club-cards')
+    const page: ClientPage = requestedPage === 'coupons' || requestedPage === 'my-cards' ? 'wallet' : requestedPage
+    const panel: StorePanel = requestedPage === 'coupons' || requestedPage === 'my-cards' ? requestedPage : null
     const serviceId = requestedPage === 'recharge' && returnTo === 'checkout' ? route.serviceId : null
     const isCheckoutRecharge = requestedPage === 'recharge' && returnTo === 'checkout'
     writeRoute(page, route.clubId, requestedPage === 'talents' ? null : route.companionId, serviceId, returnTo, panel, isCheckoutRecharge ? route.companionIds : undefined, page === 'voice-room' ? route.voiceRoomSource : undefined, isCheckoutRecharge ? route.orderSelectionMode : undefined)
-  }, [route.clubId, route.companionId, route.companionIds, route.orderSelectionMode, route.serviceId, route.voiceRoomSource])
+  }, [route.clubTab, route.clubId, route.companionId, route.companionIds, route.orderSelectionMode, route.serviceId, route.voiceRoomSource])
   const goToVoiceRoom = useCallback((source: 'personal' | 'club' = 'personal') => writeRoute('voice-room', route.clubId, route.companionId, null, null, null, undefined, source), [route.clubId, route.companionId])
-  const closePanel = useCallback(() => writeRoute(route.page, route.clubId, route.companionId), [route.page, route.clubId, route.companionId])
+  const closePanel = useCallback(() => route.clubTab !== 'members' ? writeClubView(route.clubId, route.clubTab) : writeRoute(route.page, route.clubId, route.companionId), [route.clubTab, route.page, route.clubId, route.companionId])
   const openWalletLedger = useCallback((wallet: 'diamond' | 'bean') => {
     writeRoute('wallet', route.clubId, route.companionId, null, null, wallet === 'diamond' ? 'diamond-ledger' : 'bean-ledger')
   }, [route.clubId, route.companionId])
@@ -98,9 +111,9 @@ export function useClientNavigation(entryView?: string) {
   const openDiamondRecharge = useCallback(() => {
     writeRoute('wallet', route.clubId, route.companionId, null, null, 'diamond-recharge')
   }, [route.clubId, route.companionId])
-  const openClubGroups = useCallback(() => writeRoute('club-detail', route.clubId, null, null, null, 'club-groups'), [route.clubId])
-  const openClubAnnouncements = useCallback(() => writeRoute('club-detail', route.clubId, null, null, null, 'club-announcements'), [route.clubId])
-  const openClubReviews = useCallback(() => writeRoute('club-detail', route.clubId, null, null, null, 'club-reviews'), [route.clubId])
+  const openClubGroups = useCallback(() => writeClubView(route.clubId, route.clubTab, 'club-groups'), [route.clubId, route.clubTab])
+  const openClubAnnouncements = useCallback(() => writeClubView(route.clubId, route.clubTab, 'club-announcements'), [route.clubId, route.clubTab])
+  const openClubReviews = useCallback(() => writeClubView(route.clubId, route.clubTab, 'club-reviews'), [route.clubId, route.clubTab])
   const beginOrder = useCallback((serviceId: string, companionId: string, orderSelectionMode: OrderSelectionMode = 'service') => {
     const companionClubId = directoryCompanions.find((item) => item.id === companionId)?.clubId ?? route.clubId
     const companionIds = (route.page === 'checkout' || route.returnTo === 'checkout') && route.companionIds.includes(companionId) ? route.companionIds : undefined
@@ -115,10 +128,13 @@ export function useClientNavigation(entryView?: string) {
 
   return {
     ...route,
+    inClubHall: route.clubTab === 'hall',
+    selectClubTab,
     club: homepageClubs.find((club) => club.id === route.clubId) ?? homepageClubs[0],
     companion: route.companionId ? directoryCompanions.find((companion) => companion.id === route.companionId) ?? null : null,
     goHome,
     openClub,
+    openClubHall,
     openCompanion,
     backToClub,
     closeCompanion,

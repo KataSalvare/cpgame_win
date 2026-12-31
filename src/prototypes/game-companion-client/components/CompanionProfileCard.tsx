@@ -1,14 +1,18 @@
+import { getMockUserId } from '../data/userId'
 import { FeedbackToast } from './FeedbackToast'
 import { GenderAgeBadge } from './GenderAgeBadge'
 import { demoImageKind } from './demoImage'
 import { useRemovalConfirmation } from './RemovalConfirmation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight, Flag, Heart, MoreHorizontal, Pencil, Shield, Share2, Star, X } from 'lucide-react'
 import { DialogPanel } from '@/components/WindowsClient'
 import { ConfirmationDialog } from '@/prototypes/game-companion-client/components/ConfirmationDialog'
 import type { ProfileCardData } from './profileCardData'
 import { AvatarMark } from './AvatarMark'
+import { UserTags } from './UserTags'
 import { UserNameWithLevel } from './UserNameWithLevel'
+import { WealthLevelBadge } from './WealthLevelBadge'
+import { getMockWealthLevel } from '../data/personalWealthLevelMockData'
 import { CompanionShareDialog } from './CompanionShareDialog'
 import { UserReportDialog } from './UserReportDialog'
 import { ImageLightbox } from './ImageLightbox'
@@ -110,6 +114,14 @@ export function CompanionProfileCard({ profile, className = '', followed = false
     </div>}
   </div>
 
+  const status = <span className="client-status" data-person-status={profile.status}>{profile.status}</span>
+  const genderAge = profile.gender !== '未知' && profile.age > 0 && <GenderAgeBadge gender={profile.gender} age={profile.age} />
+  const rating = profile.rating > 0 && <span className="rating-mark"><Star size={14} />{profile.rating.toFixed(2)}</span>
+  const tags = <div className="client-tag-row">
+    {immersive && <WealthLevelBadge level={getMockWealthLevel(profile.userId)} />}
+    <UserTags tags={profile.tags} />
+  </div>
+
   return <>
     {immersive && <header className="companion-profile-toolbar">
       <h2 className="companion-profile-toolbar__title">个人主页</h2>
@@ -117,12 +129,25 @@ export function CompanionProfileCard({ profile, className = '', followed = false
     </header>}
     <section className={`client-card companion-profile-card${immersive ? ' companion-profile-card--immersive' : ''}${className ? ` ${className}` : ''}`} data-profile-id={profile.userId}>
       <AvatarMark initials={profile.initials} identityId={profile.userId} size={immersive ? 'xl' : 'lg'} />
+      {immersive && status}
       <div className="companion-profile-card__body">
-        <div className="companion-profile-card__name"><h1><UserNameWithLevel name={profile.name} identityId={profile.userId} /></h1><span className="client-status" data-person-status={profile.status}>{profile.status}</span></div>
-        <div className="companion-profile-card__facts">{profile.gender !== '未知' && profile.age > 0 && <GenderAgeBadge gender={profile.gender} age={profile.age} />}<CopyableProfileId value={profile.userId} entityLabel="用户" />{profile.rating > 0 && <span className="rating-mark"><Star size={14} />{profile.rating.toFixed(2)}</span>}{profile.realNameVerified && <span className="client-badge verified-identity-badge" aria-label="已实名">已实名</span>}</div>
+        {immersive ? <h1 className="companion-profile-card__nickname">
+          <span style={{ '--nickname-length': Math.max(1, Array.from(profile.name).length) } as CSSProperties}>{profile.name}</span>
+        </h1> : <div className="companion-profile-card__name">
+          <h1><UserNameWithLevel name={profile.name} identityId={profile.userId} /></h1>
+          {status}
+        </div>}
+        <div className="companion-profile-card__facts">
+          {!immersive && genderAge}
+          <CopyableProfileId value={getMockUserId(profile.userId)} entityLabel="用户" showLabel={false} />
+          {immersive ? genderAge : rating}
+          {profile.realNameVerified && <span className="client-badge verified-identity-badge" aria-label="已实名">已实名</span>}
+          {immersive && rating}
+        </div>
+        {immersive && tags}
         {profile.friendCount !== undefined && profile.followingCount !== undefined && profile.followerCount !== undefined && <div className="companion-profile-card__stats" aria-label="社交数据"><span><strong>{profile.friendCount}</strong>朋友</span><span><strong>{profile.followingCount}</strong>关注</span><span><strong>{profile.followerCount}</strong>粉丝</span></div>}
         <p>{profile.intro}</p>
-        <div className="client-tag-row">{profile.tags.map((tag) => <span className="client-tag" key={tag}>{tag}</span>)}</div>
+        {!immersive && profile.tags.length > 0 && tags}
         {profile.club && <div className="companion-profile-card__club" data-club-id={profile.club.id} aria-label={`所属俱乐部：${profile.club.name}`}><AvatarMark initials={profile.club.initials} size="sm" /><span>{profile.club.name}</span></div>}
         {visibleNote && <div className="companion-profile-card__note"><Pencil size={12} /><span>{visibleNote}</span></div>}
       </div>

@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type RefObject } from 'react'
 import { ArrowUp } from 'lucide-react'
 
-export function BackToTopButton() {
+export function BackToTopButton({ scrollRef }: { scrollRef?: RefObject<HTMLElement | null> }) {
   const [visible, setVisible] = useState(false)
   const [rightOffset, setRightOffset] = useState(34)
 
   useEffect(() => {
-    const scrollContainer = document.querySelector<HTMLElement>('.windows-client-frame__main')
+    const scrollContainer = scrollRef?.current ?? document.querySelector<HTMLElement>('.windows-client-frame__main')
     if (!scrollContainer) return
     const frame = scrollContainer.closest<HTMLElement>('.windows-client-frame')
 
@@ -15,7 +15,7 @@ export function BackToTopButton() {
       const rightPanel = frame?.querySelector<HTMLElement>('.windows-client-frame__right-panel')
       setRightOffset(34 + (rightPanel?.offsetWidth ?? 0))
     }
-    const resizeObserver = new ResizeObserver(updatePosition)
+    const resizeObserver = new ResizeObserver(() => { updatePosition(); updateVisibility() })
     resizeObserver.observe(scrollContainer)
     const workspace = frame?.querySelector('.windows-client-frame__workspace')
     const mutationObserver = workspace ? new MutationObserver(updatePosition) : null
@@ -31,11 +31,11 @@ export function BackToTopButton() {
       scrollContainer.removeEventListener('scroll', updateVisibility)
       window.removeEventListener('resize', updateVisibility)
     }
-  }, [])
+  }, [scrollRef])
 
   if (!visible) return null
 
-  return <button type="button" className="client-back-to-top" style={{ right: `${rightOffset}px` }} onClick={() => document.querySelector<HTMLElement>('.windows-client-frame__main')?.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="回到顶部">
+  return <button type="button" className="client-back-to-top" style={{ right: `${rightOffset}px` }} onClick={() => (scrollRef?.current ?? document.querySelector<HTMLElement>('.windows-client-frame__main'))?.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="回到顶部">
     <ArrowUp size={17} aria-hidden="true" />
     <span>回到顶部</span>
   </button>

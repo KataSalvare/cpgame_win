@@ -1,9 +1,12 @@
 import { GenderAgeBadge } from './GenderAgeBadge'
 import { Star } from 'lucide-react'
-import type { Companion } from '../data/mockData'
+import { games, type Companion } from '../data/mockData'
 import { AvatarMark } from './AvatarMark'
 import { UserNameWithLevel } from './UserNameWithLevel'
 import { VoiceMessageButton } from './VoiceMessageButton'
+
+const gameNames = new Map(games.filter(game => game.id !== 'all').map(game => [game.id, game.name]))
+const visibleGameLimit = 3
 
 type CompanionCardProps = {
   companion: Companion
@@ -12,6 +15,8 @@ type CompanionCardProps = {
 }
 
 export function CompanionCard({ companion, onOpen, onChat }: CompanionCardProps) {
+  const supportedGames = [...new Set(companion.gameIds)].map(id => gameNames.get(id)).filter(Boolean)
+  const extraGames = supportedGames.slice(visibleGameLimit)
   return <article
     className="client-card companion-card companion-card--hero"
     data-companion-id={companion.id}
@@ -38,7 +43,10 @@ export function CompanionCard({ companion, onOpen, onChat }: CompanionCardProps)
           </div>
         </div>
       </div>
-      <div className="client-tag-row">{companion.tags.slice(0, 3).map((tag) => <span className="client-tag" key={tag}>{tag}</span>)}</div>
+      <div className="client-tag-row" role="group" aria-label="支持的游戏">
+        {supportedGames.slice(0, visibleGameLimit).map(name => <span className="client-tag" key={name} title={name}>{name}</span>)}
+        {extraGames.length > 0 && <span className="client-tag companion-card__more-games" title={extraGames.join('、')}>+{extraGames.length}</span>}
+      </div>
       <p className="companion-card__intro">{companion.intro}</p>
       <div className="companion-card__meta">
         <div className="companion-card__metrics">

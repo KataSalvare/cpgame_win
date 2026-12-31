@@ -11,7 +11,7 @@ export const favoriteClubs = [
 
 export const favoriteUsers = [
   { id: 'favorite-user-001', userId: 'P-128606', name: '林间晚风', initials: '晚风', gender: '女', age: 24, level: 5, status: '接单中' },
-  { id: 'favorite-user-002', userId: 'P-128607', name: '北纬三十度', initials: '北纬', gender: '男', age: 27, level: 4, status: '服务中' },
+  { id: 'favorite-user-002', userId: 'P-128607', name: '超速电竞-魔王PRO-北纬三十度六十分', initials: '北纬', gender: '男', age: 27, level: 4, status: '服务中' },
   { id: 'favorite-user-003', userId: 'P-128608', name: '云端指挥官', initials: '云端', gender: '女', age: 29, level: 3, status: '接单中' },
   { id: 'favorite-user-004', userId: 'P-128609', name: '星河', initials: '星河', gender: '男', age: 25, level: 1, status: '暂不接单' },
   { id: 'favorite-user-005', userId: 'P-128610', name: '晚风知我意', initials: '晚风', gender: '女', age: 23, level: 4, status: '接单中' },

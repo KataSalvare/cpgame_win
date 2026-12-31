@@ -202,12 +202,6 @@
     background: linear-gradient(180deg, rgb(39 43 52 / 90%), var(--prototype-surface) 34%);
   }
 
-  & :is(.companion-card, .companion-detail-page--panel) .client-tag {
-    border-color: transparent;
-    background: var(--prototype-surface-muted);
-    color: var(--prototype-text-secondary);
-  }
-
   & :is(.companion-card .rating-mark, .companion-profile-card__facts .rating-mark, .service-offer__play-level) {
     color: #ffc276;
   }
@@ -240,8 +234,6 @@
     color: var(--prototype-text);
   }
 
-  & .companion-tabs__tab { color: var(--prototype-text-muted); }
-  & .companion-tabs__tab.is-active { color: var(--prototype-text); }
 
   & .companion-detail-page--panel :is(.review-item, .gift-wall__item, .service-game-filter__popover .home-game-popover__option) {
     background: var(--prototype-surface);
@@ -350,7 +342,7 @@
     &[aria-invalid="true"]:focus-visible { outline-color: var(--prototype-danger); }
   }
 
-  & :is(.client-button.client-button--secondary, .windows-dialog-panel .windows-dialog-panel__footer > .client-button.client-button--secondary):not(:disabled, .companion-detail-page__gift) {
+  & :is(.client-button.client-button--secondary, .windows-dialog-panel .windows-dialog-panel__footer > .client-button.client-button--secondary):not(:disabled, .companion-detail-page__gift, .system-settings-dialog *) {
     border-color: transparent;
     background: var(--yb-glass-secondary);
     color: var(--prototype-text);
@@ -359,7 +351,7 @@
     &:active { filter: brightness(.96); }
   }
 
-  & :is(.client-button.client-button--primary, .windows-dialog-panel .windows-dialog-panel__footer > .client-button.client-button--primary):not(:disabled),
+  & :is(.client-button.client-button--primary, .windows-dialog-panel .windows-dialog-panel__footer > .client-button.client-button--primary):not(:disabled, :where(.system-settings-dialog *)),
   & .companion-card__chat:not(:disabled) {
     border-color: transparent;
     background: var(--yb-glass-primary);
@@ -369,7 +361,7 @@
     &:active { filter: brightness(.96); }
   }
 
-  & :is(.client-button.client-button--primary, .client-button.client-button--secondary, .windows-dialog-panel .windows-dialog-panel__footer > .client-button):disabled {
+  & :is(.client-button.client-button--primary, .client-button.client-button--secondary, .windows-dialog-panel .windows-dialog-panel__footer > .client-button):disabled:not(:where(.system-settings-dialog *)) {
     border-color: var(--prototype-border);
     background: var(--prototype-surface-muted);
     color: var(--prototype-text-muted);
@@ -387,7 +379,7 @@
     color: var(--prototype-text);
   }
 
-  & :is(.directory-select__trigger, .directory-select__option, .windows-icon-button, .client-icon-button) {
+  & :is(.directory-select__trigger, .directory-select__option, .windows-icon-button, .client-icon-button):not(:where(.system-settings-dialog :is(.directory-select__trigger, .directory-select__option.is-selected))) {
     border-color: var(--prototype-border);
     background-color: var(--prototype-surface);
     color: var(--prototype-text-secondary);
@@ -559,7 +551,7 @@
     .voice-destination-results .checkout-cascader__option.is-selected,
     .companion-onboarding .assessment-cascader .checkout-cascader__option.is-selected,
     .checkout-order-page :is(.checkout-cascader__option.is-selected, .checkout-cascader-result.is-selected),
-    .directory-select__option.is-selected,
+    .directory-select__option.is-selected:not(:where(.system-settings-dialog *)),
     .voice-page :is(.voice-mode-menu, .voice-server-menu) button.is-selected,
     .voice-page .voice-quick-action.is-active,
     .mention-picker button[aria-selected="true"]

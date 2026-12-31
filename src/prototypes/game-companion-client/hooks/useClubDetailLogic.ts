@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { getMockUserId } from '../data/userId'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { clubPricingSections } from '../data/clubPricingMockData'
 import type { Companion } from '../data/mockData'
 import { companions } from '../data/mockData'
 
@@ -13,22 +15,72 @@ const provinceByCity: Record<string, string> = {
 
 export type CompanionSort = 'recommended' | 'price-asc' | 'price-desc' | 'orders-asc' | 'orders-desc' | 'rating-desc' | 'rating-asc'
 
+const defaults = {
+  gameId: 'all', onlineStatus: '全部在线状态', status: '全部接单状态', gender: '全部性别',
+  region: '全部地区', age: '全部年龄', searchQuery: '', sort: 'recommended' as CompanionSort,
+}
+
+// Opening a drawer can remount the prototype under a different preview path.
+let directorySnapshot: { clubId: string; filters: typeof defaults; scrollTop: number } | undefined
+
+let pricingSnapshot: { clubId: string; selected: string } | undefined
+
+export function useClubPricing(clubId: string) {
+  const [selected, onSelect] = useState(() => pricingSnapshot?.clubId === clubId ? pricingSnapshot.selected : clubPricingSections[0].id)
+  useLayoutEffect(() => {
+    pricingSnapshot = { clubId, selected }
+  }, [clubId, selected])
+  const current = clubPricingSections.find(section => section.id === selected) ?? clubPricingSections[0]
+  return { sections: clubPricingSections, current, onSelect }
+}
+
+export function useClubDirectoryScroll(clubId: string, visible: boolean) {
+  const directoryRef = useRef<HTMLDivElement>(null)
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const [pinned, setPinned] = useState(false)
+  useLayoutEffect(() => {
+    const root = directoryRef.current
+    const banner = bannerRef.current
+    if (!visible || !root || !banner) return
+    const pinAt = banner.offsetHeight
+    if (directorySnapshot?.clubId === clubId) root.scrollTop = directorySnapshot.scrollTop
+    const updateScroll = () => {
+      if (root.hidden) return
+      const { scrollTop } = root
+      if (directorySnapshot?.clubId === clubId) directorySnapshot.scrollTop = scrollTop
+      setPinned(scrollTop >= pinAt)
+    }
+    updateScroll()
+    root.addEventListener('scroll', updateScroll, { passive: true })
+    return () => root.removeEventListener('scroll', updateScroll)
+  }, [clubId, visible])
+  useLayoutEffect(() => () => {
+    const params = new URLSearchParams(window.location.hash.slice(1))
+    if (params.get('page') !== 'club-detail' || params.get('club') !== clubId) {
+      directorySnapshot = undefined
+      pricingSnapshot = undefined
+    }
+  }, [clubId])
+  return { directoryRef, bannerRef, filtersPinned: visible && pinned }
+}
+
 export function useCompanionDirectoryLogic(clubId?: string, companionSource: Companion[] = companions) {
-  const [gameId, setGameId] = useState('all')
-  const [onlineStatus, setOnlineStatus] = useState('全部在线状态')
-  const [status, setStatus] = useState('全部接单状态')
-  const [gender, setGender] = useState('全部性别')
-  const [region, setRegion] = useState('全部地区')
-  const [age, setAge] = useState('全部年龄')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [sort, setSort] = useState<CompanionSort>('recommended')
+  const [filters, setFilters] = useState(() => clubId && directorySnapshot?.clubId === clubId ? directorySnapshot.filters : defaults)
+  const { gameId, onlineStatus, status, gender, region, age, searchQuery, sort } = filters
+  const setter = <K extends keyof typeof defaults>(key: K) => (value: typeof defaults[K]) =>
+    setFilters(current => ({ ...current, [key]: value }))
+  useLayoutEffect(() => {
+    if (!clubId) return
+    const scrollTop = directorySnapshot?.clubId === clubId ? directorySnapshot.scrollTop : 0
+    directorySnapshot = { clubId, filters, scrollTop }
+  }, [clubId, filters])
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
 
   const visibleCompanions = useMemo(() => {
     const filtered = companionSource.filter((person) => {
       if (clubId && person.clubId !== clubId) return false
-      const companionProfileId = person.id.replace(/^companion-/i, 'P-').toLocaleLowerCase()
-      if (normalizedQuery && !person.name.toLocaleLowerCase().includes(normalizedQuery) && !person.id.toLocaleLowerCase().includes(normalizedQuery) && !companionProfileId.includes(normalizedQuery)) return false
+      if (normalizedQuery && ![person.name, person.id, person.id.replace(/^companion-/, 'P-'), getMockUserId(person.id)]
+        .some(value => value.toLocaleLowerCase().includes(normalizedQuery))) return false
       if (gameId !== 'all' && !person.gameIds.includes(gameId)) return false
       if (onlineStatus !== '全部在线状态' && person.onlineStatus !== onlineStatus) return false
       if (status !== '全部接单状态' && person.status !== status) return false
@@ -50,18 +102,12 @@ export function useCompanionDirectoryLogic(clubId?: string, companionSource: Com
     })
   }, [clubId, companionSource, gameId, onlineStatus, status, gender, region, age, sort, normalizedQuery])
 
-  const resetFilters = () => {
-    setGameId('all')
-    setOnlineStatus('全部在线状态')
-    setStatus('全部接单状态')
-    setGender('全部性别')
-    setRegion('全部地区')
-    setAge('全部年龄')
-    setSearchQuery('')
-    setSort('recommended')
+  return {
+    ...filters, visibleCompanions, resetFilters: () => setFilters(defaults),
+    setGameId: setter('gameId'), setOnlineStatus: setter('onlineStatus'), setStatus: setter('status'),
+    setGender: setter('gender'), setRegion: setter('region'), setAge: setter('age'),
+    setSearchQuery: setter('searchQuery'), setSort: setter('sort'),
   }
-
-  return { gameId, setGameId, onlineStatus, setOnlineStatus, status, setStatus, gender, setGender, region, setRegion, age, setAge, searchQuery, setSearchQuery, sort, setSort, visibleCompanions, resetFilters }
 }
 
 export const useClubDetailLogic = useCompanionDirectoryLogic

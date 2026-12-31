@@ -1,3 +1,4 @@
+import type { UserTag } from './userTags'
 import { initialOrders, type ClientOrder } from './accountMockData'
 import { groupMemberExtraIds } from './groupMembersMockData'
 
@@ -15,7 +16,7 @@ export interface SocialFriend {
   age: number
   profileId: string
   rating: number
-  tags: string[]
+  tags: UserTag[]
   intro: string
 }
 
@@ -116,15 +117,15 @@ export interface VoiceInvitation {
   time: string
 }
 
-export const currentSocialUser = { id: 'player', name: '林小满', initials: '满', gender: '女' as const, age: 24, profileId: 'P-102860', rating: 4.96, tags: ['稳定在线', '团队协作'], intro: '喜欢和熟悉的队友一起开黑，沟通配合，享受每一局。', status: '在线', online: true }
+export const currentSocialUser = { id: 'player', name: '林小满', initials: '满', gender: '女' as const, age: 24, profileId: 'P-102860', rating: 4.96, intro: '喜欢和熟悉的队友一起开黑，沟通配合，享受每一局。', status: '在线', online: true }
 
 export const socialFriends: SocialFriend[] = [
   { id: 'friend-1', companionId: 'companion-001', name: '晚风', initials: '风', status: '空闲中', online: true, role: '好友', gender: '女', age: 24, profileId: 'P-102861', rating: 4.99, tags: [], intro: '擅长信息沟通和团队配合，节奏清晰，交流轻松。' },
   { id: 'friend-2', companionId: 'companion-004', name: '青柠汽水', initials: '柠', status: '在线', online: true, role: '好友', gender: '女', age: 22, profileId: 'P-102862', rating: 4.97, tags: [], intro: '喜欢轻松开黑，也乐于陪队友熟悉玩法。' },
-  { id: 'friend-3', companionId: 'companion-002', name: '北岸', initials: '北', status: '组队中', online: true, role: '好友', gender: '男', age: 27, profileId: 'P-102863', rating: 4.96, tags: ['团队协作', '思路清晰'], intro: '熟悉地图点位，重视沟通和团队配合。' },
-  { id: 'friend-4', companionId: 'companion-007', name: '一颗糖', initials: '糖', status: '2 小时前在线', online: false, role: '好友', gender: '女', age: 23, profileId: 'P-102864', rating: 4.93, tags: ['周末组队', '轻松娱乐'], intro: '喜欢探索新玩法，周末经常和好友组队。' },
-  { id: 'friend-5', companionId: 'companion-008', name: '小熊饼干', initials: '熊', status: '在线', online: true, role: '好友', gender: '女', age: 25, profileId: 'P-102865', rating: 4.98, tags: ['耐心教学', '稳定在线'], intro: '愿意分享游戏经验，喜欢默契配合的队伍。' },
-  { id: 'friend-6', companionId: 'companion-005', name: '阿澈', initials: '澈', status: '昨天在线', online: false, role: '好友', gender: '男', age: 26, profileId: 'P-102866', rating: 4.92, tags: ['娱乐开黑', '声音好听'], intro: '主打轻松氛围和稳定配合。' },
+  { id: 'friend-3', companionId: 'companion-002', name: '北岸', initials: '北', status: '组队中', online: true, role: '好友', gender: '男', age: 27, profileId: 'P-102863', rating: 4.96, tags: ['战术大师', '巅峰枪神', '剑破长空'], intro: '熟悉地图点位，重视沟通和团队配合。' },
+  { id: 'friend-4', companionId: 'companion-007', name: '一颗糖', initials: '糖', status: '2 小时前在线', online: false, role: '好友', gender: '女', age: 23, profileId: 'P-102864', rating: 4.93, tags: ['甜心搭档'], intro: '喜欢探索新玩法，周末经常和好友组队。' },
+  { id: 'friend-5', companionId: 'companion-008', name: '小熊饼干', initials: '熊', status: '在线', online: true, role: '好友', gender: '女', age: 25, profileId: 'P-102865', rating: 4.98, tags: ['剑破长空', '甜心搭档'], intro: '愿意分享游戏经验，喜欢默契配合的队伍。' },
+  { id: 'friend-6', companionId: 'companion-005', name: '阿澈', initials: '澈', status: '昨天在线', online: false, role: '好友', gender: '男', age: 26, profileId: 'P-102866', rating: 4.92, tags: ['天籁之音'], intro: '主打轻松氛围和稳定配合。' },
 ]
 
 // 示例拉黑记录会在个人中心黑名单中展示，并同步影响对应陪玩资料卡。
@@ -135,7 +136,7 @@ const seedMessages: SocialMessage[] = [
   { id: 'msg-2', senderId: 'player', senderName: '林小满', initials: '满', time: '11月10日 11:50', kind: 'text', content: '好呀，我刚好有空。我们先约好时间，再一起练习地图点位和团队配合，晚上见！' },
   { id: 'msg-3', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '11月10日 11:50', kind: 'image', content: '图片示例' },
   { id: 'msg-4', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '11月10日 11:50', kind: 'voice', content: '语音消息', duration: 8 },
-  { id: 'msg-5-shared-friend', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 19:25', kind: 'companion-share', content: '[陪玩名片] 北纬三十度', companionShare: { id: 'companion-002', clubId: 'club-001', name: '北纬三十度', initials: '北纬', gender: '男', age: 27, intro: '熟悉多种地图点位，重视沟通和复盘。' } },
+  { id: 'msg-5-shared-friend', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 19:25', kind: 'companion-share', content: '[陪玩名片] 超速电竞-魔王PRO-北纬三十度六十分', companionShare: { id: 'companion-002', clubId: 'club-001', name: '超速电竞-魔王PRO-北纬三十度六十分', initials: '北纬', gender: '男', age: 27, intro: '熟悉多种地图点位，重视沟通和复盘。' } },
   { id: 'msg-gift-received', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '昨天 19:25', kind: 'gift', content: '星光徽章 ×1', gift: { id: 'gift-01', name: '星光徽章', quantity: 1 } },
   { id: 'msg-ready', senderId: 'player', senderName: '林小满', initials: '满', time: '16:06', kind: 'text', content: '我上线啦！' },
   { id: 'msg-invite', senderId: 'friend-1', senderName: '晚风', initials: '风', time: '16:06', kind: 'text', content: '等你一起。' },
